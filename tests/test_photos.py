@@ -95,7 +95,7 @@ async def test_action_figure_star_and_accessory():
                               "box_colours": ["red"]},
                "BoxCopy": {"series": "S1", "slogan": "Go!", "blurb": "Fast."}}
     h = Harness(action_figure.build(model_for=lambda r: SchemaLlm(calls=[], answers=answers)))
-    assert final_output(await run(h, msg({}, "me", "mug"))) is not None
+    assert final_output(await run(h, msg({"photos": ["star", "accessory"]}, "me", "mug"))) is not None
     call = svc.images.calls[0]
     assert call["n_refs"] == 2 and "object in Image 2" in call["prompt"]
 

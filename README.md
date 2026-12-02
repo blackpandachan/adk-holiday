@@ -66,7 +66,7 @@ has its Artifacts tab.
 | The PUMA Multiverse (`multiverse`) | a PUMA product in one of 12 universes (gingerbread, cyberpunk, underwater, 16-bit game...) | deterministic routing to one of 12 directors, image edit, fidelity review; photos: product, place | 1 |
 | Ugly Sweater Championship (`ugly_sweater`) | three designers pitch, Frost judges, you pick, it gets knitted onto a corgi, yeti or robot | parallel concepts, LLM judge, human-in-the-loop `RequestInput`; photo: who wears it | 1 |
 | Snow Globe Maker (`snow_globe`) | a product (or your photo) in a snow globe with figurines and an engraved rhyme, plus a shake GIF | parallel agents feeding one image; photos: product, figurines, place | 1 |
-| Holiday Action Figure (`action_figure`) | you, a teammate or your dog as a boxed 1:12 collectible with three job accessories, plus an unboxing GIF | parallel toy designer and box copywriter, structured outputs into one prompt, text in the image; photos: star, accessory | 1 |
+| Holiday Action Figure (`action_figure`) | you, a teammate or your dog as a boxed 1:12 collectible with your own flair, pose, finish, slogan and box colours, plus an unboxing GIF | parallel toy designer and box copywriter, structured outputs into one prompt, text in the image; photos: star, sidekick, 2 accessories | 1 |
 | Office Holiday Comic (`holiday_comic`) | a four-panel comic about your team, lettered by the model, plus a panel-by-panel GIF | parallel writer and look director, structured script into one deterministic prompt, text rendering; photos: up to 3 cast members | 1 |
 | Elf Photo Booth (`photo_booth`) | your photo with a festive edit (preset or your words), other photos blended in, a before/after page and a wipe GIF; edit again as often as you like | image editing, multi-image composition, labelled references, multi-turn edits | 1 per edit |
 | Card Pack (`card_pack`) | five Creatures of the North Pole cards (one ticket), revealed one at a time with foils, Alt Arts and condition grades, plus a pack GIF | rolls before any model call, five parallel printers, an image only for an Alt Art pull, `JoinNode` | 0 (1 on an Alt Art) |
@@ -200,7 +200,7 @@ Type a description in plain words, or paste a JSON form for more control:
 | `sneaker_lab` | `{"product_id": "palermo", "theme": "hanukkah", "palette": "midnight"}` |
 | `multiverse` | `{"product_id": "mb06", "universe": "cyberpunk"}` |
 | `snow_globe` | `{"scene": "office", "who": "our team in ugly sweaters", "dedication": "For IT"}` |
-| `action_figure` | `{"figure_name": "Captain Cocoa", "job": "IT help desk", "packaging": "80s retro"}` |
+| `action_figure` | `{"figure_name": "Biscuit Blitz", "flair": "light-up antlers, gold high-tops", "pose": "victory leap", "finish": "chrome edition", "slogan": "Have you tried a belly rub?"}` plus a pet photo |
 | `holiday_comic` | `{"department": "Finance", "premise": "secret santa chaos", "style": "manga"}` |
 | `card_pack` | `{}` (spends a ticket) |
 | `snowball_showdown` | `{"opponent": "krampus"}` or `{"mode": "gauntlet"}`, then reply `throw`, `ability` or `switch 2` each turn |

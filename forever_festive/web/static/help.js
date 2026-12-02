@@ -37,7 +37,12 @@ const FIELD_HINTS = {
   figure_name: "The name on the box. Leave it empty for a surprise.",
   job: "The figure's day job. The toy designer picks accessories to match.",
   accessories: "Up to three, comma separated. Leave empty and Jingle picks them.",
-  packaging: "The box style: 80s retro card, deluxe window box, collector's tin and more.",
+  packaging: "The box style: a hanging blister card, a collector's window box, an 80s retro box or an advent-calendar box.",
+  flair: "Your signature look in your own words: an outfit, a hat, a cape, glowing sneakers. Jingle builds the figure around it and keeps every detail.",
+  pose: "How the figure stands in the box: superhero landing, victory leap, gift-wrap ninja, cocoa break and more.",
+  finish: "What the toy is made of: classic plastic, chrome, gold limited edition, glow in the dark, flocked, carved wood.",
+  slogan: "Printed in the starburst exactly as you type it (up to 40 characters). Leave empty and Tinsel writes one.",
+  box_colours: "Up to three colour names for the box art, comma separated. Leave empty and Jingle picks.",
   // Comic
   premise: "The story in one line, like 'secret santa chaos'. Tinsel writes four panels from it.",
   cast: "Who appears, comma separated. Leave empty for a cast of coworkers.",

@@ -8,8 +8,8 @@
  "action_figure": {
   "run": "demos/action_figure/run.json",
   "cover": "demos/action_figure/figure-card.jpg",
-  "title": "Captain Cocoa",
-  "art": "demos/action_figure/figure.jpg"
+  "art": "demos/action_figure/figure.jpg",
+  "title": "Biscuit Blitz"
  },
  "holiday_legends": {
   "run": "demos/holiday_legends/run.json",

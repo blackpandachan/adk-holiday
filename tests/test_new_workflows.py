@@ -47,3 +47,29 @@ async def test_plain_text_still_runs():
     install_services()
     h = Harness(action_figure.build(model_for=lambda r: SchemaLlm(calls=[], answers=FIGURE)))
     assert final_output(await h.start("a figure of our team lead")) is not None
+
+
+async def test_action_figure_takes_your_flair_and_a_pet_sidekick():
+    """Your slogan and box colours are used word for word; pose, finish, flair and photos reach the prompt."""
+    import json
+    from google.genai import types
+    from forever_festive.images import tiny_png
+    svc = install_services()
+    llm = SchemaLlm(calls=[], answers=FIGURE)
+    h = Harness(action_figure.build(model_for=lambda r: llm))
+    s = await h.sessions.create_session(app_name=h.app.name, user_id=h.user_id)
+    h.session_id = s.id
+    form = {"figure_name": "Biscuit", "flair": "a cape made of wrapping paper", "pose": "victory leap",
+            "finish": "chrome edition", "slogan": "Fetch the deadline!", "box_colours": ["mint", "gold"],
+            "photos": ["star", "sidekick", "accessory_2"]}
+    msg = types.Content(role="user", parts=[types.Part(text=json.dumps(form)),
+                                            *(types.Part.from_bytes(data=tiny_png(n), mime_type="image/png")
+                                              for n in ("dog", "cat", "mug"))])
+    result = final_output(await h._run(msg))
+    assert result["description"].startswith("Fetch the deadline!")
+    prompt = svc.images.calls[0]["prompt"]
+    assert '"Fetch the deadline!"' in prompt and "mint, gold" in prompt
+    assert "mid-air victory leap" in prompt and "mirror-chrome" in prompt
+    assert "companion figure of the pet, toy or mascot in Image 2" in prompt
+    assert "object in Image 3" in prompt
+    assert svc.images.calls[0]["n_refs"] == 3

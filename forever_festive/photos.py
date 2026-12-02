@@ -71,6 +71,10 @@ ACCESSORY = PhotoSlot(
     "accessory", "An accessory", "A real object (your mug, headphones, a plant) made into a toy accessory.",
     "The ACCESSORY: a real object that becomes a tiny toy accessory in the tray. Keep its shape "
     "and colours.")
+ACCESSORY_2 = PhotoSlot(
+    "accessory_2", "Another accessory", "A second real object to shrink into a tiny toy prop.",
+    "The SECOND ACCESSORY: another real object that becomes a tiny toy accessory in the tray. "
+    "Keep its shape and colours.")
 CAST = [PhotoSlot(
     f"cast_{i}", f"Cast member {i}", "A colleague (with their OK), a pet or a toy to draw in every panel.",
     f"CAST MEMBER {i}: draw this person, pet or toy as a cartoon character who looks the same in "
