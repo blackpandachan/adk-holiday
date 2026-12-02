@@ -20,7 +20,7 @@ class Services:
     ledger: Ledger
     images: ImageProvider
     # Images per employee per event; the wallet is created lazily on first reserve.
-    default_image_limit: int = field(default=10)
+    default_image_limit: int = field(default=8)
 
 
 _services: Services | None = None
