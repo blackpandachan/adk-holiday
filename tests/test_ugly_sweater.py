@@ -65,3 +65,14 @@ async def test_forged_option_is_rejected_and_asked_again():
     events = await h.resume(second_id, inv2, {"concept_id": "a"})
     assert final_output(events)["challenge_id"] == "ugly_sweater"
     assert len(svc.images.calls) == 1
+
+
+@pytest.mark.parametrize("typed", ["b", "B)", "option b", "\"b\""])
+async def test_free_text_reply_from_adk_web(typed):
+    # adk web wraps whatever the person types as {"result": text}
+    svc = install_services()
+    h = Harness(ugly_sweater.build(model_for=lambda role: make_llm()))
+    interrupt_id, inv, _ = await start(h)
+    events = await h.resume(interrupt_id, inv, {"result": typed})
+    assert final_output(events)["challenge_id"] == "ugly_sweater"
+    assert len(svc.images.calls) == 1

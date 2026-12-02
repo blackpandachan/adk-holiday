@@ -55,9 +55,10 @@ class Settings:
     text_attempts_per_employee: int = field(
         default_factory=lambda: int(_env("FESTIVE_TEXT_ATTEMPTS", "25"))
     )
-    # ASSUMPTION: the event budget cap is Kelby's decision (docs/06). 0 means "no paid calls".
+    # Per-process spend cap for local use (image list price). FESTIVE_EVENT_BUDGET_USD is the old name.
     event_budget_usd: float = field(
-        default_factory=lambda: float(_env("FESTIVE_EVENT_BUDGET_USD", "0"))
+        default_factory=lambda: float(
+            os.environ.get("FESTIVE_BUDGET_USD") or _env("FESTIVE_EVENT_BUDGET_USD", "1.0"))
     )
     kill_switch: bool = field(default_factory=lambda: _env("FESTIVE_KILL_SWITCH", "0") == "1")
 

@@ -15,13 +15,22 @@ from google.adk.workflow import node
 from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from ..nodes.paid_image import generate_artwork
+from ..nodes.paid_image import FriendlyStop, generate_artwork
+from ..outputs import describe_saved, save_output
 from ..nodes.product_review import review_artwork
 from ..render import CardSpec, render_card
-from ..review import Product, catalog, reference_part
+from ..review import Product, catalog, resolve_reference
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief
 from ..services import get_services
-from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
+from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
+                     make_agent, parse_form, uploaded_product)
+
+DEFAULT_PRODUCT = "suede-classic"
+
+
+def _product(state) -> Product:
+    pid = state["sneaker_form"]["product_id"]
+    return uploaded_product() if pid == "upload" else catalog()[pid]
 
 CHALLENGE = "sneaker_lab"
 MAX_ATTEMPTS = 2
@@ -29,7 +38,7 @@ MAX_ATTEMPTS = 2
 
 class SneakerForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    product_id: str = "suede-classic"
+    product_id: str | None = None  # None: your attached photo, or the default silhouette
     theme: str = Field(default="snowy winter night", max_length=80)
     palette: list[str] = Field(default_factory=lambda: ["deep red", "ivory", "gold"], max_length=5)
     materials: list[str] = Field(default_factory=lambda: ["velvet", "faux fur trim"], max_length=4)
@@ -37,8 +46,8 @@ class SneakerForm(BaseModel):
 
     @field_validator("product_id")
     @classmethod
-    def _approved(cls, v: str) -> str:
-        if v not in catalog():
+    def _approved(cls, v: str | None) -> str | None:
+        if v is not None and v not in catalog():
             raise ValueError("not an approved product")
         return v
 
@@ -46,9 +55,10 @@ class SneakerForm(BaseModel):
 def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Workflow:
     p = name
 
-    def intake(ctx: Context, node_input: Any):
+    async def intake(ctx: Context, node_input: Any):
         try:
             form = parse_form(node_input, SneakerForm)
+            upload = extract_upload(node_input)
         except ValueError as e:
             yield Event(message=f"{e} Choose one of: {', '.join(catalog())}. No credits were used.",
                         route="invalid")
@@ -61,11 +71,20 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             yield Event(message="You have no image credits left.", route="invalid")
             return
         max_attempts = min(MAX_ATTEMPTS, remaining)
-        product = catalog()[form.product_id]
+        state = {}
+        if upload is not None and form.product_id is None:
+            blob = upload.inline_data
+            ref = await save_output(ctx, CHALLENGE, f"your-reference.{UPLOAD_MIME[blob.mime_type]}",
+                                    blob.data, blob.mime_type)
+            state["sneaker_upload"] = ref.model_dump()
+            form = form.model_copy(update={"product_id": "upload"})
+        elif form.product_id is None:
+            form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
+        product = _product({"sneaker_form": form.model_dump()})
         yield Event(
             message=(f"Designing on the {product.name} silhouette. This uses 1 image credit, and "
                      f"{'1 more if Frost asks for one revision' if max_attempts > 1 else 'no revision (only 1 credit left)'}."),
-            state={"sneaker_form": form.model_dump(), "sneaker_attempt": 0,
+            state={**state, "sneaker_form": form.model_dump(), "sneaker_attempt": 0,
                    "sneaker_max_attempts": max_attempts, "sneaker_revision": ""},
         )
         yield Event(output={"form": form.model_dump(), "product": product.model_dump()}, route="ok")
@@ -86,23 +105,31 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     @node(name=f"{p}_make")
     async def make(ctx: Context, node_input: Any):
         brief = CreativeBrief.model_validate(ctx.state["sneaker_brief"])
-        product = catalog()[ctx.state["sneaker_form"]["product_id"]]
+        product = _product(ctx.state)
         attempt = int(ctx.state["sneaker_attempt"]) + 1
         revision = ctx.state.get("sneaker_revision") or ""
         prompt = brief.image_prompt + (f" Revision: {revision}" if revision else "")
-        ref_part = reference_part(product)
-        art = await generate_artwork(
-            ctx, brief.model_copy(update={"image_prompt": prompt[:2000]}), slot="sneaker",
-            attempt=attempt, challenge_id=CHALLENGE, references=[ref_part] if ref_part else None,
-        )
-        yield Event(state={"sneaker_attempt": attempt}, output=art.model_dump())
+        ref_part = await resolve_reference(ctx, "sneaker_upload", product)
+        try:
+            art = await generate_artwork(
+                ctx, brief.model_copy(update={"image_prompt": prompt[:2000]}), slot="sneaker",
+                attempt=attempt, challenge_id=CHALLENGE, references=[ref_part] if ref_part else None,
+            )
+        except FriendlyStop as e:
+            if ctx.state.get("sneaker_artwork"):  # a revision failed: keep the first design
+                yield Event(message=f"{e} Keeping your first design as a private draft.", route="draft")
+            else:
+                yield Event(message=str(e), route="stopped")
+            return
+        yield Event(state={"sneaker_attempt": attempt}, output=art.model_dump(), route="made")
 
     @node(name=f"{p}_check")
     async def check(ctx: Context, node_input: Any):
         art = as_model(node_input, ArtifactReference)
         brief = CreativeBrief.model_validate(ctx.state["sneaker_brief"])
-        product: Product = catalog()[ctx.state["sneaker_form"]["product_id"]]
-        review = await review_artwork(ctx, art, brief, product)
+        product = _product(ctx.state)
+        review = await review_artwork(ctx, art, brief, product,
+                                      await resolve_reference(ctx, "sneaker_upload", product))
         attempt = int(ctx.state["sneaker_attempt"])
         state = {"sneaker_review": review.model_dump(), "sneaker_artwork": art.model_dump()}
         if review.status == "pass":
@@ -126,14 +153,15 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         brief = CreativeBrief.model_validate(ctx.state["sneaker_brief"])
         review = ctx.state["sneaker_review"]
         passed = review["status"] == "pass"
-        product = catalog()[ctx.state["sneaker_form"]["product_id"]]
+        product = _product(ctx.state)
         img = await ctx.load_artifact(art.filename, version=art.version)
         png = render_card(img.inline_data.data, CardSpec(
             title=brief.title, subtitle=f"{product.name} - Santa's Sneaker Lab",
             body=brief.description,
             footer="Frost approved" if passed else "Private draft: " + "; ".join(review["issues"])[:55],
         ))
-        version = await ctx.save_artifact("card.png", types.Part.from_bytes(data=png, mime_type="image/png"))
+        card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
+        version = card.version
         attempts = int(ctx.state["sneaker_attempt"])
         result = CreationResult(
             creation_id=ctx.session.id, challenge_id=CHALLENGE, title=brief.title,
@@ -143,7 +171,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             image_operations_used=attempts,
         )
         yield Event(message=f"'{brief.title}' is ready after {attempts} image(s)"
-                            + ("." if passed else ", saved as a private draft."))
+                            + ("." if passed else ", saved as a private draft.")
+                            + f"\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
         yield Event(output=result.model_dump())
 
     return Workflow(
@@ -151,7 +180,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         edges=[
             ("START", intake),
             (intake, {"ok": director}),
-            (director, make, check),
+            (director, make),
+            (make, {"made": check, "draft": finish}),  # "stopped" ends the run
             (check, {"pass": finish, "draft": finish, "revise": make, "blocked": blocked}),
         ],
     )

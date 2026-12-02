@@ -14,12 +14,21 @@ from google.adk.workflow import node
 from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from ..nodes.paid_image import generate_artwork
+from ..nodes.paid_image import FriendlyStop, generate_artwork
+from ..outputs import describe_saved, save_output
 from ..nodes.product_review import review_artwork
 from ..render import CardSpec, render_card
-from ..review import catalog, reference_part
+from ..review import Product, catalog, resolve_reference
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief, Universe
-from .common import ModelFor, default_model_for, make_agent, parse_form
+from .common import (UPLOAD_MIME, ModelFor, default_model_for, extract_upload, make_agent,
+                     parse_form, uploaded_product)
+
+DEFAULT_PRODUCT = "rs-x"
+
+
+def _product(state) -> Product:
+    pid = state["multiverse_form"]["product_id"]
+    return uploaded_product() if pid == "upload" else catalog()[pid]
 
 CHALLENGE = "multiverse"
 
@@ -35,15 +44,15 @@ assert set(UNIVERSES) == set(get_args(Universe)), "universe list must match the 
 
 class MultiverseForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    product_id: str = "rs-x"
+    product_id: str | None = None  # None: your attached photo, or the default product
     universe: Universe = "gingerbread"
     style: str = Field(default="cinematic campaign photo", max_length=80)
     brief: str = Field(default="", max_length=500)
 
     @field_validator("product_id")
     @classmethod
-    def _approved(cls, v: str) -> str:
-        if v not in catalog():
+    def _approved(cls, v: str | None) -> str | None:
+        if v is not None and v not in catalog():
             raise ValueError("not an approved product")
         return v
 
@@ -51,18 +60,28 @@ class MultiverseForm(BaseModel):
 def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Workflow:
     p = name
 
-    def intake(node_input: Any):
+    async def intake(ctx: Context, node_input: Any):
         # Validate BEFORE routing: an unmatched route would end the run silently (spike finding).
         try:
             form = parse_form(node_input, MultiverseForm, text_field="brief")
+            upload = extract_upload(node_input)
         except ValueError as e:
             yield Event(message=(f"{e} Products: {', '.join(catalog())}. Universes: "
                                  f"{', '.join(UNIVERSES)}. No credits were used."), route="invalid")
             return
-        product = catalog()[form.product_id]
+        state = {}
+        if upload is not None and form.product_id is None:
+            blob = upload.inline_data
+            ref = await save_output(ctx, CHALLENGE, f"your-reference.{UPLOAD_MIME[blob.mime_type]}",
+                                    blob.data, blob.mime_type)
+            state["multiverse_upload"] = ref.model_dump()
+            form = form.model_copy(update={"product_id": "upload"})
+        elif form.product_id is None:
+            form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
+        product = _product({"multiverse_form": form.model_dump()})
         yield Event(
-            message=f"Sending the {product.name} to {form.universe.replace('_', ' ')}. This uses 1 image credit.",
-            state={"multiverse_form": form.model_dump()},
+            message=f"Sending {product.name} to {form.universe.replace('_', ' ')}. This uses 1 image credit.",
+            state={**state, "multiverse_form": form.model_dump()},
         )
         yield Event(output={"form": form.model_dump(), "product": product.model_dump()},
                     route=form.universe)
@@ -86,11 +105,15 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     @node(name=f"{p}_make")
     async def make(ctx: Context, node_input: Any):
         brief = CreativeBrief.model_validate(ctx.state["multiverse_brief"])
-        product = catalog()[ctx.state["multiverse_form"]["product_id"]]
-        ref = reference_part(product)
-        art = await generate_artwork(ctx, brief, slot="hero", challenge_id=CHALLENGE,
-                                     references=[ref] if ref else None)
-        review = await review_artwork(ctx, art, brief, product)
+        product = _product(ctx.state)
+        ref = await resolve_reference(ctx, "multiverse_upload", product)
+        try:
+            art = await generate_artwork(ctx, brief, slot="hero", challenge_id=CHALLENGE,
+                                         references=[ref] if ref else None)
+        except FriendlyStop as e:
+            yield Event(message=str(e))
+            return
+        review = await review_artwork(ctx, art, brief, product, ref)
         if review.status == "policy_block":
             yield Event(message="This image was blocked by the content reviewer and was not saved "
                                 "to your collection.")
@@ -104,7 +127,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             footer=(f"Fidelity {review.silhouette_fidelity:.0%}" if passed
                     else "Private draft: " + "; ".join(review.issues)[:55]),
         ), width=1024)
-        version = await ctx.save_artifact("card.png", types.Part.from_bytes(data=png, mime_type="image/png"))
+        card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
+        version = card.version
         result = CreationResult(
             creation_id=ctx.session.id, challenge_id=CHALLENGE, title=brief.title,
             description=brief.description,
@@ -113,7 +137,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             image_operations_used=1,
         )
         yield Event(state={"multiverse_review": review.model_dump()},
-                    message=f"'{brief.title}' is ready" + ("." if passed else ", saved as a private draft."))
+                    message=f"'{brief.title}' is ready" + ("." if passed else ", saved as a private draft.")
+                            + f"\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
         yield Event(output=result.model_dump())
 
     edges = [("START", intake), (intake, directors)]  # "invalid" has no edge

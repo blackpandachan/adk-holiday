@@ -29,18 +29,18 @@ _services: Services | None = None
 
 
 def default_services() -> Services:
-    """Local/dev wiring.
+    """Local wiring.
 
-    Paid calls happen only when BOTH a key is present AND ``FESTIVE_LIVE_IMAGES=1``
-    AND the event budget is above zero. Otherwise the fake provider is used.
+    Real images whenever credentials are found (API key or Vertex ADC), unless
+    FESTIVE_FAKE_IMAGES=1. Spend is capped per process by FESTIVE_BUDGET_USD
+    (default $1, roughly 15-30 images at public prices); the ledger refuses past it.
     """
+    from .auth import configure_auth
+
+    status = configure_auth()
     settings = get_settings()
     ledger = Ledger(os.environ.get("FESTIVE_LEDGER_PATH", ":memory:"))
-    live = (
-        os.environ.get("FESTIVE_LIVE_IMAGES") == "1"
-        and bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
-        and settings.event_budget_usd > 0
-    )
+    live = status.ok and os.environ.get("FESTIVE_FAKE_IMAGES") != "1"
     if live:
         ledger.configure_event(settings.event_budget_usd, enabled=not settings.kill_switch)
         images: ImageProvider = GeminiImageProvider()

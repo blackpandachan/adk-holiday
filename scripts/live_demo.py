@@ -1,9 +1,10 @@
 """Run each in-scope challenge once, end to end, against real Gemini endpoints.
 
 Costs real money (roughly $0.15-0.30 for all four at public rates: up to 6 images
-plus ~12 flash-lite text calls). Needs GEMINI_API_KEY. Cards land in out/<challenge>/.
+plus ~12 flash-lite text calls). Needs an API key or Vertex ADC (see .env.example).
+Images and cards land in out/<challenge>/<session>/.
 
-    FESTIVE_EVENT_BUDGET_USD=1 uv run python scripts/live_demo.py [challenge ...]
+    uv run python scripts/live_demo.py [challenge ...]
 
 Set FESTIVE_TEST_ALL_LITE=1 to run every challenge on the Lite image model.
 The event budget caps spend for this run; the ledger refuses images past it.
@@ -11,9 +12,7 @@ The event budget caps spend for this run; the ledger refuses images past it.
 from __future__ import annotations
 
 import asyncio
-import os
 import sys
-from pathlib import Path
 
 from google.adk.apps.app import App, ResumabilityConfig
 from google.adk.artifacts import InMemoryArtifactService
@@ -38,7 +37,7 @@ FORMS = {
 }
 
 
-async def run_one(cid: str, out: Path) -> None:
+async def run_one(cid: str) -> None:
     module, form = FORMS[cid]
     app = App(name=cid, root_agent=module.build(),
               resumability_config=ResumabilityConfig(is_resumable=True))
@@ -62,16 +61,14 @@ async def run_one(cid: str, out: Path) -> None:
         msg = types.Content(role="user", parts=[types.Part(function_response=types.FunctionResponse(
             id=pending.id, name=REQUEST_INPUT_FUNCTION_CALL_NAME,
             response={"concept_id": fav, "cancel": False}))])
-    out.mkdir(parents=True, exist_ok=True)
-    for name in await artifacts.list_artifact_keys(app_name=cid, user_id="demo", session_id=s.id):
-        part = await artifacts.load_artifact(app_name=cid, user_id="demo", session_id=s.id, filename=name)
-        (out / name).write_bytes(part.inline_data.data)
-        print(f"[{cid}] saved {out / name}")
 
 
 async def main(ids: list[str]) -> None:
-    if not os.environ.get("GEMINI_API_KEY"):
-        sys.exit("GEMINI_API_KEY is not set")
+    from forever_festive.auth import configure_auth
+
+    status = configure_auth()
+    if not status.ok:
+        sys.exit(status.detail)
     settings = get_settings()
     cap = settings.event_budget_usd or 0.5
     ledger = Ledger()
@@ -80,7 +77,7 @@ async def main(ids: list[str]) -> None:
                           reviewer=GeminiReviewer(model=settings.text_model),
                           default_image_limit=settings.image_credits_per_employee))
     for cid in ids:
-        await run_one(cid, Path("out") / cid)
+        await run_one(cid)
     print("image spend (public list price):", ledger.budget())
 
 

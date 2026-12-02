@@ -35,6 +35,16 @@ def catalog() -> dict[str, Product]:
     return {p["product_id"]: Product(**p) for p in data["products"]}
 
 
+async def resolve_reference(ctx, upload_state_key: str, product: Product) -> types.Part | None:
+    """The person's uploaded photo if they attached one, else the approved catalog image."""
+    upload = ctx.state.get(upload_state_key)
+    if upload:
+        part = await ctx.load_artifact(upload["filename"], version=upload["version"])
+        if part is not None:
+            return part
+    return reference_part(product)
+
+
 def reference_part(product: Product) -> types.Part | None:
     """Approved reference image from FESTIVE_CATALOG_DIR, by allowlisted catalog name only."""
     root = os.environ.get("FESTIVE_CATALOG_DIR")

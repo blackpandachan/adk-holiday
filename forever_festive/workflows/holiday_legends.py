@@ -14,8 +14,9 @@ from google.adk.workflow import JoinNode, node
 from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..nodes.paid_image import generate_artwork
-from ..render import CardSpec, render_card
+from ..nodes.paid_image import FriendlyStop, generate_artwork
+from ..outputs import describe_saved, save_output
+from ..render import CardSpec, placeholder_art, render_card
 from ..schemas.contracts import (ArtifactReference, CharacterBrief, CreationResult,
                                  CreativeBrief, Lore, PortraitResult, Stats)
 from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
@@ -70,7 +71,14 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             visual_style="sports editorial",
             aspect_ratio="1:1",
         )
-        ref = await generate_artwork(ctx, art, slot="portrait", challenge_id=CHALLENGE)
+        try:
+            ref = await generate_artwork(ctx, art, slot="portrait", challenge_id=CHALLENGE)
+        except FriendlyStop as e:
+            # Controlled fallback (workflows/03): a locally drawn avatar, never a silent retry.
+            png = placeholder_art(brief.display_name)
+            ref = await save_output(ctx, CHALLENGE, "portrait-fallback.png", png, "image/png")
+            return PortraitResult(artwork=ref, status="fallback",
+                                  fallback_reason=str(e)[:200]).model_dump()
         return PortraitResult(artwork=ref).model_dump()
 
     stats = make_agent(
@@ -110,14 +118,15 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                    ("Gift wrapping", stats_r.gift_wrapping), ("Snowball aim", stats_r.snowball_accuracy)],
             footer=f"Special: {stats_r.special_ability}",
         ))
-        version = await ctx.save_artifact("card.png", types.Part.from_bytes(data=png, mime_type="image/png"))
+        card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
+        version = card.version
         result = CreationResult(
             creation_id=ctx.session.id, challenge_id=CHALLENGE, title=display_name,
             description=lore_r.origin_story,
             artwork=ArtifactReference(filename="card.png", version=version, mime_type="image/png"),
             extra_artifacts=[portrait_r.artwork], image_operations_used=1,
         )
-        yield Event(message=f"Your Holiday Legends card for {display_name} is ready (card.png v{version}).")
+        yield Event(message=f"Your Holiday Legends card for {display_name} is ready.\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
         yield Event(output=result.model_dump())
 
     return Workflow(
