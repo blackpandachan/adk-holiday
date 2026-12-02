@@ -111,6 +111,12 @@ class GeminiImageProvider:
         self._timeout_s = timeout_s
 
     async def generate(self, *, prompt, aspect_ratio, model, operation_key, references=None):
+        # Label each reference by position, as Google's consistent-imagery notebook does
+        # ("- Image 1: Reference ..."), so the model knows what to preserve.
+        if references:
+            labels = "\n".join(f"- Image {i}: Approved reference. Keep its exact shape, proportions "
+                                "and construction details." for i in range(1, len(references) + 1))
+            prompt = f"{labels}\n- Task: {prompt}"
         contents: list = [*(references or []), prompt]
         config = types.GenerateContentConfig(
             response_modalities=["IMAGE"],

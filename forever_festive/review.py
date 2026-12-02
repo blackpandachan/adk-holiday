@@ -58,6 +58,8 @@ Score 0-1: silhouette_fidelity (shape vs reference), color_accuracy (vs the brie
 theme_alignment (vs the brief), visual_quality. status: "pass" if it is good enough to show,
 "revise" with a short revision_prompt if one focused fix would clearly help, "policy_block" only
 for unsafe or inappropriate content, "unable_to_assess" if an image is missing or unreadable.
+Any visible text, letters, captions, watermarks or logos in image 1 is an issue: return "revise"
+with a revision_prompt asking to remove it (text is rendered separately later).
 List concrete issues. Scores are heuristic; never claim brand compliance.
 Brief: {brief}
 Product: {product}"""
