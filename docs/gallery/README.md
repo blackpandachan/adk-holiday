@@ -43,3 +43,29 @@ Captured by `scripts/screenshots.py` driving `festive-web` against the real mode
 | The knitted result | Gallery of everything made locally |
 
 ![Phone](ui/10-phone-advent.jpg)
+
+## Holiday Legends card game (2026-12-02)
+
+Live run: one daily pack (3 images on Nano Banana 2.1, about 10 cents) and a showdown against a
+boss (text only). Every GIF here is drawn locally from the cards, for free. Details in
+[docs/card-game.md](../card-game.md).
+
+| | |
+|---|---|
+| ![Pack opening](cards/pack-opening.gif) | ![Showdown replay](cards/showdown-replay.gif) |
+| A pack opening: rarest card flips last | Snowball Showdown replay vs Befana |
+| ![Mythic reveal](cards/reveal-mythic-krampus.gif) | ![Legendary reveal](cards/reveal-legendary.gif) |
+| Mythic flip reveal with prism foil | Legendary flip reveal with gold foil |
+
+![The North Pole Bosses](cards/bosses.jpg)
+
+The four North Pole Bosses (art made once by `scripts/make_boss_art.py`, 4 images).
+
+| | |
+|---|---|
+| ![Binder](cards/ui-binder.jpg) | ![Pack reveal](cards/ui-pack-reveal.jpg) |
+| The binder: set slots, houses, record | Opening a pack: click to flip |
+| ![Pick a rival](cards/ui-showdown-pick.jpg) | ![Showdown](cards/ui-showdown.jpg) |
+| Pick your card and a rival | The arena: call stats, Frost commentates |
+| ![Card detail](cards/ui-card-detail.jpg) | ![How it works](cards/ui-how-it-works.jpg) |
+| Card detail: download the card file to trade | Rules and Behind the AI |

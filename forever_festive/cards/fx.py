@@ -304,20 +304,23 @@ def showdown_frames(you_png: bytes, rival_png: bytes, you: CardRecord, rival: Ca
             for x, total, won, special in ((lx, r.you_total, r.winner == "you", r.you_special),
                                            (rx, r.rival_total, r.winner == "rival", r.rival_special)):
                 col = (120, 230, 160) if won else (200, 200, 205)
-                t = _slanted_text(str(total), big, col)
-                f.paste(t, (x + (width - t.width) // 2, top + h - t.height - int(width * 0.05)), t)
+                t = _slanted_text(str(total), _face("display", int(width * 0.24)), col)
+                f.paste(t, (x + (width - t.width) // 2, top + h + int(width * 0.04)), t)
                 if won:
                     d.rectangle((x - 6, top - 6, x + width + 6, top + h + 6), outline=col, width=6)
                 if special:
-                    _tracked(d, (x + 10, top + 12), "SPECIAL +15", small, (255, 220, 120), 0.08)
+                    sp = "SPECIAL +15"
+                    _tracked(d, (x + (width - _tracked_len(d, sp, small, 0.08)) // 2, top + h + int(width * 0.32)),
+                             sp, small, (255, 220, 120), 0.08)
             # Snowball flying from caller to the other side.
             p = 0.3 + 0.4 * flash
             sx = int(lx + width + (rx - lx - width) * (p if r.caller == "you" else 1 - p))
-            sy = top + h // 2 - int(math.sin(p * math.pi) * width * 0.4)
+            sy = top + int(h * 0.3) - int(math.sin(p * math.pi) * width * 0.3)
             d.ellipse((sx - 16, sy - 16, sx + 16, sy + 16), fill=WHITE, outline=(200, 220, 255), width=3)
-            mid = f"{score_you} - {score_rival}"
-            mw = d.textlength(mid, font=big)
-            d.text(((W - mw) // 2, top + h - int(width * 0.4)), mid, font=big, fill=WHITE)
+            mid = f"{score_you}-{score_rival}"
+            sf = _face("display", int(width * 0.2))
+            mw = d.textlength(mid, font=sf)
+            d.text(((W - mw) // 2, top + int(h * 0.55)), mid, font=sf, fill=WHITE)
             frames.append(f)
             durs.append(500 if flash == 0 else 1100)
     dim = "rival" if winner == "you" else "you" if winner == "rival" else None

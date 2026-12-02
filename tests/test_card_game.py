@@ -165,3 +165,26 @@ async def test_unknown_opponent_is_refused():
 def test_every_boss_is_a_legal_card():
     for b in BOSSES:
         assert validate_card(boss_card(b)) is None
+
+
+def test_card_game_page_and_api():
+    from fastapi.testclient import TestClient
+
+    from forever_festive.web.server import create_app
+
+    install_services()
+    with TestClient(create_app(model_for=lambda role: duel_llm())) as c:
+        assert "Holiday Legends" in c.get("/cards.html").text
+        assert c.get("/api/cards/binder").json()["set_progress"]["total"] == 12
+        bosses = c.get("/api/cards/bosses").json()["bosses"]
+        assert {b["boss_id"] for b in bosses} == set(BOSSES)
+        assert c.get("/api/cards/bosses/krampus.png").headers["content-type"] == "image/png"
+        assert c.get("/api/cards/back.png").status_code == 200
+        assert c.get("/api/cards/fonts/Anton-Regular.ttf").status_code == 200
+        assert c.get("/api/cards/fonts/..%2Fsettings.py").status_code == 404
+        traded = binder.embed(boss_png("befana"), boss_card("befana"))
+        r = c.post("/api/cards/import", files={"file": ("befana.png", traded, "image/png")})
+        assert r.status_code == 200 and r.json()["card"]["name"] == "Befana"
+        assert c.get("/api/cards/card/boss-befana/png?download=1").headers["content-disposition"].startswith("attachment")
+        bad = c.post("/api/cards/import", files={"file": ("x.png", boss_png("befana"), "image/png")})
+        assert bad.status_code == 422
