@@ -11,7 +11,7 @@ Rules:
 """
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -26,6 +26,31 @@ Desc = Field(max_length=500)
 
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class LlmOutput(BaseModel):
+    """Base for models used as a Gemini response/output schema.
+
+    extra="forbid" emits additionalProperties:false, which the Gemini API rejects
+    (400 'Unknown name "additional_properties"'), so LLM outputs ignore extras instead.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _clip_long_strings(cls, data: Any) -> Any:
+        """Gemini does not reliably honour maxLength, so clip instead of failing the run."""
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        for name, field in cls.model_fields.items():
+            limit = next((m.max_length for m in field.metadata
+                          if getattr(m, "max_length", None) is not None), None)
+            value = data.get(name)
+            if limit and isinstance(value, str) and len(value) > limit:
+                data[name] = value[: limit - 1].rstrip() + "\u2026"
+        return data
 
 
 # ---------------------------------------------------------------- shared
@@ -44,7 +69,7 @@ class ChallengeRequest(_Strict):
     fields: dict[str, str] = Field(default_factory=dict)
 
 
-class CreativeBrief(_Strict):
+class CreativeBrief(LlmOutput):
     title: str = Field(max_length=80)
     description: str = Field(max_length=350)
     image_prompt: str = Field(max_length=2000)
@@ -59,7 +84,7 @@ class ArtifactReference(_Strict):
     mime_type: str
 
 
-class ProductReview(_Strict):
+class ProductReview(LlmOutput):
     status: Literal["pass", "revise", "policy_block", "unable_to_assess"]
     silhouette_fidelity: float = Field(ge=0, le=1)
     color_accuracy: float = Field(ge=0, le=1)
@@ -122,7 +147,7 @@ class ConceptSelection(_Strict):
 # ---------------------------------------------------------------- 02 holiday legends
 
 
-class CharacterBrief(_Strict):
+class CharacterBrief(LlmOutput):
     display_name: str = Field(max_length=40)
     archetype: str = Short
     traits: list[str] = Field(min_length=1, max_length=5)
@@ -145,7 +170,7 @@ class PortraitResult(_Strict):
         return self
 
 
-class Stats(_Strict):
+class Stats(LlmOutput):
     """Fantasy card attributes, 1-99. Not a real-person assessment."""
 
     festive_spirit: int = Field(ge=1, le=99)
@@ -155,7 +180,7 @@ class Stats(_Strict):
     special_ability: str = Short
 
 
-class Lore(_Strict):
+class Lore(LlmOutput):
     card_title: str = Short
     origin_story: str = Field(max_length=400)
     catchphrase: str = Short

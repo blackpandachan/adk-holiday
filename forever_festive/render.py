@@ -32,6 +32,24 @@ def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.I
     return ImageFont.load_default(size)
 
 
+def _fit(d: ImageDraw.ImageDraw, text: str, font, max_w: int) -> str:
+    """Clip text with an ellipsis so it fits max_w pixels."""
+    if d.textlength(text, font=font) <= max_w:
+        return text
+    while text and d.textlength(text + "\u2026", font=font) > max_w:
+        text = text[:-1]
+    return text.rstrip() + "\u2026"
+
+
+def _title_font(d: ImageDraw.ImageDraw, text: str, max_w: int):
+    """Largest heading size (44 down to 28) that fits; caller clips if even 28 overflows."""
+    for size in range(44, 27, -2):
+        f = _font(size, True)
+        if d.textlength(text, font=f) <= max_w:
+            return f
+    return f
+
+
 @dataclass
 class CardSpec:
     title: str
@@ -50,7 +68,7 @@ def render_card(artwork: bytes, spec: CardSpec, width: int = 768) -> bytes:
     art_h = min(art.height, art_w)
     art = art.crop((0, 0, art_w, art_h))
 
-    title_f, sub_f, body_f, small_f = _font(44, True), _font(24, True), _font(22), _font(16)
+    sub_f, body_f, small_f = _font(24, True), _font(22), _font(16)
     body_lines = textwrap.wrap(spec.body, width=60)[:7]
     panel_h = 90 + (36 if spec.subtitle else 0) + 28 * len(body_lines) + 34 * len(spec.stats) + 70
     height = pad + art_h + panel_h + pad
@@ -61,10 +79,13 @@ def render_card(artwork: bytes, spec: CardSpec, width: int = 768) -> bytes:
     card.paste(art, (pad, pad))
     y = pad + art_h + 16
     d.rectangle((pad, y - 8, width - pad, y - 4), fill=RED)
-    d.text((pad, y), spec.title.upper()[:28], font=title_f, fill=IVORY)
+    text_w = width - 2 * pad
+    title = spec.title.upper()
+    title_f = _title_font(d, title, text_w)
+    d.text((pad, y), _fit(d, title, title_f, text_w), font=title_f, fill=IVORY)
     y += 60
     if spec.subtitle:
-        d.text((pad, y), spec.subtitle[:48], font=sub_f, fill=GOLD)
+        d.text((pad, y), _fit(d, spec.subtitle, sub_f, text_w), font=sub_f, fill=GOLD)
         y += 36
     for line in body_lines:
         d.text((pad, y), line, font=body_f, fill=IVORY)
@@ -79,7 +100,7 @@ def render_card(artwork: bytes, spec: CardSpec, width: int = 768) -> bytes:
         d.text((bar_x + bar_w + 12, y), str(v), font=small_f, fill=GOLD)
         y += 34
     if spec.footer:
-        d.text((pad, height - pad - 44), spec.footer[:70], font=small_f, fill=GOLD)
+        d.text((pad, height - pad - 44), _fit(d, spec.footer, small_f, text_w), font=small_f, fill=GOLD)
     d.text((pad, height - pad - 20), FICTIONAL_LABEL, font=small_f, fill=IVORY)
 
     out = io.BytesIO()

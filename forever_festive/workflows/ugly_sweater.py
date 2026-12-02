@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..nodes.paid_image import generate_artwork
 from ..render import CardSpec, render_card
-from ..schemas.contracts import (ArtifactReference, Concept, ConceptSelection, ConceptSet,
+from ..schemas.contracts import (ArtifactReference, LlmOutput, Concept, ConceptSelection, ConceptSet,
                                  CreationResult, CreativeBrief)
 from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
 
@@ -40,20 +40,20 @@ class SweaterForm(BaseModel):
     description: str = Field(default="", max_length=500)
 
 
-class DesignerConcept(BaseModel):
+class DesignerConcept(LlmOutput):
     """What one designer returns; the workflow assigns the concept_id."""
 
     title: str = Field(max_length=80)
     description: str = Field(max_length=300)
 
 
-class Verdict(BaseModel):
+class Verdict(LlmOutput):
     concept_id: str
     ugliness: int = Field(ge=1, le=10)
     comment: str = Field(max_length=160)
 
 
-class Judging(BaseModel):
+class Judging(LlmOutput):
     verdicts: list[Verdict] = Field(min_length=3, max_length=3)
     favourite: str
 
@@ -93,7 +93,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                 "You are one of Jingle's sweater designers. From the employee's form (JSON in the "
                 f"user message) invent ONE ugly holiday sweater concept. Your angle: {angle}. Match "
                 "the absurdity level (1 tame, 5 outrageous). A department joke, if given, must stay "
-                "light and kind. Title up to six words; description up to three sentences."
+                "light and kind. Title up to six words; description up to three short sentences, under 300 characters."
             ),
         )
         for slot, angle in DESIGNER_ANGLES.items()
