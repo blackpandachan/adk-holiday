@@ -74,7 +74,7 @@ async def test_uploaded_photo_becomes_the_reference():
     assert result["review_status"] == "pass"
     assert svc.images.calls[0]["n_refs"] == 1
     assert svc.reviewer.seen[0]["has_reference"] is True
-    saved = await h.artifact("your-reference.png")
+    saved = await h.artifact("your-product.png")
     assert saved.inline_data.data == tiny_png("my-shoe")
 
 

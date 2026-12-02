@@ -56,6 +56,7 @@ class ImageProvider(Protocol):
         model: str,
         operation_key: str,
         references: list[types.Part] | None = None,
+        reference_labels: list[str] | None = None,
     ) -> ImageResult: ...
 
 
@@ -85,15 +86,33 @@ class FakeImageProvider:
     calls: list[dict] = field(default_factory=list)
     fail_with: Exception | None = None
 
-    async def generate(self, *, prompt, aspect_ratio, model, operation_key, references=None):
+    async def generate(self, *, prompt, aspect_ratio, model, operation_key, references=None,
+                       reference_labels=None):
         self.calls.append(
             dict(prompt=prompt, aspect_ratio=aspect_ratio, model=model,
-                 operation_key=operation_key, n_refs=len(references or []))
+                 operation_key=operation_key, n_refs=len(references or []),
+                 labels=list(reference_labels or []),
+                 full_prompt=build_prompt(prompt, references, reference_labels))
         )
         if self.fail_with:
             raise self.fail_with
         return ImageResult(data=tiny_png(operation_key), mime_type="image/png", model=model,
                            provider_request_id=f"fake-{len(self.calls)}")
+
+
+DEFAULT_REFERENCE_LABEL = ("Approved reference. Keep its exact shape, proportions and "
+                           "construction details.")
+
+
+def build_prompt(prompt: str, references: list | None, labels: list[str] | None = None) -> str:
+    """Label each input image by position, as Google's consistent-imagery notebook does
+    ("- Image 1: ...", "- Image 2: ..."), so the model knows what each one is and what to keep."""
+    if not references:
+        return prompt
+    labels = list(labels or [])
+    labels += [DEFAULT_REFERENCE_LABEL] * (len(references) - len(labels))
+    lines = "\n".join(f"- Image {i}: {label}" for i, label in enumerate(labels[: len(references)], 1))
+    return f"{lines}\n- Task: {prompt}"
 
 
 class GeminiImageProvider:
@@ -110,16 +129,12 @@ class GeminiImageProvider:
         )
         self._timeout_s = timeout_s
 
-    async def generate(self, *, prompt, aspect_ratio, model, operation_key, references=None):
-        # Label each reference by position, as Google's consistent-imagery notebook does
-        # ("- Image 1: Reference ..."), so the model knows what to preserve.
-        if references:
-            labels = "\n".join(f"- Image {i}: Approved reference. Keep its exact shape, proportions "
-                                "and construction details." for i in range(1, len(references) + 1))
-            prompt = f"{labels}\n- Task: {prompt}"
-        contents: list = [*(references or []), prompt]
+    async def generate(self, *, prompt, aspect_ratio, model, operation_key, references=None,
+                       reference_labels=None):
+        contents: list = [*(references or []), build_prompt(prompt, references, reference_labels)]
         config = types.GenerateContentConfig(
             response_modalities=["IMAGE"],
+            # aspect_ratio None keeps the input image's shape (edits), as Google's notebooks note.
             image_config=types.ImageConfig(aspect_ratio=aspect_ratio, image_size="1K"),
         )
         try:

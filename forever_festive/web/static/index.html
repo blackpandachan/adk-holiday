@@ -6,6 +6,7 @@
   <title>PUMA North Pole Workshop</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="photos.css">
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
@@ -84,11 +85,12 @@
         <form id="form" class="panel form">
           <p id="run-blurb" class="blurb"></p>
           <div id="fields"></div>
-          <label id="upload-wrap" class="field upload" hidden>
-            <span class="label">Your photo (optional)</span>
-            <input id="photo" type="file" accept="image/png,image/jpeg,image/webp">
+          <div id="upload-wrap" class="field upload" hidden>
+            <span id="upload-label" class="label">Your photo (optional)</span>
             <small id="upload-hint"></small>
-          </label>
+            <div id="photo-slots" class="photo-slots" hidden></div>
+            <input id="photo" type="file" accept="image/png,image/jpeg,image/webp" aria-labelledby="upload-label">
+          </div>
           <div class="actions">
             <button id="make" type="submit" class="primary">Make it</button>
             <button id="demo" type="button" class="ghost" hidden>▶ Watch demo</button>
@@ -131,5 +133,6 @@
   </main>
   <footer class="foot">Internal PUMA holiday fun. Fictional AI creations, not products. Runs on your machine with your own Gemini key or Google Cloud credentials.</footer>
   <script src="app.js"></script>
+  <script src="photos.js"></script>
 </body>
 </html>

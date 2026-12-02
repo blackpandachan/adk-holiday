@@ -53,6 +53,7 @@ def parse_form(raw: Any, model: type[T], *, text_field: str = "description",
         raw = "".join(p.text or "" for p in (raw.parts or []))
     if isinstance(raw, dict):
         data.update(raw)
+        data.pop("photos", None)
     elif isinstance(raw, str):
         text = raw.strip()
         try:
@@ -61,6 +62,7 @@ def parse_form(raw: Any, model: type[T], *, text_field: str = "description",
             parsed = None
         if isinstance(parsed, dict):
             data.update(parsed)
+            data.pop("photos", None)  # slot names of attached images (forever_festive/photos.py)
         else:
             data[text_field] = text[:500]
     try:

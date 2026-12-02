@@ -1,0 +1,162 @@
+{
+ "id": "9ac48fdc-9d76-41e7-a77f-91576b041d58",
+ "workflow": "photo_booth",
+ "session_id": "9ac48fdc-9d76-41e7-a77f-91576b041d58",
+ "form": {
+  "edit": "",
+  "instruction": "put the dog in a tiny wooden sleigh on the desk, pulled by two staplers, and dress the whole office for Christmas",
+  "photos": [
+   "source",
+   "add_1"
+  ]
+ },
+ "started": 1796245159.744991,
+ "status": "done",
+ "events": [
+  {
+   "seq": 0,
+   "kind": "message",
+   "t": 0.05,
+   "node": "intake",
+   "text": "Editing your photo: put the dog in a tiny wooden sleigh on the desk, pulled by two staplers, and dress the whole office for Christmas, blending in 1 more photo(s). Making 1 image (about 3 cents)."
+  },
+  {
+   "seq": 1,
+   "kind": "artifact",
+   "t": 0.05,
+   "node": "intake",
+   "filename": "your-source.jpg",
+   "version": 0,
+   "url": "/api/runs/9ac48fdc-9d76-41e7-a77f-91576b041d58/files/your-source.jpg?version=0",
+   "file": "/out/photo_booth/9ac48fdc/your-source-v0.jpg"
+  },
+  {
+   "seq": 2,
+   "kind": "artifact",
+   "t": 0.05,
+   "node": "intake",
+   "filename": "your-add_1.jpg",
+   "version": 0,
+   "url": "/api/runs/9ac48fdc-9d76-41e7-a77f-91576b041d58/files/your-add_1.jpg?version=0",
+   "file": "/out/photo_booth/9ac48fdc/your-add_1-v0.jpg"
+  },
+  {
+   "seq": 3,
+   "kind": "step",
+   "t": 0.06,
+   "node": "intake",
+   "who": "Workshop desk",
+   "what": "Reads your order and rolls any surprises",
+   "ms": 62,
+   "output": "{\"preset_edit\": \"\", \"your_instruction\": \"put the dog in a tiny wooden sleigh on the desk, pulled by two staplers, and dress the whole office for Christmas\", \"add_ins\": 1, \"edit_round\": 1}"
+  },
+  {
+   "seq": 4,
+   "kind": "step",
+   "t": 1.45,
+   "node": "photo_booth_stylist",
+   "who": "Elf",
+   "what": "photo_booth_stylist",
+   "ms": 1390,
+   "output": "{\n \"title\": \"Sleigh Ride Desk\",\n \"edit_prompt\": \"Using Image 1, place the dog inside a small wooden sleigh on the desk, with two staplers attached to the front as if pulling the sleigh. Incorporate festive winter decorations throughout the office space, such as twinkling string lights and evergreen boughs, ensuring they match the lighting, perspective, and grain of Image 1. Incorporate the toy sleigh from Image 2 onto the desk, ensuring it matches the lighting, perspective, and grain of Image 1. Everything else must remain exactly the same: faces and likeness of every person and pet, the framing, the composition, and everything not mentioned.\",\n \"caption\": \"Even our office supplies are ready for a magical winter delivery!\"\n}"
+  },
+  {
+   "seq": 5,
+   "kind": "message",
+   "t": 14.11,
+   "node": "photo_booth_edit",
+   "text": "'Sleigh Ride Desk' is ready. Send another instruction to keep editing it."
+  },
+  {
+   "seq": 6,
+   "kind": "artifact",
+   "t": 14.11,
+   "node": "photo_booth_edit",
+   "filename": "edit-1.jpg",
+   "version": 0,
+   "file": "demos/photo_booth/edit-1.jpg"
+  },
+  {
+   "seq": 7,
+   "kind": "artifact",
+   "t": 14.11,
+   "node": "photo_booth_edit",
+   "filename": "before-after-1.png",
+   "version": 0,
+   "file": "demos/photo_booth/before-after-1.jpg"
+  },
+  {
+   "seq": 8,
+   "kind": "artifact",
+   "t": 14.11,
+   "node": "photo_booth_edit",
+   "filename": "wipe-1.gif",
+   "version": 0,
+   "file": "demos/photo_booth/wipe-1.gif"
+  },
+  {
+   "seq": 9,
+   "kind": "step",
+   "t": 14.12,
+   "node": "photo_booth_edit",
+   "who": "Elf",
+   "what": "photo_booth_edit",
+   "ms": 12664,
+   "output": "{\n \"creation_id\": \"9ac48fdc-9d76-41e7-a77f-91576b041d58\",\n \"challenge_id\": \"photo_booth\",\n \"title\": \"Sleigh Ride Desk\",\n \"description\": \"Even our office supplies are ready for a magical winter delivery!\\nEdit: put the dog in a tiny wooden sleigh on the desk, pulled by two staplers, and dress the whole office for Christmas\",\n \"artwork\": {\n  \"filename\": \"before-after-1.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"wipe-1.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"edit-1.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+  },
+  {
+   "seq": 10,
+   "kind": "result",
+   "t": 14.12,
+   "result": {
+    "creation_id": "9ac48fdc-9d76-41e7-a77f-91576b041d58",
+    "challenge_id": "photo_booth",
+    "title": "Sleigh Ride Desk",
+    "description": "Even our office supplies are ready for a magical winter delivery!\nEdit: put the dog in a tiny wooden sleigh on the desk, pulled by two staplers, and dress the whole office for Christmas",
+    "artwork": {
+     "filename": "before-after-1.png",
+     "version": 0,
+     "mime_type": "image/png"
+    },
+    "extra_artifacts": [
+     {
+      "filename": "wipe-1.gif",
+      "version": 0,
+      "mime_type": "image/gif"
+     },
+     {
+      "filename": "edit-1.jpg",
+      "version": 0,
+      "mime_type": "image/jpeg"
+     }
+    ],
+    "review_status": "not_reviewed",
+    "image_operations_used": 1,
+    "fictional_label": "Fictional internal AI concept. Not a PUMA product."
+   },
+   "files": {
+    "before-after-1.png@0": "demos/photo_booth/before-after-1.jpg",
+    "wipe-1.gif@0": "demos/photo_booth/wipe-1.gif",
+    "edit-1.jpg@0": "demos/photo_booth/edit-1.jpg"
+   }
+  },
+  {
+   "seq": 11,
+   "kind": "done",
+   "t": 14.13,
+   "spend": {
+    "images": 1,
+    "models": [
+     "gemini-nano-banana-2.1"
+    ],
+    "usd": 0.034,
+    "session_cap": {
+     "cap": 1.5,
+     "reserved": 0.0,
+     "spent": 0.0336
+    }
+   }
+  }
+ ],
+ "demo": true
+}

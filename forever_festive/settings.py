@@ -40,6 +40,7 @@ DEFAULT_IMAGE_MODEL_BY_CHALLENGE = {
     "action_figure": NANO_BANANA_2_1,
     "card_pack": NANO_BANANA_2_1,
     "snowball_showdown": NANO_BANANA_2_1,
+    "photo_booth": NANO_BANANA_2_1,  # editing + multi-image input: 2.1, never Lite
 }
 
 

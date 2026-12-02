@@ -19,14 +19,16 @@ from ..nodes.paid_image import FriendlyStop, generate_artwork
 from ..motion import shake_gif
 from ..outputs import save_motion, describe_saved, save_output
 from ..render import GOLD, CardSpec, render_card
-from ..review import Product, catalog, resolve_reference
+from ..review import Product, catalog, reference_part
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief, LlmOutput
 from ..styles import SEASONS, SURPRISE, pick, rng_for
 from ..art_direction import CARD_FRAMING, director_rules
-from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
-                     make_agent, parse_form, uploaded_product)
+from ..photos import FIGURINES, PLACE, PRODUCT, extract_photos, has, load_references, save_photos, state_key
+from .common import ModelFor, as_model, default_model_for, make_agent, parse_form, uploaded_product
 
 CHALLENGE = "snow_globe"
+# Multi-image composition: a product, your people or pets as figurines, your place as the diorama.
+PHOTO_SLOTS = [PRODUCT, FIGURINES, PLACE]
 
 SCENES = {
     "office": "a tiny version of a cosy office with desks, a coffee machine and a holiday party",
@@ -82,18 +84,16 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     async def intake(ctx: Context, node_input: Any):
         try:
             form = parse_form(node_input, GlobeForm)
-            upload = extract_upload(node_input)
+            photos = extract_photos(node_input, PHOTO_SLOTS)
         except ValueError as e:
             yield Event(message=f"{e} Products: {', '.join(catalog())}. Nothing was spent.",
                         route="invalid")
             return
         rnd = rng_for(ctx.session.id, "globe")
         state: dict[str, Any] = {}
-        if upload is not None and form.product_id is None:
-            blob = upload.inline_data
-            ref = await save_output(ctx, CHALLENGE, f"your-reference.{UPLOAD_MIME[blob.mime_type]}",
-                                    blob.data, blob.mime_type)
-            state["globe_upload"] = ref.model_dump()
+        if photos:
+            state[state_key(CHALLENGE)] = await save_photos(ctx, CHALLENGE, photos)
+        if "product" in photos and form.product_id is None:
             pid = "upload"
         else:
             pid = form.product_id or rnd.choice(sorted(catalog()))
@@ -102,10 +102,13 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         state["globe_form"] = form.model_dump()
         state["globe_base"] = rnd.choice(BASES)
         product = _product(state)
+        scene = "your place" if "place" in photos else form.scene
+        figs = " with your figurines" if "figurines" in photos else ""
         yield Event(message=f"Building a {form.season} snow globe: {product.name} in "
-                            f"{form.scene}. Making 1 image (about 3 cents).", state=state)
+                            f"{scene}{figs}. Making 1 image (about 3 cents).", state=state)
         yield Event(route="ok", output=json.dumps({
             **form.model_dump(), "product": product.model_dump(),
+            "has_photo_figurines": "figurines" in photos, "has_photo_place": "place" in photos,
             "scene_detail": SCENES.get(form.scene, form.scene),
             "season_detail": SEASONS.get(form.season, form.season),
             "base": state["globe_base"],
@@ -123,7 +126,10 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "the globe sits on a glossy surface against a seamless backdrop of one saturated colour, "
             "lit by a hard key light with a bright rim on the glass, snow swirling as if just "
             "shaken, the scene inside lit like a tiny floodlit stadium. Keep the product's exact "
-            "shape (silhouette_notes). aspect_ratio 4:5."
+            "shape (silhouette_notes). If has_photo_figurines is true, the figurines are modelled on "
+            "an attached photo: describe their poses and festive accessories, never their bodies. "
+            "If has_photo_place is true, the diorama is a miniature of the photographed place "
+            "instead of scene_detail. aspect_ratio 4:5."
             + director_rules(CARD_FRAMING)
         ),
     )
@@ -142,10 +148,24 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         brief = as_model(node_input[f"{p}_scene_designer"], CreativeBrief)
         plaque = as_model(node_input[f"{p}_plaque_poet"], Plaque)
         product = _product(ctx.state)
-        ref = await resolve_reference(ctx, "globe_upload", product)
+        if product.product_id == "upload":
+            refs = await load_references(ctx, CHALLENGE, PHOTO_SLOTS)
+        else:  # a catalog product: its approved image (if configured) replaces the product photo
+            refs = await load_references(ctx, CHALLENGE, [FIGURINES, PLACE])
+            catalog_ref = reference_part(product)
+            if catalog_ref is not None:
+                refs.parts.insert(0, catalog_ref)
+                refs.labels.insert(0, PRODUCT.prompt_label)
+        if refs:
+            brief = brief.model_copy(update={"image_prompt": (
+                brief.image_prompt + " The globe is composed from the attached images as "
+                "labelled: the product inside as the hero"
+                + (", the figurines around it" if has(ctx.state, CHALLENGE, "figurines") else "")
+                + (", the diorama built as a miniature of the place" if has(ctx.state, CHALLENGE, "place") else "")
+                + ".")[:2000]})
         try:
             art = await generate_artwork(ctx, brief, slot="globe", challenge_id=CHALLENGE,
-                                         references=[ref] if ref else None)
+                                         references=refs)
         except FriendlyStop as e:
             yield Event(message=str(e))
             return

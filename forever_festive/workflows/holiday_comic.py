@@ -22,9 +22,12 @@ from ..outputs import describe_saved, save_motion, save_output
 from ..render import RED, render_page
 from ..schemas.contracts import CreationResult, CreativeBrief, LlmOutput
 from ..styles import SEASONS, SURPRISE, pick, rng_for
+from ..photos import CAST, extract_photos, load_references, save_photos, state_key
 from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
 
 CHALLENGE = "holiday_comic"
+# Consistent characters from photos (Google's consistent-imagery pattern): up to three cast members.
+PHOTO_SLOTS = CAST
 
 PREMISES = {
     "secret santa chaos": "the Secret Santa draw goes wrong in an escalating, very specific way",
@@ -96,6 +99,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     async def intake(ctx: Context, node_input: Any):
         try:
             form = parse_form(node_input, ComicForm)
+            photos = extract_photos(node_input, PHOTO_SLOTS)
         except ValueError as e:
             yield Event(message=f"{e} Nothing was spent.", route="invalid")
             return
@@ -103,12 +107,15 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         form = form.model_copy(update={"premise": pick(form.premise, PREMISES, rnd),
                                        "style": pick(form.style, STYLES, rnd),
                                        "season": pick(form.season, SEASONS, rnd)})
+        state: dict[str, Any] = {"comic_form": form.model_dump()}
+        if photos:
+            state[state_key(CHALLENGE)] = await save_photos(ctx, CHALLENGE, photos)
         yield Event(message=f"Commissioning a {form.style} strip: {form.premise}"
                             + (f", starring {form.department}" if form.department else "")
-                            + ". Making 1 image (about 3 cents).",
-                    state={"comic_form": form.model_dump()})
+                            + (f", drawing {len(photos)} cast member(s) from your photos" if photos else "")
+                            + ". Making 1 image (about 3 cents).", state=state)
         yield Event(route="ok", output=json.dumps({
-            **form.model_dump(), "premise_detail": PREMISES.get(form.premise, form.premise),
+            **form.model_dump(), "photo_cast": sorted(int(r.split("_")[1]) for r in photos), "premise_detail": PREMISES.get(form.premise, form.premise),
             "style_detail": STYLES.get(form.style, form.style),
             "season_detail": SEASONS.get(form.season, form.season)}))
 
@@ -124,7 +131,10 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "sentence; 'speaker' names one character; 'line' is what they say, at most 8 words, "
             "plain words that are easy to letter. 'characters' fixes each character's look in a "
             "few concrete words (hair, outfit colours, one prop) so they stay identical across "
-            "panels; dress them in sporty knitwear and sneakers. Funny, warm and inclusive; tease "
+            "panels; dress them in sporty knitwear and sneakers. photo_cast lists cast members who come "
+            "from attached photos: call them exactly 'Cast 1', 'Cast 2', 'Cast 3' (by number), "
+            "describe only their outfit and one prop, never their body, age or other personal "
+            "traits, and make them the main characters. Funny, warm and inclusive; tease "
             "situations, never people. Title: 2 to 4 words."
         ),
     )
@@ -150,9 +160,16 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                               image_prompt=comic_prompt(script, style, form["style"]),
                               color_palette=style.palette[:8], visual_style=form["style"][:120],
                               aspect_ratio="1:1")
+        refs = await load_references(ctx, CHALLENGE, PHOTO_SLOTS)
+        if refs:
+            cast = "; ".join(f"Cast {lbl.split()[2].rstrip(':')} is drawn from Image {i}"
+                             for i, lbl in enumerate(refs.labels, 1))
+            brief = brief.model_copy(update={"image_prompt": (
+                f"Characters from the attached photos: {cast}. They look the same in every panel. "
+                + brief.image_prompt)[:2000]})
         try:
             art = await generate_artwork(ctx, brief, slot="comic", challenge_id=CHALLENGE,
-                                         marks=TEXT_ONLY_MARKS)
+                                         references=refs, marks=TEXT_ONLY_MARKS)
         except FriendlyStop as e:
             yield Event(message=str(e))
             return

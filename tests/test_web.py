@@ -41,7 +41,7 @@ def test_info_lists_workflows_and_24_doors(client_for):
         info = c.get("/api/info").json()
         assert {w["id"] for w in info["workflows"]} == {
             "sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater", "snow_globe",
-            "action_figure", "holiday_comic", "card_pack", "snowball_showdown"}
+            "action_figure", "holiday_comic", "card_pack", "snowball_showdown", "photo_booth"}
         assert [d["day"] for d in info["advent"]] == list(range(1, 25))
         assert c.get("/").status_code == 200 and "North Pole Workshop" in c.get("/").text
 
@@ -138,3 +138,25 @@ def test_graph_endpoint_is_the_real_adk_graph(client_for):
     assert {n["id"] for n in g["nodes"]} == real
     assert [(e["from"], e["to"]) for e in g["edges"] if e["back"]] == [("sneaker_lab_check", "sneaker_lab_make")]
     assert c.get("/api/graph/nope").status_code == 404
+
+
+def test_photo_slots_are_sent_by_name_and_reach_the_model(client_for):
+    """photo_<slot> fields arrive as labelled references, in the order the slots are declared."""
+    from forever_festive.images import tiny_png
+    from forever_festive.services import get_services
+    from tests.fakes import SchemaLlm
+    from tests.test_photos import BOOTH
+    with client_for(SchemaLlm(calls=[], answers=BOOTH)) as c:
+        info = c.get("/api/info").json()
+        booth = next(w for w in info["workflows"] if w["id"] == "photo_booth")
+        assert [s["role"] for s in booth["photos"]] == ["source", "add_1", "add_2"]
+        r = c.post("/api/runs", data={"workflow": "photo_booth", "form": '{"edit": "santa hat"}'},
+                   files=[("photo_source", ("dog.png", tiny_png("dog"), "image/png")),
+                          ("photo_add_1", ("hat.png", tiny_png("hat"), "image/png"))])
+        events, status = read_stream(c, r.json()["run_id"])
+        assert status == "done", events
+        call = get_services().images.calls[-1]
+        assert call["n_refs"] == 2 and call["labels"][1].startswith("ADD-IN 1")
+        bad = c.post("/api/runs", data={"workflow": "photo_booth"},
+                     files=[("photo_nope", ("x.png", tiny_png("x"), "image/png"))])
+        assert bad.status_code == 400

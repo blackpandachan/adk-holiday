@@ -45,10 +45,15 @@ FORMS = {
     "snow_globe": {"product_id": "palermo", "scene": "stadium", "season": "snow day",
                    "who": "our whole team in scarves", "dedication": "For the Football team"},
     "multiverse": {"product_id": "rs-x", "universe": "gingerbread", "brief": "hero shot at the cookie castle gates"},
+    "photo_booth": {"edit": "", "instruction": "put the dog in a tiny wooden sleigh on the desk, pulled "
+                    "by two staplers, and dress the whole office for Christmas"},
 }
+# Input photos for workflows that need them (stand-in phone photos, see docs/gallery/photos).
+INPUTS = ROOT / "docs" / "gallery" / "photos" / "inputs"
+PHOTOS = {"photo_booth": [("source", "office.jpg"), ("add_1", "corgi.jpg")]}
 COVER = {"sneaker_lab": "poster"}  # the showcase image; else the final card
 ART = {"sneaker_lab": "sneaker", "holiday_legends": "portrait", "multiverse": "hero", "ugly_sweater": "sweater",
-       "snow_globe": "globe", "holiday_comic": "comic", "action_figure": "figure"}  # raw art for the workflow cards
+       "snow_globe": "globe", "holiday_comic": "comic", "action_figure": "figure", "photo_booth": "edit-1"}  # raw art for the workflow cards
 
 
 def shrink_gif(path: Path, width: int) -> None:
@@ -83,7 +88,11 @@ def compress(src: Path, dest_dir: Path, name: str, max_w: int = 1080) -> str:
 
 
 async def record(shop, wf: str) -> dict:
-    run = await shop.start(wf, FORMS[wf], None)
+    form, uploads = dict(FORMS[wf]), []
+    for role, name in PHOTOS.get(wf, []):
+        uploads.append(((INPUTS / name).read_bytes(), "image/jpeg"))
+        form.setdefault("photos", []).append(role)
+    run = await shop.start(wf, form, uploads)
     while True:
         await run.task
         if run.status == "waiting":  # the ugly sweater asks you to pick: take Frost's favourite
