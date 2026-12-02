@@ -38,6 +38,8 @@ DEFAULT_IMAGE_MODEL_BY_CHALLENGE = {
     "snow_globe": NANO_BANANA_2_1,
     "holiday_comic": NANO_BANANA_2_1,  # lettering: 2.1 spells the bubbles well
     "action_figure": NANO_BANANA_2_1,
+    "card_pack": NANO_BANANA_2_1,
+    "snowball_showdown": NANO_BANANA_2_1,
 }
 
 

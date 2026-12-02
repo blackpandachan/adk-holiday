@@ -15,8 +15,9 @@ async def test_card_and_image_are_saved_as_local_files(tmp_path, monkeypatch):
     install_services()
     h = Harness(holiday_legends.build(model_for=lambda r: SchemaLlm(calls=[], answers=LEGENDS)))
     events = await h.start('{"display_name": "Ivy"}')
-    files = sorted(p.name for p in tmp_path.rglob("*.*"))
-    assert files == ["card-holo-v0.gif", "card-v0.png", "portrait-v0.png"]
+    files = sorted(p.name for p in (tmp_path / "holiday_legends").rglob("*.*"))
+    assert files == ["card-holo-v0.gif", "card-reveal-v0.gif", "card-v0.png", "portrait-v0.png"]
+    assert len(list((tmp_path / "binder" / "cards").glob("*.png"))) == 1  # in the binder too
     assert any("Saved to" in m and "card-v0.png" in m for m in messages(events))
 
 

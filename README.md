@@ -14,6 +14,20 @@ graph. Every result is a downloadable card or poster, saved on your own machine.
 These came from one live run of all five workflows (8 images, about 24 cents). More, including
 screenshots of the web app, are in [docs/gallery](docs/gallery/README.md).
 
+## New: Holiday Legends, the card game
+
+![Pack opening](docs/gallery/cards/pack-opening.gif)
+
+Holiday Trading Cards became a collectible card game: open a daily pack, fill your binder,
+trade card files with coworkers and settle it in a **Snowball Showdown** against Krampus, Jack
+Frost, the Yeti and Befana. Four houses, five rarities with foil finishes, flip reveals and
+replay GIFs, all local. Open **🃏 Holiday Legends card game** in the workshop
+(`/cards.html`). Rules and ADK patterns: [docs/card-game.md](docs/card-game.md).
+
+| Binder | Showdown |
+|---|---|
+| ![Binder](docs/gallery/cards/ui-binder.jpg) | ![Showdown replay](docs/gallery/cards/showdown-replay.gif) |
+
 ## The workflows
 
 | Workflow | What you get | ADK pattern shown | Images | Image model |
@@ -22,6 +36,8 @@ screenshots of the web app, are in [docs/gallery](docs/gallery/README.md).
 | Holiday Trading Cards (`holiday_legends`) | you (or your pet) as a collectible card: archetype like Spreadsheet Elf, stats, lore, random rarity | parallel portrait / stats / lore + `JoinNode`, optional photo | 1 | Nano Banana 2.1 |
 | The PUMA Multiverse (`multiverse`) | a product in one of 12 universes (gingerbread, cyberpunk, underwater, 16-bit game...) | deterministic routing to one of 12 directors, image edit, fidelity review | 1 | Nano Banana 2.1 |
 | Ugly Sweater Championship (`ugly_sweater`) | three designers pitch, Frost judges, you pick, it gets knitted onto a corgi, yeti or robot | parallel concepts, LLM judge, human-in-the-loop `RequestInput` | 1 | Nano Banana 2.1 |
+| Card Pack (`card_pack`) | three Holiday Legends cards into your binder, flip-reveal and pack GIFs | rolls before any model call, one structured call writes 3 cards, parallel image fan-out, `JoinNode` | 3 | Nano Banana 2.1 |
+| Snowball Showdown (`snowball_showdown`) | a best-of-three card battle with commentary and a replay GIF | graph loop (routed back-edge), `RequestInput` each round, agent opponent, seeded rules | 0 | none |
 | Snow Globe Maker (`snow_globe`) | a product (or your photo) in a snow globe with figurines and an engraved rhyme | parallel agents feeding one image, reference image | 1 | Nano Banana 2.1 |
 
 Variety comes from shared decks in `forever_festive/styles.py` (12 art styles, 8 inclusive
@@ -73,6 +89,8 @@ Type a description in plain words, or paste a JSON form for more control:
 | `sneaker_lab` | `{"product_id": "palermo", "theme": "hanukkah", "palette": "midnight"}` |
 | `multiverse` | `{"product_id": "rs-x", "universe": "cyberpunk"}` |
 | `snow_globe` | `{"scene": "office", "who": "our team in ugly sweaters", "dedication": "For IT"}` |
+| `card_pack` | `{"pack": "booster"}` |
+| `snowball_showdown` | `{"opponent": "krampus"}`, then reply `aim`, `speed special`... each round |
 | `forever_festive` | any of the above plus `"challenge_id"` |
 
 Attach a photo (paperclip icon) to use your own product or pet as the reference.

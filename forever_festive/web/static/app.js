@@ -15,7 +15,7 @@ const h = (tag, attrs = {}, ...kids) => {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FAST = new URLSearchParams(location.search).has("fast"); // ?fast: quick replays (screenshots)
 
-const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮", action_figure: "🦸", holiday_comic: "💬" };
+const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮", action_figure: "🦸", holiday_comic: "💬", card_pack: "🎴", snowball_showdown: "☃️" };
 const ELVES = { "Workshop desk": "📋", Jingle: "🎨", Stitch: "🖌️", Tinsel: "✍️", Frost: "🧊", Bow: "🎁", You: "🙋", Join: "🔗", Elf: "🧝", Spin: "🌀" };
 let INFO = null;
 let current = null; // { wf, runId, source, replay }
@@ -94,7 +94,8 @@ function coverOf(id) {
   const d = demoFor(id);
   return d?.cover || null;
 }
-const artOf = id => demoFor(id)?.art || coverOf(id);
+const ART_FALLBACK = { card_pack: "demos/holiday_legends/card.jpg", snowball_showdown: "api/cards/bosses/krampus.png" };
+const artOf = id => demoFor(id)?.art || coverOf(id) || ART_FALLBACK[id] || null;
 
 function renderShowcase() {
   const box = $("#showcase");
@@ -113,7 +114,7 @@ function renderCards() {
     const cover = artOf(wf.id);
     const demo = demoFor(wf.id);
     box.append(h("article", { class: "card", style: `--i:${i}` },
-      h("button", { class: "card-art", onclick: () => openWorkflow(wf.id), "aria-label": `Open ${wf.title}` },
+      h("button", { class: "card-art", onclick: () => (wf.page ? (location.href = wf.page) : openWorkflow(wf.id)), "aria-label": `Open ${wf.title}` },
         cover ? h("img", { src: cover, alt: "", loading: "lazy" }) : h("span", { class: "emoji" }, EMOJI[wf.id] || "🎄"),
         h("span", { class: "num" }, String(i + 1).padStart(2, "0"))),
       h("div", { class: "card-body" },
@@ -122,7 +123,8 @@ function renderCards() {
         h("p", { class: "blurb" }, wf.blurb),
         h("div", { class: "chips" }, wf.patterns.slice(0, 3).map(p => h("span", { class: "chip" }, p))),
         h("div", { class: "card-actions" },
-          h("button", { class: "primary small", onclick: () => openWorkflow(wf.id) }, "Make one"),
+          wf.page ? h("a", { class: "primary small", href: wf.page }, "Play") : "",
+          h("button", { class: wf.page ? "ghost small" : "primary small", onclick: () => openWorkflow(wf.id) }, wf.page ? "Quick run" : "Make one"),
           demo ? h("button", { class: "ghost small", onclick: () => playDemo(wf.id) }, "▶ Demo") : "",
           h("span", { class: "cost" }, wf.cost)))));
   });

@@ -33,6 +33,7 @@ from ..outputs import local_path, output_root
 from ..services import get_services
 from ..settings import IMAGE_PRICE_USD
 from ..workflows.registry import WORKFLOWS, builder, public_registry
+from .cards_api import CARD_ROLES, router as cards_router
 
 log = logging.getLogger(__name__)
 STATIC = Path(__file__).parent / "static"
@@ -55,6 +56,7 @@ def adk_web_command() -> str:
 
 # Friendly elf names for node roles (matched on the node-name suffix).
 ROLES = [
+    *CARD_ROLES,
     ("intake", "Workshop desk", "Reads your order and rolls any surprises"),
     ("look_director", "Jingle", "Look director"),
     ("figure_designer", "Jingle", "Toy designer"),
@@ -408,6 +410,7 @@ def create_app(model_for=None, persist: bool | None = None) -> FastAPI:
             raise HTTPException(404, "No such file")
         return FileResponse(f)
 
+    app.include_router(cards_router)  # the card game page: binder, card files, bosses
     app.mount("/fonts", StaticFiles(directory=Path(__file__).parents[1] / "fonts"), name="fonts")
     app.mount("/brand", StaticFiles(directory=Path(__file__).parents[1] / "brand"), name="brand")
     app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
