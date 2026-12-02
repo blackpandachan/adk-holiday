@@ -5,7 +5,7 @@ Scope: the patterns challenges 01 to 04 need (Sneaker Lab, Legends, Multiverse, 
 Evidence: `tests/spike/test_adk_spike.py` (17 offline tests, 3 live tests, all passing).
 Run offline: `uv run pytest tests/spike`. Live (about $0.07): `uv run pytest tests/spike -m live`.
 
-Total live spend for the spike: 4 lite images plus a handful of flash-lite text calls, under $0.20 at public rates.
+Total live spend for the spike: 4 lite images, 1 Nano Banana 2.1 image, plus a handful of flash-lite text calls, under $0.20 at public rates.
 
 ## Results against the checklist (docs/06)
 
@@ -28,6 +28,7 @@ Total live spend for the spike: 4 lite images plus a handful of flash-lite text 
 | Cancellation | PASS | `run_async(abort_signal=asyncio.Event())` stops the run before the next node. |
 | Image generate (lite) | PASS (live) | `gemini-3.1-flash-lite-image` via `GeminiImageProvider`: about 3 s, returns **JPEG (~0.9 MB), not PNG**. |
 | Reference image edit (Sneaker Lab, Multiverse) | PASS (live) | One reference image + prompt kept the sweater faithful. **The model added a text caption despite "no text"**, so the reviewer must check for text. |
+| Reference edit on `gemini-nano-banana-2.1` | PASS (live, one call via script) | Model id works on the Developer API with the same adapter. About 13 s (vs 4 s lite), JPEG, sweater kept faithful and **no stray text**. Recommended for Sneaker Lab and Multiverse. |
 | Multimodal review | PASS (live) | Image bytes as a `Part` to `gemini-3.1-flash-lite` with `response_schema=ProductReview` returned a typed review in 2 s. It scored the captioned image a clean pass, so treat scores as heuristic. |
 | API server / SSE, evaluation of graph nodes, telemetry | NOT RUN | Out of scope for the four challenges' core; do with the UI work. |
 | Multimodal user photo input (Legends) | NOT RUN | Photo upload is off until privacy approval (D09). |
