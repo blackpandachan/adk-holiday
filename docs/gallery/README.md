@@ -114,6 +114,17 @@ The provider puts the images first and opens the prompt with one line per image,
 `- Task: ...`, as Google's consistent-imagery notebook does. Edits send no aspect ratio, so the
 result keeps the photo's shape.
 
+## The PUMA catalog (2026-12-02)
+
+18 real products from us.puma.com, each with its packshot bundled in `forever_festive/catalog/images/`.
+
+![The 18 products](catalog/contact-sheet.jpg)
+
+| | |
+|---|---|
+| ![Live runs on new products](catalog/live-runs.jpg) | ![Product picker](catalog/ui-product-picker.jpg) |
+| Live runs: MB.06 in the Gingerbread multiverse, a Desierto boot in a snow globe, a Deviate NITRO Elite 4 from the Design Studio | The product picker: packshot, colorway as sold and a puma.com link |
+
 ## Brand refresh (2026-12-02): before and after
 
 New art direction, prompts and card design (see [docs/art-direction.md](../art-direction.md)),
