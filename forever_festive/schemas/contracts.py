@@ -201,6 +201,6 @@ class TradingCardContent(_Strict):
 
 class MultiverseBrief(_Strict):
     product_id: str
-    universe: Universe
+    universe: str = Field(max_length=80)  # a key of workflows.multiverse.UNIVERSES or your own idea
     style: str = Short
     brief: str = Desc

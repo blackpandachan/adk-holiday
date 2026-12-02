@@ -1,9 +1,10 @@
-"""04 Ugly Sweater Championship: parallel concepts, creative judging, human pick.
+"""Ugly Sweater Championship: parallel concepts, creative judging, human pick.
 
 form -> (designer A | designer B | designer C) -> join -> persist options
-     -> judge (Frost) -> employee picks via RequestInput -> art director -> image -> card
+     -> judge (Frost) -> you pick via RequestInput -> art director -> image -> card
 
-No image credit is touched before the employee picks a concept. Cancel costs nothing.
+Each run deals three designers a random angle from a deck of ten, and the sweater can be
+worn by anyone from a corgi to a yeti. No image is made before you pick. Cancel is free.
 """
 from __future__ import annotations
 
@@ -20,24 +21,52 @@ from ..outputs import describe_saved, save_output
 from ..render import CardSpec, render_card
 from ..schemas.contracts import (ArtifactReference, LlmOutput, Concept, ConceptSelection, ConceptSet,
                                  CreationResult, CreativeBrief)
+from ..styles import SEASONS, SURPRISE, rng_for
+from ..styles import pick as pick_option
 from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
 
 CHALLENGE = "ugly_sweater"
 SLOTS = ("a", "b", "c")
-# Three designers with deliberately different angles, so the options really differ.
-DESIGNER_ANGLES = {
-    "a": "maximalist: every festive motif at once, clashing patterns, 3D pom-poms",
-    "b": "a sports twist: winter-games icons knitted into the pattern, team-jersey energy",
-    "c": "a visual pun: one absurd joke that pays off when you look closely",
+# Each run deals three of these to the designers, so the options really differ.
+ANGLE_DECK = [
+    "maximalist: every festive motif at once, clashing patterns, 3D pom-poms",
+    "a sports twist: winter-games icons knitted into the pattern, team-jersey energy",
+    "a visual pun: one absurd joke that pays off when you look closely",
+    "light-up chaos: battery-pack LEDs, blinking noses, a tiny working disco ball",
+    "3D attachments: a stuffed reindeer head, jingle bells, a tinsel mohawk",
+    "office life: spreadsheets, sticky notes and coffee cups as holiday ornaments",
+    "food fight: knitted gingerbread, cocoa mugs and a pizza tree topper",
+    "retro ski lodge: 1970s geometric snowflakes in clashing oranges and teals",
+    "the cat's sweater: designed BY a cat, mostly yarn balls and judgement",
+    "too much tinsel: more fringe than sweater, sheds glitter everywhere",
+]
+WEARERS = {
+    "mannequin": "a classic store mannequin",
+    "corgi": "a proud corgi",
+    "cat": "an unimpressed fluffy cat",
+    "snowman": "a cheerful snowman",
+    "yeti": "a gentle giant yeti",
+    "robot": "a vintage tin robot",
+    "reindeer": "a reindeer standing upright",
+    "llama": "a fabulous llama",
+    "grandpa polar bear": "a polar bear grandpa in reading glasses",
+}
+KNITS = {
+    "chunky knit": "chunky hand-knit wool with visible stitches",
+    "cross-stitch": "tight cross-stitch embroidery on knit",
+    "sequins": "sequins, beads and a few LED lights",
+    "crochet": "granny-square crochet patchwork",
+    "felt appliqué": "felt appliqué shapes stitched onto the knit",
 }
 
 
 class SweaterForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    theme: str = Field(default="winter holidays", max_length=80)
-    absurdity: int = Field(default=3, ge=1, le=5)
+    theme: str = Field(default=SURPRISE, max_length=80)
+    absurdity: int = Field(default=4, ge=1, le=5)
     department_joke: str = Field(default="", max_length=120)
-    style: str = Field(default="chunky knit", max_length=80)
+    style: str = Field(default=SURPRISE, max_length=80)  # knit style
+    wearer: str = Field(default=SURPRISE, max_length=80)
     description: str = Field(default="", max_length=500)
 
 
@@ -81,13 +110,24 @@ def _parse_reply(raw: Any) -> ConceptSelection | None:
 def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Workflow:
     p = name
 
-    def intake(node_input: Any):
+    def intake(ctx: Context, node_input: Any):
         try:
             form = parse_form(node_input, SweaterForm)
         except ValueError as e:
             yield Event(message=f"{e} Nothing was generated or spent.", route="invalid")
             return
-        yield Event(output=form.model_dump_json(), state={"sweater_form": form.model_dump()}, route="ok")
+        rnd = rng_for(ctx.session.id, "sweater")
+        form = form.model_copy(update={
+            "theme": pick_option(form.theme, SEASONS, rnd),
+            "style": pick_option(form.style, KNITS, rnd),
+            "wearer": pick_option(form.wearer, WEARERS, rnd),
+        })
+        angles = rnd.sample(ANGLE_DECK, 3)
+        state = {"sweater_form": form.model_dump()}
+        state.update({f"sweater_angle_{slot}": a for slot, a in zip(SLOTS, angles)})
+        yield Event(message=f"Three designers are sketching {form.style} sweaters for {form.wearer}, "
+                            f"theme: {form.theme}.", state=state)
+        yield Event(output=form.model_dump_json(), route="ok")
 
     designers = [
         make_agent(
@@ -95,12 +135,13 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             output_schema=DesignerConcept,
             instruction=(
                 "You are one of Jingle's sweater designers. From the employee's form (JSON in the "
-                f"user message) invent ONE ugly holiday sweater concept. Your angle: {angle}. Match "
+                "user message) invent ONE ugly holiday sweater concept. Your angle: "
+                f"{{sweater_angle_{slot}}}. Match "
                 "the absurdity level (1 tame, 5 outrageous). A department joke, if given, must stay "
                 "light and kind. Title up to six words; description up to three short sentences, under 300 characters."
             ),
         )
-        for slot, angle in DESIGNER_ANGLES.items()
+        for slot in SLOTS
     ]
     join = JoinNode(name=f"{p}_concepts_join")
 
@@ -164,17 +205,22 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             yield Event(message="Cancelled. Nothing was generated or spent.", route="cancel")
             return
         chosen = next(c for c in options.concepts if c.concept_id == selection.concept_id)
-        yield Event(output=chosen.model_dump_json(), state={"sweater_choice": chosen.model_dump()},
-                    route="selected")
+        form = ctx.state["sweater_form"]
+        yield Event(output=chosen.model_dump_json(), route="selected", state={
+            "sweater_choice": chosen.model_dump(),
+            "sweater_wearer_text": WEARERS.get(form["wearer"], form["wearer"]),
+            "sweater_knit_text": KNITS.get(form["style"], form["style"]),
+            "sweater_score": verdicts[chosen.concept_id].ugliness if chosen.concept_id in verdicts else None,
+        })
 
     art_director = make_agent(
         f"{p}_art_director", role="art_director", model_for=model_for,
         output_schema=CreativeBrief, output_key="sweater_brief",
         instruction=(
             "You are Stitch, the art director. Turn the chosen sweater concept in the user message "
-            "into an image brief: a product-style photo of the knitted sweater on a mannequin or "
-            "flat lay, studio light, festive backdrop, visible knit texture. aspect_ratio 3:4. "
-            "No text, letters or logos in the image."
+            "into an image brief: a fun, well-lit photo of the sweater being worn by "
+            "{sweater_wearer_text}, made of {sweater_knit_text}, in a festive setting, visible "
+            "texture and every silly detail. aspect_ratio 3:4. No text, letters or logos."
         ),
     )
 
@@ -189,7 +235,9 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             return
         art = await ctx.load_artifact(ref.filename, version=ref.version)
         png = render_card(art.inline_data.data, CardSpec(
-            title=chosen.title, subtitle="Ugly Sweater Championship", body=chosen.description,
+            title=chosen.title, subtitle=f"Ugly Sweater Championship - worn by {ctx.state['sweater_form']['wearer']}",
+            body=chosen.description,
+            badge=f"UGLINESS {ctx.state['sweater_score']}/10" if ctx.state.get("sweater_score") else "",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         version = card.version

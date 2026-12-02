@@ -22,10 +22,24 @@ from ..render import CardSpec, render_card
 from ..review import Product, catalog, resolve_reference
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief
 from ..services import get_services
+from ..styles import PALETTES, SEASONS, SURPRISE, pick, rng_for
 from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
                      make_agent, parse_form, uploaded_product)
 
 DEFAULT_PRODUCT = "suede-classic"
+
+MATERIAL_DECK = ["crushed velvet", "faux fur trim", "knitted wool", "metallic leather",
+                 "candy-cane striped suede", "glitter TPU", "quilted puffer nylon", "cork and felt",
+                 "glow-in-the-dark piping", "tartan flannel", "frosted translucent rubber"]
+SCENES = {
+    "studio": "a clean studio product shot, three-quarter side view, festive but uncluttered set",
+    "snow globe": "the shoe inside a giant snow globe, swirling flakes, glass reflections",
+    "workshop bench": "on an elf workshop bench among tools, ribbons and sketches, warm lamplight",
+    "gift box": "bursting out of an opened gift box, tissue paper and ribbon, top light",
+    "ice sculpture": "displayed on a carved ice pedestal in a frozen hall, cool blue light",
+    "claymation": "as a claymation miniature on a cosy stop-motion set",
+    "blueprint": "as a hand-drawn design blueprint turned half into a real render, split image",
+}
 
 
 def _product(state) -> Product:
@@ -39,9 +53,10 @@ MAX_ATTEMPTS = 2
 class SneakerForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
     product_id: str | None = None  # None: your attached photo, or the default silhouette
-    theme: str = Field(default="snowy winter night", max_length=80)
-    palette: list[str] = Field(default_factory=lambda: ["deep red", "ivory", "gold"], max_length=5)
-    materials: list[str] = Field(default_factory=lambda: ["velvet", "faux fur trim"], max_length=4)
+    theme: str = Field(default=SURPRISE, max_length=80)  # a season key or your own idea
+    palette: str | list[str] = Field(default=SURPRISE)  # a palette name or your own colours
+    materials: list[str] = Field(default_factory=list, max_length=4)
+    scene: str = Field(default=SURPRISE, max_length=80)  # how the shoe is shown
     description: str = Field(default="", max_length=500)
 
     @field_validator("product_id")
@@ -80,14 +95,29 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             form = form.model_copy(update={"product_id": "upload"})
         elif form.product_id is None:
             form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
+        rnd = rng_for(ctx.session.id, "sneaker")
+        palette = form.palette
+        if isinstance(palette, str):
+            key = pick(palette, PALETTES, rnd)
+            palette = PALETTES.get(key, [key])
+        form = form.model_copy(update={
+            "theme": pick(form.theme, SEASONS, rnd),
+            "palette": palette,
+            "materials": form.materials or rnd.sample(MATERIAL_DECK, 2),
+            "scene": pick(form.scene, SCENES, rnd),
+        })
         product = _product({"sneaker_form": form.model_dump()})
         yield Event(
-            message=(f"Designing on the {product.name} silhouette. Making 1 image, and "
+            message=(f"Designing on the {product.name} silhouette: {form.theme}, "
+                     f"{', '.join(form.palette)}, {' and '.join(form.materials)}, {form.scene} scene. "
+                     "Making 1 image, and "
                      f"{'1 more if Frost asks for one revision' if max_attempts > 1 else 'no revision (image limit nearly reached)'}."),
             state={**state, "sneaker_form": form.model_dump(), "sneaker_attempt": 0,
                    "sneaker_max_attempts": max_attempts, "sneaker_revision": ""},
         )
-        yield Event(output={"form": form.model_dump(), "product": product.model_dump()}, route="ok")
+        yield Event(output={"form": form.model_dump(), "product": product.model_dump(),
+                            "season_flavour": SEASONS.get(form.theme, form.theme),
+                            "scene_direction": SCENES.get(form.scene, form.scene)}, route="ok")
 
     director = make_agent(
         f"{p}_creative_director", role="creative_director", model_for=model_for,
@@ -96,8 +126,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "You are Jingle, creative director of Santa's Sneaker Lab. The user message holds the "
             "employee's form and the approved product. Design ONE fictional holiday colorway of "
             "that exact silhouette: keep its shape and construction (silhouette_notes), apply the "
-            "theme, palette and materials. image_prompt: a clean studio product shot of the single "
-            "shoe in three-quarter side view on a festive but uncluttered set, matching the "
+            "theme (season_flavour), palette and materials, and give it a fun festive name. "
+            "image_prompt: show the single shoe as described in scene_direction, matching the "
             "reference silhouette exactly. No text, logos or people. aspect_ratio 4:3."
         ),
     )

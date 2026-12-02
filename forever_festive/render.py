@@ -19,7 +19,15 @@ CHARCOAL = (34, 34, 38)
 IVORY = (250, 244, 230)
 GOLD = (212, 168, 67)
 
-FICTIONAL_LABEL = "FICTIONAL INTERNAL AI CONCEPT - NOT A PUMA PRODUCT"
+FICTIONAL_LABEL = "FICTIONAL AI HOLIDAY CREATION - FOREVER FESTIVE"
+
+RARITY_COLOURS = {
+    "Common": (190, 190, 196),
+    "Rare": (90, 160, 230),
+    "Epic": (170, 110, 230),
+    "Legendary": GOLD,
+    "Mythic": (235, 90, 120),
+}
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -57,6 +65,8 @@ class CardSpec:
     body: str = ""
     stats: list[tuple[str, int]] = field(default_factory=list)  # label, 1-99
     footer: str = ""
+    frame: tuple[int, int, int] = GOLD  # border colour, e.g. by rarity
+    badge: str = ""  # small label drawn on the artwork's top-right corner
 
 
 def render_card(artwork: bytes, spec: CardSpec, width: int = 768) -> bytes:
@@ -75,8 +85,14 @@ def render_card(artwork: bytes, spec: CardSpec, width: int = 768) -> bytes:
 
     card = Image.new("RGB", (width, height), CHARCOAL)
     d = ImageDraw.Draw(card)
-    d.rectangle((6, 6, width - 7, height - 7), outline=GOLD, width=4)
+    d.rectangle((6, 6, width - 7, height - 7), outline=spec.frame, width=8 if spec.frame != GOLD else 4)
     card.paste(art, (pad, pad))
+    if spec.badge:
+        bf = _font(20, True)
+        bw = int(d.textlength(spec.badge, font=bf)) + 24
+        d.rounded_rectangle((width - pad - bw - 10, pad + 10, width - pad - 10, pad + 44), radius=10,
+                            fill=spec.frame)
+        d.text((width - pad - bw - 10 + 12, pad + 17), spec.badge, font=bf, fill=CHARCOAL)
     y = pad + art_h + 16
     d.rectangle((pad, y - 8, width - pad, y - 4), fill=RED)
     text_w = width - 2 * pad
