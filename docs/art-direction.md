@@ -64,7 +64,20 @@ Anton for headlines and Barlow / Barlow Condensed, a DIN-like grotesk, for every
 If PUMA's licensed fonts are approved, set `FESTIVE_FONT_DIR` to a folder with `Heading.ttf`,
 `Body.ttf` and optionally `Label.ttf`.
 
-## 4. Known limits
+## 4. Nano Banana 2 or 2.1?
+
+The same four text prompts and one colorway edit, on both models (one image each):
+
+![Nano Banana 2 vs 2.1](gallery/v2/nb2-vs-nb21.jpg)
+
+Quality is on par. 2.1 followed the brief more literally (the quilted white panels, the
+gingerbread *stadium*) and drew far less of the PUMA stripe when asked for plain panels, so
+Frost should send back fewer drafts; 2 packed a little more detail into the sweater. Both kept
+the shoe exactly in the edit. 2.1 costs half as much ($0.0336 vs $0.067 per 1K image), so it is
+now the default for every workflow. Set `FESTIVE_IMAGE_MODEL_<CHALLENGE>=gemini-3.1-flash-image`
+to use Nano Banana 2 for one.
+
+## 5. Known limits
 
 - Nano Banana 2 likes to draw PUMA's own marks on PUMA silhouettes. Frost now accepts the plain
   stitched side stripe as part of the silhouette, but still sends back printed text and emblems

@@ -19,10 +19,10 @@ screenshots of the web app, are in [docs/gallery](docs/gallery/README.md).
 | Workflow | What you get | ADK pattern shown | Images | Image model |
 |---|---|---|---|---|
 | North Pole Design Studio (`sneaker_lab`) | holiday sneaker on a real silhouette, two more colorways, launch copy, a campaign poster | reference image, multimodal review loop (max one revision), parallel fan-out, `JoinNode` | 3-4 | Nano Banana 2.1 |
-| Holiday Trading Cards (`holiday_legends`) | you (or your pet) as a collectible card: archetype like Spreadsheet Elf, stats, lore, random rarity | parallel portrait / stats / lore + `JoinNode`, optional photo | 1 | Nano Banana 2 Lite |
+| Holiday Trading Cards (`holiday_legends`) | you (or your pet) as a collectible card: archetype like Spreadsheet Elf, stats, lore, random rarity | parallel portrait / stats / lore + `JoinNode`, optional photo | 1 | Nano Banana 2.1 |
 | The PUMA Multiverse (`multiverse`) | a product in one of 12 universes (gingerbread, cyberpunk, underwater, 16-bit game...) | deterministic routing to one of 12 directors, image edit, fidelity review | 1 | Nano Banana 2.1 |
-| Ugly Sweater Championship (`ugly_sweater`) | three designers pitch, Frost judges, you pick, it gets knitted onto a corgi, yeti or robot | parallel concepts, LLM judge, human-in-the-loop `RequestInput` | 1 | Nano Banana 2 Lite |
-| Snow Globe Maker (`snow_globe`) | a product (or your photo) in a snow globe with figurines and an engraved rhyme | parallel agents feeding one image, reference image | 1 | Nano Banana 2 Lite |
+| Ugly Sweater Championship (`ugly_sweater`) | three designers pitch, Frost judges, you pick, it gets knitted onto a corgi, yeti or robot | parallel concepts, LLM judge, human-in-the-loop `RequestInput` | 1 | Nano Banana 2.1 |
+| Snow Globe Maker (`snow_globe`) | a product (or your photo) in a snow globe with figurines and an engraved rhyme | parallel agents feeding one image, reference image | 1 | Nano Banana 2.1 |
 
 Variety comes from shared decks in `forever_festive/styles.py` (12 art styles, 8 inclusive
 holidays, 8 palettes) plus per-workflow decks (archetypes, universes, wearers, knits, scenes).

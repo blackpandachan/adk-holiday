@@ -16,7 +16,7 @@ async def test_parallel_designer_and_poet_then_one_image():
     assert result["title"] == "Speedcat Snowfall"
     assert sorted(llm.calls) == ["CreativeBrief", "Plaque"]
     assert len(svc.images.calls) == 1
-    assert svc.images.calls[0]["model"] == "gemini-3.1-flash-lite-image"
+    assert svc.images.calls[0]["model"] == "gemini-nano-banana-2.1"
 
 
 async def test_plain_text_works_and_surprises_a_product():

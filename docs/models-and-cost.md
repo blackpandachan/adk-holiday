@@ -5,8 +5,8 @@ Defaults (all overridable in `.env`, see `.env.example`):
 | Use | Model | Public price (1K image) |
 |---|---|---|
 | Text agents, reviewer | `gemini-3.1-flash-lite` | fractions of a cent per call |
-| Sneaker Lab, Multiverse (reference edits) | `gemini-nano-banana-2.1` | about $0.034 |
-| Everything else | `gemini-3.1-flash-lite-image` | about $0.034 |
+| All five workflows (Nano Banana 2.1) | `gemini-nano-banana-2.1` | about $0.034 |
+| Cheap testing (`FESTIVE_TEST_ALL_LITE=1`) | `gemini-3.1-flash-lite-image` | about $0.034 |
 | Not used by default | `gemini-3.1-flash-image` (Nano Banana 2) | about $0.067 |
 
 Prices are the public Gemini Developer API list prices checked on 2026-12-02; Vertex and contract
