@@ -39,7 +39,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         try:
             form = parse_form(node_input, LegendsForm)
         except ValueError as e:
-            yield Event(message=f"{e} Nothing was generated and no credits were used.", route="invalid")
+            yield Event(message=f"{e} Nothing was generated or spent.", route="invalid")
             return
         yield Event(output=form.model_dump_json(), state={"legends_form": form.model_dump()}, route="ok")
 

@@ -60,7 +60,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             form = parse_form(node_input, SneakerForm)
             upload = extract_upload(node_input)
         except ValueError as e:
-            yield Event(message=f"{e} Choose one of: {', '.join(catalog())}. No credits were used.",
+            yield Event(message=f"{e} Choose one of: {', '.join(catalog())}. Nothing was spent.",
                         route="invalid")
             return
         svc = get_services()
@@ -68,7 +68,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         svc.ledger.ensure_wallet(user, svc.default_image_limit)
         remaining = svc.ledger.wallet(user)["remaining"]
         if remaining < 1:
-            yield Event(message="You have no image credits left.", route="invalid")
+            yield Event(message="This session has reached its image limit (FESTIVE_MAX_IMAGES). Restart the app to reset it.", route="invalid")
             return
         max_attempts = min(MAX_ATTEMPTS, remaining)
         state = {}
@@ -82,8 +82,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
         product = _product({"sneaker_form": form.model_dump()})
         yield Event(
-            message=(f"Designing on the {product.name} silhouette. This uses 1 image credit, and "
-                     f"{'1 more if Frost asks for one revision' if max_attempts > 1 else 'no revision (only 1 credit left)'}."),
+            message=(f"Designing on the {product.name} silhouette. Making 1 image, and "
+                     f"{'1 more if Frost asks for one revision' if max_attempts > 1 else 'no revision (image limit nearly reached)'}."),
             state={**state, "sneaker_form": form.model_dump(), "sneaker_attempt": 0,
                    "sneaker_max_attempts": max_attempts, "sneaker_revision": ""},
         )

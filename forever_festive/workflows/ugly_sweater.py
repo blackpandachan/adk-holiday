@@ -85,7 +85,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         try:
             form = parse_form(node_input, SweaterForm)
         except ValueError as e:
-            yield Event(message=f"{e} Nothing was generated and no credits were used.", route="invalid")
+            yield Event(message=f"{e} Nothing was generated or spent.", route="invalid")
             return
         yield Event(output=form.model_dump_json(), state={"sweater_form": form.model_dump()}, route="ok")
 
@@ -139,7 +139,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                 lines.append(f"{c.concept_id}) {c.title}: {c.description}{score}")
             yield RequestInput(
                 interrupt_id=interrupt_id,
-                message=("Pick your sweater. Making the image uses 1 image credit.\n"
+                message=("Pick your sweater (reply a, b, c or cancel). Then I'll make 1 image.\n"
                          + "\n".join(lines) + f"\nFrost's favourite: {judging.favourite}. "
                          "Reply with concept_id a, b or c, or cancel."),
                 # No response_schema on purpose: adk web sends free text, which a schema would
@@ -161,7 +161,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             )
             return
         if selection.cancel:
-            yield Event(message="Cancelled. No image was generated and no credits were used.", route="cancel")
+            yield Event(message="Cancelled. Nothing was generated or spent.", route="cancel")
             return
         chosen = next(c for c in options.concepts if c.concept_id == selection.concept_id)
         yield Event(output=chosen.model_dump_json(), state={"sweater_choice": chosen.model_dump()},

@@ -50,7 +50,8 @@ class Settings:
     )
     # 5 planned images across challenges 01-04 + 3 retries (docs/budget-and-models.md).
     image_credits_per_employee: int = field(
-        default_factory=lambda: int(_env("FESTIVE_IMAGE_CREDITS", "8"))
+        default_factory=lambda: int(os.environ.get("FESTIVE_MAX_IMAGES")
+                                    or _env("FESTIVE_IMAGE_CREDITS", "40"))
     )
     text_attempts_per_employee: int = field(
         default_factory=lambda: int(_env("FESTIVE_TEXT_ATTEMPTS", "25"))

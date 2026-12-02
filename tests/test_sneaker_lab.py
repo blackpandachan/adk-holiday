@@ -51,7 +51,7 @@ async def test_no_revision_when_only_one_credit_left():
     events = await h.start('{"product_id": "palermo"}')
     assert final_output(events)["review_status"] == "private_draft"
     assert len(svc.images.calls) == 1
-    assert any("only 1 credit left" in m for m in messages(events))
+    assert any("image limit nearly reached" in m for m in messages(events))
 
 
 async def test_policy_block_never_produces_a_card():

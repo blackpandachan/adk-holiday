@@ -67,7 +67,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             upload = extract_upload(node_input)
         except ValueError as e:
             yield Event(message=(f"{e} Products: {', '.join(catalog())}. Universes: "
-                                 f"{', '.join(UNIVERSES)}. No credits were used."), route="invalid")
+                                 f"{', '.join(UNIVERSES)}. Nothing was spent."), route="invalid")
             return
         state = {}
         if upload is not None and form.product_id is None:
@@ -80,7 +80,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
         product = _product({"multiverse_form": form.model_dump()})
         yield Event(
-            message=f"Sending {product.name} to {form.universe.replace('_', ' ')}. This uses 1 image credit.",
+            message=f"Sending {product.name} to {form.universe.replace('_', ' ')}. Making 1 image (about 3 cents).",
             state={**state, "multiverse_form": form.model_dump()},
         )
         yield Event(output={"form": form.model_dump(), "product": product.model_dump()},
