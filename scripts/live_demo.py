@@ -1,6 +1,6 @@
 """Run each in-scope challenge once, end to end, against real Gemini endpoints.
 
-Costs real money (roughly $0.15-0.30 for all four at public rates: up to 6 images
+Costs real money (roughly $0.30-0.45 for all five at public rates: up to 10 images
 plus ~12 flash-lite text calls). Needs an API key or Vertex ADC (see .env.example).
 Images and cards land in out/<challenge>/<session>/.
 
@@ -27,13 +27,14 @@ from forever_festive.ledger import Ledger
 from forever_festive.review import GeminiReviewer
 from forever_festive.services import Services, set_services
 from forever_festive.settings import get_settings
-from forever_festive.workflows import holiday_legends, multiverse, sneaker_lab, ugly_sweater
+from forever_festive.workflows import holiday_legends, multiverse, snow_globe, sneaker_lab, ugly_sweater
 
 FORMS = {
-    "holiday_legends": (holiday_legends, '{"display_name": "Aurora Dash", "archetype": "Ice Sprinter", "traits": ["fearless", "cheerful"]}'),
-    "ugly_sweater": (ugly_sweater, '{"theme": "New Year countdown", "absurdity": 5, "department_joke": "endless spreadsheets"}'),
-    "sneaker_lab": (sneaker_lab, '{"product_id": "suede-classic", "theme": "midnight snowfall", "palette": ["midnight blue", "silver"], "materials": ["velvet", "reflective thread"]}'),
+    "holiday_legends": (holiday_legends, '{"display_name": "Aurora Dash", "archetype": "spreadsheet elf", "department": "Finance", "traits": ["fearless", "cheerful"]}'),
+    "ugly_sweater": (ugly_sweater, '{"theme": "new year\'s eve", "absurdity": 5, "department_joke": "endless spreadsheets", "wearer": "corgi"}'),
+    "sneaker_lab": (sneaker_lab, '{"product_id": "speedcat", "theme": "christmas", "palette": "candy cane", "scene": "workshop bench", "description": "Santa\'s race-day Speedcats"}'),
     "multiverse": (multiverse, '{"product_id": "rs-x", "universe": "gingerbread", "brief": "hero shot at the cookie castle gates"}'),
+    "snow_globe": (snow_globe, '{"product_id": "palermo", "scene": "office", "season": "snow day", "dedication": "For the IT help desk"}'),
 }
 
 
