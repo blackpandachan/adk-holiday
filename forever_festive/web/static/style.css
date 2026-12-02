@@ -439,6 +439,8 @@ body[data-tour="on"] .form { opacity: .55; pointer-events: none; }
 .dbar.dtop { color: var(--text); }
 .dbar.dtop .dfill { background: linear-gradient(90deg, var(--red), var(--gold)); }
 .dbar .dpct { text-align: right; font-variant-numeric: tabular-nums; }
+.decisions .dfrom { font-size: 12px; color: var(--muted); }
+.decisions .dclose { font-weight: 400; color: var(--gold); font-size: 12px; }
 .decisions .droute { font-family: var(--label); font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--text); }
 .decisions .droute small { text-transform: none; color: var(--muted); letter-spacing: 0; }
 @media (max-width: 600px) { .decisions { margin-left: 0; } }

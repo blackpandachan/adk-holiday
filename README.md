@@ -91,22 +91,30 @@ advent doors are presets over these workflows (`forever_festive/workflows/regist
 
 The [Decisions API](https://aistudio.google.com/docs/decisions-api) (`gemini-decision-1`) answers
 typed questions with calibrated probabilities and writes no text, so it bills input tokens only
-($0.10 per 1M): the whole hearing above, with two photos, an appeal and the image check, used
-7,177 input tokens, about $0.0007. The workflow gives each model the job it is best at:
+($0.10 per 1M): the whole hearing above, with an evidence photo, an appeal and the image check,
+used 3,916 input tokens, about $0.0004. The workflow gives each model the job it is best at, and
+follows the docs' advice to give each question only the input it needs:
 
-1. **Santa** (`nice_list_tribunal`) asks seven questions in one call: nice or not (yes/no),
-   naughtiness and holiday spirit (5-level scores), a genuinely kind act (yes/no), reindeer twin,
-   North Pole job and gift shoe from the 18-product catalog (choices), plus two more about your
-   photos if you attach them. The presiding judge (Mrs. Claus, Santa, Krampus or the Head Elf of
-   Compliance) is written into the questions, so Krampus really is stricter.
-2. The probability **routes the graph**: P(nice) of 0.65 or more draws a gift, 0.35 or less draws
+1. **Exhibit A** (if attached) is judged in its own request: one photo, one choice question with
+   a catch-all `other`. Its answer goes into the case file as a line of text ("a photo showing
+   mischief"), or "inconclusive" below 50% confidence.
+2. **Santa** (`nice_list_tribunal`) sends the case as JSON (`defendant`, `department`,
+   `confession`, `exhibit_a`) and asks seven questions that name those fields: nice or not,
+   naughtiness and holiday spirit (5-level scores), a genuinely kind act, reindeer twin, North
+   Pole job and gift style (five clear options; code then picks a catalog shoe in that style).
+   The presiding judge (Mrs. Claus, Santa, Krampus or the Head Elf of Compliance) is written into
+   the questions, so Krampus really is stricter. The questions judge only the deeds described:
+   a confession that asks for a Nice verdict still scores 4% nice.
+3. The probability **routes the graph**: P(nice) of 0.65 or more draws a gift, 0.35 or less draws
    coal, anything between goes to **Mrs. Claus** (`nice_list_appeal`) for a second call.
-3. **Stitch** draws the gift (or the coal) with the chosen catalog shoe as reference, and your
-   defendant photo in the scene.
-4. **Frost** (`nice_list_elf_qa`) asks the Decisions API about the finished picture: stray
-   lettering or logos? on brief? how festive? Lettering at 70% or more redraws once.
-5. **Tinsel** (Flash-Lite) writes Santa's letter from the numbers, and **Bow** prints the
-   certificate, the readout of every probability and two GIFs.
+4. **Stitch** draws the gift (or the coal) with the chosen catalog shoe as reference, and your
+   defendant photo in the scene. That photo is only drawn, never judged, so a Santa hat the
+   artist adds can't contradict a verdict.
+5. **Frost** (`nice_list_elf_qa`) asks about the finished picture: is a logo or lettering
+   visible, and does it show the verdict scene? Either one failing redraws once.
+6. **Tinsel** (Flash-Lite) writes Santa's letter from the numbers, and **Bow** prints the
+   certificate, the readout (every answer grouped by the input it judged, low-confidence answers
+   marked "close call") and two GIFs.
 
 In the web app the probabilities appear as bars in the timeline as each judgment lands. The
 Decisions API is on the Gemini Developer API only, so it needs `GEMINI_API_KEY`; with Vertex

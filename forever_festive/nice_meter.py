@@ -123,7 +123,7 @@ def readout_png(rows: list[dict], *, title: str, footer: str, width: int = 900) 
     head = _face("display", 52)
     lab = _face("label", 24)
     body = _face("body", 22)
-    heights = [40 + 30 * len(r["bars"][:3]) + 24 for r in rows]
+    heights = [64 if "section" in r else 40 + 30 * len(r["bars"][:3]) + 24 for r in rows]
     h = pad * 2 + 130 + sum(heights) + 50
     img = Image.new("RGB", (width, h), (246, 242, 234))
     d = ImageDraw.Draw(img)
@@ -132,9 +132,15 @@ def readout_png(rows: list[dict], *, title: str, footer: str, width: int = 900) 
     d.text((pad, pad + 32), safe_text(title)[:34], font=head, fill=INK)
     y = pad + 130
     bar_x, bar_w = pad + 280, width - pad * 2 - 280 - 70
+    sect = _face("label", 20)
     for row, row_h in zip(rows, heights):
+        if "section" in row:  # which input the judgments below looked at
+            t = f"JUDGED FROM: {safe_text(row['section']).upper()}"
+            d.text((pad, y + 22), t, font=sect, fill=(150, 140, 128))
+            y += row_h
+            continue
         d.text((pad, y), safe_text(row["label"]), font=lab, fill=INK)
-        ans = safe_text(str(row["answer"]))[:32]
+        ans = safe_text(str(row["answer"]))[:32] + (" (close call)" if row.get("close") else "")
         d.text((width - pad - d.textlength(ans, font=lab), y), ans, font=lab, fill=RED)
         yy = y + 40
         for i, (name, p) in enumerate(row["bars"][:3]):

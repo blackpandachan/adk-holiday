@@ -28,17 +28,21 @@ def _nodes(events):
 
 
 async def test_nice_verdict_draws_the_gift_and_asks_once():
-    svc, llm, h = _run({"nice": 0.9, "gift": "speedcat", "reindeer": "comet", "lettering": 0.05})
+    svc, llm, h = _run({"nice": 0.9, "gift_style": "football", "reindeer": "comet", "lettering": 0.05})
     events = await h.start(json.dumps(FORM))
     result = final_output(events)
     nodes = _nodes(events)
     assert "nice_list_gift_art" in nodes and "nice_list_coal_art" not in nodes
     assert "nice_list_appeal" not in nodes
     assert len(svc.decider.calls) == 2  # tribunal + elf QA
-    assert set(svc.decider.calls[0]["questions"]) >= {"nice", "naughtiness", "reindeer", "gift"}
-    assert "Santa Claus" in svc.decider.calls[0]["questions"]["nice"]["instructions"]
+    first = svc.decider.calls[0]
+    assert set(first["questions"]) >= {"nice", "naughtiness", "reindeer", "gift_style"}
+    assert first["images"] == 0  # the confession hearing sees text only
+    assert "Santa Claus" in first["questions"]["nice"]["instructions"]
+    assert '"confession": "I fixed the printer for everyone."' in first["text"]  # JSON fields by name
     prompt = svc.images.calls[0]["prompt"]
-    assert "Speedcat OG" in prompt and "gift box" in prompt and "Comet the reindeer" in prompt
+    assert any(n in prompt for n in ("FUTURE 10 Ultimate", "KING Ultimate", "Palermo"))  # a football shoe
+    assert "gift box" in prompt and "Comet the reindeer" in prompt
     assert result["artwork"]["filename"] == "certificate.png"
     names = [a["filename"] for a in result["extra_artifacts"]]
     assert names[:2] == ["nice-o-meter.gif", "verdict-stamp.gif"] and "readout.png" in names
@@ -61,16 +65,18 @@ async def test_lettering_in_the_picture_redraws_once():
     assert "no letters, numbers, logos" in svc.images.calls[1]["prompt"]
 
 
-async def test_photos_are_judged_and_add_questions():
-    svc, _, h = _run({"nice": 0.9, "lettering": 0.0})
+async def test_exhibit_is_judged_alone_and_the_defendant_photo_is_only_drawn():
+    svc, _, h = _run({"nice": 0.9, "lettering": 0.0, "exhibit": "mischief"})
     s = await h.sessions.create_session(app_name=h.app.name, user_id=h.user_id)
     h.session_id = s.id
     msg = types.Content(role="user", parts=[
         types.Part(text=json.dumps({**FORM, "photos": ["defendant", "evidence"]})),
         *(types.Part.from_bytes(data=tiny_png(n), mime_type="image/png") for n in ("me", "desk"))])
     assert final_output(await h._run(msg)) is not None
-    first = svc.decider.calls[0]
-    assert first["images"] == 2 and {"exhibit", "festive_look"} <= set(first["questions"])
+    exhibit, hearing = svc.decider.calls[0], svc.decider.calls[1]
+    assert exhibit["images"] == 1 and set(exhibit["questions"]) == {"exhibit"}  # only Exhibit A
+    assert hearing["images"] == 0 and "a photo showing mischief" in hearing["text"]  # a named bucket
+    assert all(c["images"] <= 1 for c in svc.decider.calls)  # the defendant photo is never judged
     assert "DEFENDANT from the attached photo" in svc.images.calls[0]["prompt"]
 
 
@@ -85,3 +91,21 @@ def test_score_answers_parse_like_the_api():
     a = parse_answer({"type": "score", "score": 0.8, "probabilities": {"0": 0.2, "1": 0.8},
                       "legend": {"0": "angelic", "1": "naughty"}, "confidence": 0.8}, q)
     assert a.level == "naughty" and a.public()["probabilities"] == {"naughty": 0.8, "angelic": 0.2}
+
+
+def test_readout_groups_answers_by_the_input_they_judged():
+    st = {"decisions": {"exhibit": {"type": "choice", "confidence": 0.3, "choice": "cute",
+                                    "probabilities": {"cute": 0.3, "other": 0.25}},
+                        "nice": {"type": "noul", "confidence": 0.9, "p_yes": 0.9}},
+          "qa": {"lettering": {"p_yes": 0.1}, "on_brief": {"p_yes": 0.95}}}
+    rows = nice_list._readout_rows(st)
+    sections = [r["section"] for r in rows if "section" in r]
+    assert sections == ["Exhibit A photo", "Your confession", "The finished picture (Elf QA)"]
+    assert rows[1]["close"] is True and rows[3]["close"] is False
+
+
+def test_an_unsure_exhibit_is_reported_as_inconclusive():
+    from forever_festive.decisions import Decision
+    d = Decision(answers={"exhibit": parse_answer({"type": "choice", "probabilities": {"mischief": 0.4, "cute": 0.35, "other": 0.25}},
+                                                  nice_list.EXHIBIT_QUESTION["exhibit"])})
+    assert nice_list.exhibit_summary(d) == "a photo was submitted, but it is inconclusive"

@@ -1,7 +1,7 @@
 {
- "id": "d99b2f63-855c-4055-9ded-3f422f79a67e",
+ "id": "2cd67310-b034-45c6-9f4e-1ca3da78e20b",
  "workflow": "nice_list",
- "session_id": "d99b2f63-855c-4055-9ded-3f422f79a67e",
+ "session_id": "2cd67310-b034-45c6-9f4e-1ca3da78e20b",
  "form": {
   "defendant": "Biscuit",
   "department": "IT help desk",
@@ -12,7 +12,7 @@
    "evidence"
   ]
  },
- "started": 1796252257.0159638,
+ "started": 1796254440.3216143,
  "status": "done",
  "events": [
   {
@@ -29,8 +29,8 @@
    "node": "intake",
    "filename": "your-defendant.jpg",
    "version": 0,
-   "url": "/api/runs/d99b2f63-855c-4055-9ded-3f422f79a67e/files/your-defendant.jpg?version=0",
-   "file": "/out/nice_list/d99b2f63/your-defendant-v0.jpg"
+   "url": "/api/runs/2cd67310-b034-45c6-9f4e-1ca3da78e20b/files/your-defendant.jpg?version=0",
+   "file": "/out/nice_list/2cd67310/your-defendant-v0.jpg"
   },
   {
    "seq": 2,
@@ -39,122 +39,117 @@
    "node": "intake",
    "filename": "your-evidence.jpg",
    "version": 0,
-   "url": "/api/runs/d99b2f63-855c-4055-9ded-3f422f79a67e/files/your-evidence.jpg?version=0",
-   "file": "/out/nice_list/d99b2f63/your-evidence-v0.jpg"
+   "url": "/api/runs/2cd67310-b034-45c6-9f4e-1ca3da78e20b/files/your-evidence.jpg?version=0",
+   "file": "/out/nice_list/2cd67310/your-evidence-v0.jpg"
   },
   {
    "seq": 3,
    "kind": "step",
-   "t": 0.05,
+   "t": 0.06,
    "node": "intake",
    "who": "Workshop desk",
    "what": "Reads your order and rolls any surprises",
-   "ms": 54,
+   "ms": 56,
    "output": "{\"defendant\": \"Biscuit\", \"department\": \"IT help desk\", \"confession\": \"I ate the last gingerbread cookie in the office kitchen and blamed the printer. But I also fixed the printer, refilled the coffee machine every morning and wrapped my teammate's secret santa gift.\", \"judge\": \"krampus\"}"
   },
   {
    "seq": 4,
    "kind": "message",
-   "t": 0.89,
+   "t": 1.33,
    "node": "nice_list_tribunal",
-   "text": "The Nice-o-Meter reads 59% nice: too close to call, so the case goes to Mrs. Claus on appeal."
+   "text": "The Nice-o-Meter reads 47% nice: too close to call, so the case goes to Mrs. Claus on appeal."
   },
   {
    "seq": 5,
    "kind": "step",
-   "t": 0.9,
+   "t": 1.33,
    "node": "nice_list_tribunal",
    "who": "Santa",
    "what": "Verdict (Decisions API)",
-   "ms": 842,
+   "ms": 1276,
    "output": {
     "decisions": {
      "model": "gemini-decision-1",
-     "input_tokens": 3395,
-     "usd": 0.00034,
+     "input_tokens": 2231,
+     "usd": 0.000223,
      "answers": {
-      "naughtiness": {
-       "type": "score",
-       "confidence": 0.385,
-       "score": 1.96,
-       "level": "mischievous",
+      "exhibit": {
+       "type": "choice",
+       "confidence": 0.582,
+       "choice": "mischief",
        "probabilities": {
-        "mischievous": 0.385,
-        "mostly nice": 0.248,
-        "properly naughty": 0.211,
-        "angelic": 0.079
+        "mischief": 0.582,
+        "other": 0.325,
+        "good_deeds": 0.074,
+        "festive": 0.011
+       }
+      },
+      "elf_job": {
+       "type": "choice",
+       "confidence": 0.365,
+       "choice": "sleigh_mechanic",
+       "probabilities": {
+        "sleigh_mechanic": 0.365,
+        "cookie_qa": 0.236,
+        "toy_tester": 0.188,
+        "wrapping": 0.109
        }
       },
       "kind_act": {
        "type": "noul",
-       "confidence": 0.714,
-       "p_yes": 0.714
+       "confidence": 0.977,
+       "p_yes": 0.977
       },
-      "gift": {
-       "type": "choice",
-       "confidence": 0.104,
-       "choice": "suede-classic",
+      "spirit": {
+       "type": "score",
+       "confidence": 0.401,
+       "score": 2.56,
+       "level": "jolly",
        "probabilities": {
-        "suede-classic": 0.104,
-        "voyage-nitro-4-gtx": 0.09,
-        "magmax-nitro-2": 0.084,
-        "speedcat": 0.078
-       }
-      },
-      "nice": {
-       "type": "noul",
-       "confidence": 0.586,
-       "p_yes": 0.586
-      },
-      "elf_job": {
-       "type": "choice",
-       "confidence": 0.337,
-       "choice": "sleigh_mechanic",
-       "probabilities": {
-        "sleigh_mechanic": 0.337,
-        "cheer_officer": 0.227,
-        "cookie_qa": 0.134,
-        "toy_tester": 0.129
+        "jolly": 0.401,
+        "seasonally adequate": 0.35,
+        "elf-level cheer": 0.139,
+        "a bit Scrooge": 0.098
        }
       },
       "reindeer": {
        "type": "choice",
-       "confidence": 0.437,
+       "confidence": 0.645,
        "choice": "vixen",
        "probabilities": {
-        "vixen": 0.437,
-        "rudolph": 0.224,
-        "cupid": 0.106,
-        "dancer": 0.053
+        "vixen": 0.645,
+        "rudolph": 0.105,
+        "cupid": 0.061,
+        "comet": 0.05
        }
       },
-      "festive_look": {
-       "type": "noul",
-       "confidence": 0.899,
-       "p_yes": 0.101
-      },
-      "spirit": {
-       "type": "score",
-       "confidence": 0.388,
-       "score": 2.92,
-       "level": "jolly",
-       "probabilities": {
-        "jolly": 0.388,
-        "elf-level cheer": 0.31,
-        "seasonally adequate": 0.221,
-        "a bit Scrooge": 0.069
-       }
-      },
-      "exhibit": {
+      "gift_style": {
        "type": "choice",
-       "confidence": 0.412,
-       "choice": "good_deeds",
+       "confidence": 0.796,
+       "choice": "street_style",
        "probabilities": {
-        "good_deeds": 0.412,
-        "adorable": 0.244,
-        "unclear": 0.141,
-        "festive": 0.104
+        "street_style": 0.796,
+        "running": 0.099,
+        "outdoors": 0.057,
+        "football": 0.025
        }
+      },
+      "naughtiness": {
+       "type": "score",
+       "confidence": 0.433,
+       "score": 2.09,
+       "level": "mischievous",
+       "probabilities": {
+        "mischievous": 0.433,
+        "properly naughty": 0.25,
+        "mostly nice": 0.232,
+        "coal-worthy": 0.061
+       }
+      },
+      "nice": {
+       "type": "noul",
+       "confidence": 0.532,
+       "p_yes": 0.468
       }
      }
     },
@@ -195,54 +190,69 @@
      "desierto-v3": "Desierto v3 Puretex",
      "good_deeds": "good deeds",
      "mischief": "mischief",
-     "adorable": "just adorable",
-     "festive": "festive spirit",
-     "unclear": "inconclusive",
+     "cute": "just cute",
+     "festive": "decorations",
+     "other": "nothing conclusive",
+     "running": "running",
+     "football": "football",
+     "basketball": "basketball",
+     "outdoors": "winter outdoors",
+     "street_style": "street style",
      "kindness": "a kind act",
      "intentions": "good intentions",
      "honesty": "an honest confession",
      "cookies": "stale cookies",
      "none": "no mercy"
     },
+    "about": {
+     "exhibit": "Exhibit A photo",
+     "elf_job": "your confession",
+     "kind_act": "your confession",
+     "spirit": "your confession",
+     "reindeer": "your confession",
+     "gift_style": "your confession",
+     "naughtiness": "your confession",
+     "nice": "your confession"
+    },
     "route": "appeal",
-    "why": "P(nice) = 0.59; the appeal band is 0.35 to 0.65"
+    "why": "P(nice) = 0.47; the appeal band is 0.35 to 0.65"
    }
   },
   {
    "seq": 6,
    "kind": "message",
-   "t": 1.78,
+   "t": 1.89,
    "node": "nice_list_appeal",
-   "text": "Mrs. Claus rules NICE on appeal (76% for mercy: they did something kind for someone else)."
+   "text": "Mrs. Claus rules NICE on appeal (75% for mercy: they did something kind for someone else)."
   },
   {
    "seq": 7,
    "kind": "step",
-   "t": 1.78,
+   "t": 1.9,
    "node": "nice_list_appeal",
    "who": "Mrs. Claus",
    "what": "Appeals court (Decisions API)",
-   "ms": 885,
+   "ms": 562,
    "output": {
     "decisions": {
      "model": "gemini-decision-1",
-     "input_tokens": 2428,
-     "usd": 0.000243,
+     "input_tokens": 346,
+     "usd": 3.5e-05,
      "answers": {
       "nice_on_appeal": {
        "type": "noul",
-       "confidence": 0.763,
-       "p_yes": 0.763
+       "confidence": 0.749,
+       "p_yes": 0.749
       },
       "mercy": {
        "type": "choice",
-       "confidence": 0.777,
+       "confidence": 0.9,
        "choice": "kindness",
        "probabilities": {
-        "kindness": 0.777,
-        "honesty": 0.076,
-        "none": 0.072,
-        "intentions": 0.059
+        "kindness": 0.9,
+        "honesty": 0.04,
+        "intentions": 0.035,
+        "none": 0.021
        }
       }
      }
@@ -284,14 +294,23 @@
      "desierto-v3": "Desierto v3 Puretex",
      "good_deeds": "good deeds",
      "mischief": "mischief",
-     "adorable": "just adorable",
-     "festive": "festive spirit",
-     "unclear": "inconclusive",
+     "cute": "just cute",
+     "festive": "decorations",
+     "other": "nothing conclusive",
+     "running": "running",
+     "football": "football",
+     "basketball": "basketball",
+     "outdoors": "winter outdoors",
+     "street_style": "street style",
      "kindness": "a kind act",
      "intentions": "good intentions",
      "honesty": "an honest confession",
      "cookies": "stale cookies",
      "none": "no mercy"
+    },
+    "about": {
+     "nice_on_appeal": "your confession, on appeal",
+     "mercy": "your confession, on appeal"
     },
     "route": "nice"
    }
@@ -299,7 +318,7 @@
   {
    "seq": 8,
    "kind": "artifact",
-   "t": 17.25,
+   "t": 20.61,
    "node": "nice_list_gift_art",
    "filename": "verdict.jpg",
    "version": 0,
@@ -308,76 +327,68 @@
   {
    "seq": 9,
    "kind": "step",
-   "t": 17.25,
+   "t": 20.62,
    "node": "nice_list_gift_art",
    "who": "Stitch",
    "what": "Gift artist",
-   "ms": 15469,
-   "output": "{\n \"image\": \"verdict.jpg\",\n \"version\": 0,\n \"attempt\": 1,\n \"gift\": \"Suede Classic\"\n}"
+   "ms": 18721,
+   "output": "{\n \"image\": \"verdict.jpg\",\n \"version\": 0,\n \"attempt\": 1,\n \"gift\": \"Speedcat OG\"\n}"
   },
   {
    "seq": 10,
    "kind": "step",
-   "t": 18.62,
+   "t": 22.05,
    "node": "nice_list_elf_qa",
    "who": "Frost",
    "what": "Image check (Decisions API)",
-   "ms": 1367,
+   "ms": 1428,
    "output": {
     "decisions": {
      "model": "gemini-decision-1",
-     "input_tokens": 1354,
-     "usd": 0.000135,
+     "input_tokens": 1339,
+     "usd": 0.000134,
      "answers": {
       "lettering": {
        "type": "noul",
-       "confidence": 0.792,
-       "p_yes": 0.208
-      },
-      "festive": {
-       "type": "score",
-       "confidence": 0.554,
-       "score": 2.48,
-       "level": "extremely festive",
-       "probabilities": {
-        "extremely festive": 0.554,
-        "festive": 0.382,
-        "a little festive": 0.057,
-        "not festive": 0.007
-       }
+       "confidence": 0.914,
+       "p_yes": 0.086
       },
       "on_brief": {
        "type": "noul",
-       "confidence": 0.879,
-       "p_yes": 0.879
+       "confidence": 0.923,
+       "p_yes": 0.923
       }
      }
     },
+    "about": {
+     "lettering": "the finished picture",
+     "on_brief": "the finished picture"
+    },
     "route": "ok",
-    "letter_brief": "{\"defendant\": \"Biscuit\", \"department\": \"IT help desk\", \"confession\": \"I ate the last gingerbread cookie in the office kitchen and blamed the printer. But I also fixed the printer, refilled the coffee machine every morning and wrapped my teammate's secret santa gift.\", \"judge\": \"krampus\", \"verdict\": \"Nice on Appeal\", \"nice_meter_percent\": 59, \"appeal_percent\": 76, \"mercy_reason\": \"they did something kind for someone else\", \"naughtiness\": \"mischievous\", \"holiday_spirit\": \"jolly\", \"kind_act_percent\": 71, \"reindeer\": \"vixen (cheeky and clever, mischief with charm)\", \"reindeer_percent\": 44, \"north_pole_job\": \"Sleigh mechanic: fixes anything with a wrench and a song\", \"gift_shoe\": \"Suede Classic\", \"exhibit_a\": \"evidence of good deeds: something kind, tidy, generous or helpful\"}"
+    "letter_brief": "{\"defendant\": \"Biscuit\", \"department\": \"IT help desk\", \"confession\": \"I ate the last gingerbread cookie in the office kitchen and blamed the printer. But I also fixed the printer, refilled the coffee machine every morning and wrapped my teammate's secret santa gift.\", \"judge\": \"krampus\", \"verdict\": \"Nice on Appeal\", \"nice_meter_percent\": 47, \"appeal_percent\": 75, \"mercy_reason\": \"they did something kind for someone else\", \"naughtiness\": \"mischievous\", \"holiday_spirit\": \"jolly\", \"kind_act_percent\": 98, \"reindeer\": \"vixen (cheeky and clever, mischief with charm)\", \"north_pole_job\": \"Sleigh mechanic: fixes anything with a wrench and a song\", \"gift_shoe\": \"Speedcat OG (street style)\", \"exhibit_a\": \"a photo showing mischief: crumbs, a mess, a prank or something broken\"}"
    }
   },
   {
    "seq": 11,
    "kind": "step",
-   "t": 20.14,
+   "t": 23.47,
    "node": "nice_list_letter",
    "who": "Tinsel",
    "what": "Santa's letter",
-   "ms": 1520,
-   "output": "{\n \"title\": \"A Very Biscuit Verdict\",\n \"letter\": \"Dear Biscuit, my Nice-o-Meter read 59 percent, but your kind heart pushed your appeal to 76 percent! Since you are our clever Vixen-like Sleigh mechanic who keeps us soaring, I am feeling generous. You have been cleared for a pair of Suede Classics. Thank you for always keeping the sleigh in top shape and for your secret kindness. Keep up the wonderful spirit!\",\n \"ps\": \"Maybe leave a cookie for the printer next time!\"\n}"
+   "ms": 1421,
+   "output": "{\n \"title\": \"A Very Biscuit Verdict\",\n \"letter\": \"Dearest Biscuit, my Nice-o-Meter read 47 percent initially, but your appeal jumped to 75 percent! Your kindness saved the day. As our gifted Sleigh Mechanic, you remind me of Vixen. Since you were so jolly, enjoy your new Speedcat OG shoes! Keep those sleighs running smooth, and maybe leave the gingerbread for everyone else next time.\",\n \"ps\": \"The printers are watching your behavior now!\"\n}"
   },
   {
    "seq": 12,
    "kind": "message",
-   "t": 22.43,
+   "t": 25.61,
    "node": "nice_list_finish",
    "text": "Verdict delivered: Nice on Appeal."
   },
   {
    "seq": 13,
    "kind": "artifact",
-   "t": 22.43,
+   "t": 25.61,
    "node": "nice_list_finish",
    "filename": "certificate.png",
    "version": 0,
@@ -386,7 +397,7 @@
   {
    "seq": 14,
    "kind": "artifact",
-   "t": 22.43,
+   "t": 25.61,
    "node": "nice_list_finish",
    "filename": "nice-o-meter.gif",
    "version": 0,
@@ -395,7 +406,7 @@
   {
    "seq": 15,
    "kind": "artifact",
-   "t": 22.43,
+   "t": 25.61,
    "node": "nice_list_finish",
    "filename": "verdict-stamp.gif",
    "version": 0,
@@ -404,7 +415,7 @@
   {
    "seq": 16,
    "kind": "artifact",
-   "t": 22.43,
+   "t": 25.61,
    "node": "nice_list_finish",
    "filename": "readout.png",
    "version": 0,
@@ -413,22 +424,22 @@
   {
    "seq": 17,
    "kind": "step",
-   "t": 22.43,
+   "t": 25.62,
    "node": "nice_list_finish",
    "who": "Bow",
    "what": "Assembly",
-   "ms": 2291,
-   "output": "{\n \"creation_id\": \"d99b2f63-855c-4055-9ded-3f422f79a67e\",\n \"challenge_id\": \"nice_list\",\n \"title\": \"A Very Biscuit Verdict\",\n \"description\": \"Dear Biscuit, my Nice-o-Meter read 59 percent, but your kind heart pushed your appeal to 76 percent! Since you are our clever Vixen-like Sleigh mechanic who keeps us soaring, I am feeling generous. You have been cleared for a pair of Suede Classics. Thank you for always keeping the sleigh in top shape and for your secret kindness. Keep up the wonderful spirit!\\nP.S. Maybe leave a cookie for the printer next time!\",\n \"artwork\": {\n  \"filename\": \"certificate.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"nice-o-meter.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"verdict-stamp.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"readout.png\",\n   \"version\": 0,\n   \"mime_type\": \"image/png\"\n  },\n  {\n   \"filename\": \"verdict.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+   "ms": 2149,
+   "output": "{\n \"creation_id\": \"2cd67310-b034-45c6-9f4e-1ca3da78e20b\",\n \"challenge_id\": \"nice_list\",\n \"title\": \"A Very Biscuit Verdict\",\n \"description\": \"Dearest Biscuit, my Nice-o-Meter read 47 percent initially, but your appeal jumped to 75 percent! Your kindness saved the day. As our gifted Sleigh Mechanic, you remind me of Vixen. Since you were so jolly, enjoy your new Speedcat OG shoes! Keep those sleighs running smooth, and maybe leave the gingerbread for everyone else next time.\\nP.S. The printers are watching your behavior now!\",\n \"artwork\": {\n  \"filename\": \"certificate.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"nice-o-meter.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"verdict-stamp.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"readout.png\",\n   \"version\": 0,\n   \"mime_type\": \"image/png\"\n  },\n  {\n   \"filename\": \"verdict.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
   },
   {
    "seq": 18,
    "kind": "result",
-   "t": 22.43,
+   "t": 25.62,
    "result": {
-    "creation_id": "d99b2f63-855c-4055-9ded-3f422f79a67e",
+    "creation_id": "2cd67310-b034-45c6-9f4e-1ca3da78e20b",
     "challenge_id": "nice_list",
     "title": "A Very Biscuit Verdict",
-    "description": "Dear Biscuit, my Nice-o-Meter read 59 percent, but your kind heart pushed your appeal to 76 percent! Since you are our clever Vixen-like Sleigh mechanic who keeps us soaring, I am feeling generous. You have been cleared for a pair of Suede Classics. Thank you for always keeping the sleigh in top shape and for your secret kindness. Keep up the wonderful spirit!\nP.S. Maybe leave a cookie for the printer next time!",
+    "description": "Dearest Biscuit, my Nice-o-Meter read 47 percent initially, but your appeal jumped to 75 percent! Your kindness saved the day. As our gifted Sleigh Mechanic, you remind me of Vixen. Since you were so jolly, enjoy your new Speedcat OG shoes! Keep those sleighs running smooth, and maybe leave the gingerbread for everyone else next time.\nP.S. The printers are watching your behavior now!",
     "artwork": {
      "filename": "certificate.png",
      "version": 0,
@@ -471,7 +482,7 @@
   {
    "seq": 19,
    "kind": "done",
-   "t": 22.45,
+   "t": 25.63,
    "spend": {
     "images": 1,
     "models": [
