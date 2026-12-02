@@ -25,8 +25,9 @@ No image model has a free tier. Output resolution stays at 1K.
 | 03 Multiverse | 2.1 (edits a product reference image) | 1 | 2 |
 | 04 Ugly Sweater | Lite (one image after the person picks a concept) | 1 | 2 |
 
-Code mapping: `escalate=True` in `generate_artwork` selects `FESTIVE_IMAGE_MODEL_ESCALATION`, which now
-defaults to 2.1. Swapping models is an environment-variable change.
+Code mapping: `Settings.image_model_for(challenge_id)` reads `DEFAULT_IMAGE_MODEL_BY_CHALLENGE` in
+`forever_festive/settings.py`. Override one challenge with `FESTIVE_IMAGE_MODEL_<CHALLENGE_ID>` (for example
+`FESTIVE_IMAGE_MODEL_SNEAKER_LAB`), or set `FESTIVE_TEST_ALL_LITE=1` to run everything on Lite while testing.
 
 ## Wallet
 
