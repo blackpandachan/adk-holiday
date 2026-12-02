@@ -374,3 +374,44 @@ body[data-tour="on"] .form { opacity: .55; pointer-events: none; }
 .gnode.compact .gwho { font-size: 12.5px; }
 .live > * { min-width: 0; }
 .graph { max-width: 100%; overflow: hidden; }
+
+/* ---------- hover help ---------- */
+.tip { position: relative; display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 6px;
+  border-radius: 50%; background: #ffffff1c; color: var(--muted); font: 700 11px/1 var(--label); letter-spacing: 0;
+  text-transform: none; cursor: help; vertical-align: 1px; }
+.tip:hover, .tip:focus { background: var(--red); color: #fff; outline: none; }
+.tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-30%);
+  width: max-content; max-width: 280px; padding: 9px 11px; background: #000; color: var(--text); border: 1px solid var(--line);
+  border-left: 3px solid var(--red); font: 400 13px/1.4 "Barlow", system-ui, sans-serif; letter-spacing: 0; text-transform: none;
+  white-space: normal; z-index: 40; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .12s; }
+.tip:hover::after, .tip:focus::after { opacity: 1; visibility: visible; }
+.field .label { display: inline-flex; align-items: center; }
+.run-head { position: relative; }
+.help-link { margin-left: auto; align-self: center; color: var(--muted); font-family: var(--label); font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; font-size: 13px; text-decoration: none; white-space: nowrap; }
+.help-link:hover { color: var(--white); }
+.behind summary .tip, .graph .tip { vertical-align: 0; }
+
+/* ---------- help & FAQ ---------- */
+.help-h { font-family: var(--display); font-size: 30px; text-transform: uppercase; margin: 34px 0 14px; }
+.how { list-style: none; counter-reset: how; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.how li { counter-increment: how; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--red); padding: 16px; display: grid; gap: 6px; }
+.how li::before { content: counter(how, decimal-leading-zero); font-family: var(--display); font-size: 28px; color: var(--red2); }
+.how b, .panes b { font-family: var(--label); font-size: 18px; text-transform: uppercase; letter-spacing: .06em; }
+.how span, .panes span { color: var(--muted); line-height: 1.5; }
+.how a, .faq a, .panes a { color: var(--white); }
+.panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.panes > div { background: var(--panel); border: 1px solid var(--line); padding: 16px; display: grid; gap: 6px; align-content: start; }
+.tip-demo { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #ffffff1c; color: var(--text); font: 700 11px/1 var(--label); }
+.elves { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.elves > div { background: var(--panel); border: 1px solid var(--line); padding: 14px; display: grid; gap: 4px; }
+.elves span { font-size: 28px; }
+.elves b { font-family: var(--label); font-size: 18px; text-transform: uppercase; letter-spacing: .06em; }
+.elves small { color: var(--muted); }
+.faq { display: grid; gap: 8px; max-width: 900px; }
+.faq details { background: var(--panel); border: 1px solid var(--line); }
+.faq summary { cursor: pointer; padding: 14px 16px; font-weight: 600; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.faq summary::after { content: "+"; color: var(--red2); font-weight: 700; }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { margin: 0; padding: 0 16px 16px; color: var(--muted); line-height: 1.6; }
+.faq code { color: var(--text); }

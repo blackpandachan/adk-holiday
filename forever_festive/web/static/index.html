@@ -19,6 +19,7 @@
       <button role="tab" data-tab="advent" aria-selected="false">24 Days of AI</button>
       <button role="tab" data-tab="runs" aria-selected="false">Runs &amp; traces</button>
       <button role="tab" data-tab="gallery" aria-selected="false">Gallery</button>
+      <button role="tab" data-tab="help" aria-selected="false">Help</button>
       <a class="tab-link" href="cards.html">🃏 Card game</a>
     </nav>
     <div id="status" class="status"></div>
@@ -62,6 +63,56 @@
       <div id="gallery" class="gallery"></div>
     </section>
 
+    <section id="tab-help" class="tab help" hidden>
+      <h2 class="section-title"><span class="slash"></span>Help &amp; FAQ</h2>
+      <p class="lede">The workshop in one minute, what every part of a workflow page does, and answers to the questions people ask first.</p>
+
+      <h3 class="help-h">How it works</h3>
+      <ol class="how">
+        <li><b>Pick a workflow</b><span>From the Workshop, or open a door on <a href="#advent" data-goto="advent">24 Days of AI</a> for a ready-made preset.</span></li>
+        <li><b>Watch a demo, or make your own</b><span><em>▶ Watch demo</em> replays a recorded real run for free. <em>Make it</em> runs the workflow with your key.</span></li>
+        <li><b>Follow the elves</b><span>The agent graph and the timeline show each ADK node as it finishes: who did it, what it made, how long it took.</span></li>
+        <li><b>Take it home</b><span>Download the card, poster, comic or GIF. Everything is also saved in your output folder.</span></li>
+      </ol>
+
+      <h3 class="help-h">What's on a workflow page</h3>
+      <div class="panes">
+        <div><b>📝 The form</b><span>Every field has a <span class="tip-demo">?</span> tip. Anything left on "Surprise me" is rolled for you, so every run is different. Some workflows take an optional photo.</span></div>
+        <div><b>🕸 The agent graph</b><span>The workflow's real ADK graph. Red nodes have finished, gold is running next, dashed lines loop back (Frost asking for one revision). Hover a node for its ADK name.</span></div>
+        <div><b>⏱ The timeline</b><span>One row per finished step, with the elf who did it and the time it took. Messages from the Workshop desk say what is being made and what it will cost.</span></div>
+        <div><b>🙋 Your pick</b><span>Human-in-the-loop workflows (the Ugly Sweater, Snowball Showdown) pause and ask you. Nothing is spent until you answer.</span></div>
+        <div><b>🎁 The result</b><span>The final piece, its GIFs and every image the run made, each with a download button.</span></div>
+        <div><b>🔍 Behind the AI</b><span>The ADK pattern, the planned steps and the structured output of every node, plus what the run spent.</span></div>
+      </div>
+
+      <h3 class="help-h">Meet the elves</h3>
+      <div class="elves">
+        <div><span>📋</span><b>Workshop desk</b><small>Reads your order, rolls the surprises, checks the budget</small></div>
+        <div><span>🎨</span><b>Jingle</b><small>Creative director and designer</small></div>
+        <div><span>🖌️</span><b>Stitch</b><small>The image artist (Nano Banana 2.1)</small></div>
+        <div><span>✍️</span><b>Tinsel</b><small>Writer: names, stats, lore, copy, comics</small></div>
+        <div><span>🧊</span><b>Frost</b><small>Judge and quality reviewer</small></div>
+        <div><span>🎁</span><b>Bow</b><small>Assembles cards, posters and GIFs (no AI, no cost)</small></div>
+        <div><span>🔗</span><b>Join</b><small>Waits for parallel steps to finish</small></div>
+      </div>
+
+      <h3 class="help-h">FAQ</h3>
+      <div class="faq">
+        <details id="faq-key"><summary>Do I need an API key?</summary><p>Not to look around: every demo replays for free. To make your own, put a <code>GEMINI_API_KEY</code> in <code>.env</code>, or use Google Cloud credentials (<code>gcloud auth application-default login</code> plus <code>GOOGLE_GENAI_USE_VERTEXAI=true</code>). <code>uv run festive-doctor</code> checks your setup for free. The status in the top bar shows whether credentials were found.</p></details>
+        <details id="faq-cost"><summary>What does a run cost?</summary><p>About 3 cents per image at public prices. Most workflows make one image; the Design Studio makes three to five. The cost is on every workflow card and repeated by the Workshop desk before anything is drawn. Each run is capped at <code>FESTIVE_BUDGET_USD</code> (default $1), and past the cap the workflow stops politely. <code>FESTIVE_FAKE_IMAGES=1</code> swaps in free placeholder images for practice.</p></details>
+        <details id="faq-files"><summary>Where are my files?</summary><p>In your output folder (<code>out/</code> by default; the Gallery tab shows the exact path), one folder per workflow and run. Download buttons on each result and the Gallery tab give you the same files.</p></details>
+        <details id="faq-photo"><summary>What happens to a photo I attach?</summary><p>It is sent to the model as the reference image for that run and saved in your local output folder. It is not uploaded anywhere else. Leave it empty and the workflow uses the product catalog or a description instead.</p></details>
+        <details id="faq-demo"><summary>What is a demo replay?</summary><p>A real run recorded once (<code>scripts/record_demos.py</code>) and played back step by step with the same images, timings and outputs. No model is called and nothing is billed. The <b>Presenter tour</b> plays all of them back to back: arrow keys step, space pauses, Esc ends.</p></details>
+        <details id="faq-graph"><summary>Is the agent graph real?</summary><p>Yes. It is read from the workflow's ADK <code>Workflow.graph</code>, so every node, route, parallel fan-out and join is exactly what runs. Node names on the graph match the ADK node names in traces and in <code>adk web</code>.</p></details>
+        <details id="faq-adk"><summary>How do I see a run in ADK's own dev UI?</summary><p>Every run is a real ADK session. <a href="#runs" data-goto="runs">Runs &amp; traces</a> shows the <code>adk web</code> command that opens the same session store; start it, then use the "open in the ADK dev UI" link on any saved run to see its events, state, graph and artifacts. You can also run <code>uv run adk web agents</code> and chat with any workflow directly.</p></details>
+        <details id="faq-stopped"><summary>A run stopped. What happened?</summary><p>Runs end with a plain message instead of an error page: a safety block on the prompt or image, the per-run budget cap, a model your credentials can't use (the message names the setting to change), or a timeout. Timeouts are never retried automatically because a timed-out image may still be billed.</p></details>
+        <details id="faq-same"><summary>Why is every run different?</summary><p>Fields left on "Surprise me" are rolled from shared decks (art styles, holidays, palettes, universes, wearers and more), seeded per run. Set the fields to repeat a look, or open an advent door for a preset.</p></details>
+        <details id="faq-cards"><summary>How does the card game work?</summary><p>Open a free daily pack (or boosters) to fill your binder, then battle a North Pole Boss or a coworker's card in a best-of-three Snowball Showdown. Cards are files you can download and trade. Full rules are on the card game's <a href="cards.html#rules">How it works</a> page.</p></details>
+        <details id="faq-share"><summary>Can I share what I make?</summary><p>Internally, yes: this kit is for PUMA colleagues. Everything is labelled a fictional AI holiday creation, not a product, and should not be used with customers or as real product imagery.</p></details>
+        <details id="faq-models"><summary>Which models does it use?</summary><p>Nano Banana 2.1 for images and <code>gemini-3.1-flash-lite</code> for the text agents. Both can be changed in <code>.env</code>; see <code>docs/models-and-cost.md</code>.</p></details>
+      </div>
+    </section>
+
     <section id="run" class="run" hidden>
       <div class="run-head">
         <button id="back" class="ghost">← All workflows</button>
@@ -69,6 +120,7 @@
           <h2 id="run-title"></h2>
           <p id="run-tagline" class="tagline"></p>
         </div>
+        <a class="help-link" href="#help" data-goto="help" title="How the workshop works, and answers to common questions">❓ How does this work?</a>
       </div>
       <div id="tour-bar" class="tour-bar" hidden>
         <span class="tour-label">Presenter tour</span>
@@ -85,7 +137,7 @@
           <p id="run-blurb" class="blurb"></p>
           <div id="fields"></div>
           <label id="upload-wrap" class="field upload" hidden>
-            <span class="label">Your photo (optional)</span>
+            <span class="label" id="upload-label">Your photo (optional)</span>
             <input id="photo" type="file" accept="image/png,image/jpeg,image/webp">
             <small id="upload-hint"></small>
           </label>
@@ -99,7 +151,7 @@
         <div class="panel live">
           <div id="progress" class="progress" aria-hidden="true"><span></span></div>
           <figure id="graph" class="graph" hidden>
-            <figcaption><span class="mini">The agent graph</span><span id="graph-note" class="graph-note">This is the workflow's real ADK graph. Steps light up as the elves finish them.</span></figcaption>
+            <figcaption><span class="mini">The agent graph <span id="graph-tip"></span></span><span id="graph-note" class="graph-note">This is the workflow's real ADK graph. Steps light up as the elves finish them.</span></figcaption>
             <div class="graph-scroll"><svg id="graph-svg" role="img" aria-label="Agent graph"></svg></div>
           </figure>
           <div id="timeline" class="timeline" aria-live="polite">
@@ -115,7 +167,7 @@
           </div>
           <div id="result" class="result" hidden></div>
           <details id="behind" class="behind">
-            <summary>Behind the AI</summary>
+            <summary>Behind the AI <span id="behind-tip"></span></summary>
             <div class="behind-grid">
               <div><h4>ADK pattern</h4><ul id="patterns"></ul></div>
               <div><h4>Steps</h4><ol id="plan"></ol></div>
@@ -130,6 +182,7 @@
     </section>
   </main>
   <footer class="foot">Internal PUMA holiday fun. Fictional AI creations, not products. Runs on your machine with your own Gemini key or Google Cloud credentials.</footer>
+  <script src="help.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
