@@ -77,7 +77,25 @@ the shoe exactly in the edit. 2.1 costs half as much ($0.0336 vs $0.067 per 1K i
 now the default for every workflow. Set `FESTIVE_IMAGE_MODEL_<CHALLENGE>=gemini-3.1-flash-image`
 to use Nano Banana 2 for one.
 
-## 5. Known limits
+## 5. Ideas taken from Google's Creative Studio
+
+[GoogleCloudPlatform/gcc-creative-studio](https://github.com/GoogleCloudPlatform/gcc-creative-studio)
+is Google's open-source reference studio for Imagen, Veo and Gemini. Three ideas fit here:
+
+- **Preserve / Generate edits.** Its edit templates (pose sheets, garment transfer) list what
+  must not change before what to make. Colorway edits now use that split.
+- **360 spin, cheaply.** Its "R2V Orbital Render" asks Veo for a 360 orbit video, which costs
+  dollars per clip. Sneaker Lab instead asks Nano Banana 2.1 for ONE turntable contact sheet
+  (8 views at 45-degree steps in a 2x4 grid, about 3 cents) and loops the slices into a GIF
+  locally (`forever_festive/motion.py`). It runs after the poster; `"spin": false` skips it.
+- **Structured prompt fields.** Its prompt rewriter fills subject, scene, style, photography
+  and constraints fields. That matches the order `PROMPT_RECIPE` already enforces.
+
+A free extra in the same spirit: every trading card also gets a holo-foil shine GIF.
+
+![360 spin](gallery/v2/sneaker-spin.gif) ![Holo card](gallery/v2/trading-card-holo.gif)
+
+## 6. Known limits
 
 - Nano Banana 2 likes to draw PUMA's own marks on PUMA silhouettes. Frost now accepts the plain
   stitched side stripe as part of the silhouette, but still sends back printed text and emblems

@@ -10,6 +10,8 @@ generated on Nano Banana 2. Left is the original run, right is the refresh.
 | ![Trading card](v2/compare-trading-card.jpg) | ![Ugly sweater](v2/compare-ugly-sweater-card.jpg) |
 | ![Snow globe](v2/compare-snow-globe-card.jpg) | ![Design Studio card](v2/compare-design-studio-card.jpg) |
 | ![Poster](v2/compare-design-studio-poster.jpg) | ![Multiverse](v2/compare-multiverse-card.jpg) |
+| ![360 spin](v2/sneaker-spin.gif) | ![Holo card](v2/trading-card-holo.gif) |
+| Sneaker Lab 360 spin (one image, about 3 cents) | Free holo shine on every trading card |
 
 ## Real outputs
 

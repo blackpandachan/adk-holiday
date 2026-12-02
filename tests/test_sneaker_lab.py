@@ -80,7 +80,17 @@ async def test_campaign_adds_two_colorways_copy_and_poster():
     assert result["artwork"]["filename"] == "poster.png"
     cw = [c for c in svc.images.calls if "colorway" in c["operation_key"]]
     assert len(cw) == 2 and all(c["n_refs"] == 1 for c in cw)
-    assert result["image_operations_used"] == 3
+    spin = [c for c in svc.images.calls if "spin-sheet" in c["operation_key"]]
+    assert len(spin) == 1 and spin[0]["n_refs"] == 1 and spin[0]["aspect_ratio"] == "16:9"
+    assert result["extra_artifacts"][0]["filename"] == "spin.gif"
+    assert result["image_operations_used"] == 4
+
+
+async def test_spin_can_be_turned_off():
+    svc, h = setup([review("pass")])
+    result = final_output(await h.start('{"product_id": "palermo", "spin": false}'))
+    assert result["artwork"]["filename"] == "poster.png"
+    assert not [c for c in svc.images.calls if "spin" in c["operation_key"]]
 
 
 async def test_campaign_can_be_turned_off():

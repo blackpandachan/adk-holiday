@@ -24,6 +24,7 @@ from ..styles import ART_STYLES, SEASONS, SURPRISE, pick, rng_for, style_prompt
 from ..schemas.contracts import (ArtifactReference, CharacterBrief, CreationResult,
                                  CreativeBrief, Lore, PortraitResult, Stats)
 from ..art_direction import CARD_FRAMING
+from ..motion import holo_gif
 from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
                      make_agent, parse_form)
 
@@ -192,12 +193,13 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             frame=RARITY_COLOURS[rarity], badge=rarity.upper(), kicker="Holiday Legends",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
+        holo = await save_output(ctx, CHALLENGE, "card-holo.gif", holo_gif(png), "image/gif")  # free
         version = card.version
         result = CreationResult(
             creation_id=ctx.session.id, challenge_id=CHALLENGE, title=display_name,
             description=lore_r.origin_story,
             artwork=ArtifactReference(filename="card.png", version=version, mime_type="image/png"),
-            extra_artifacts=[portrait_r.artwork], image_operations_used=1,
+            extra_artifacts=[holo, portrait_r.artwork], image_operations_used=1,
         )
         yield Event(message=f"Your {rarity} Holiday Legends card for {display_name} is ready.\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
         yield Event(output=result.model_dump())

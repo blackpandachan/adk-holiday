@@ -297,11 +297,11 @@ def create_app(model_for=None) -> FastAPI:
         items = []
         if root.exists():
             for f in root.glob("*/*/*.*"):
-                if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") and not f.name.startswith("your-"):
+                if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".gif") and not f.name.startswith("your-"):
                     items.append({"workflow": f.parts[-3], "session": f.parts[-2], "name": f.name,
                                   "url": f"/out/{f.relative_to(root).as_posix()}",
                                   "mtime": f.stat().st_mtime,
-                                  "final": f.name.startswith(("card", "poster"))})
+                                  "final": f.name.startswith(("card", "poster", "spin.", "spin-v"))})
         items.sort(key=lambda i: i["mtime"], reverse=True)
         return {"items": items[:300]}
 

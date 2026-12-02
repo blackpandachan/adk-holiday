@@ -23,6 +23,7 @@ from ..review import Product, catalog, resolve_reference
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief, LlmOutput
 from ..services import get_services
 from ..styles import PALETTES, SEASONS, SURPRISE, pick, rng_for
+from ..motion import TURNTABLE_PROMPT, slice_grid, spin_gif
 from ..art_direction import CARD_FRAMING, culture_for, director_rules
 from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
                      make_agent, parse_form, uploaded_product)
@@ -71,6 +72,8 @@ class SneakerForm(BaseModel):
     description: str = Field(default="", max_length=500)
     # Mini campaign after the hero: 2 colorway variants (2 more images), name, copy and a poster.
     campaign: bool = True
+    # With the campaign: a 360 spin GIF from one turntable contact-sheet image (1 more image).
+    spin: bool = True
 
     @field_validator("product_id")
     @classmethod
@@ -224,8 +227,9 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                     state={"sneaker_result": result.model_dump()})
         campaign = ctx.state["sneaker_form"].get("campaign", True)
         if campaign:
-            yield Event(message="Now the campaign: two more colorways, launch copy "
-                                "and a poster (2 more images).")
+            spin = ctx.state["sneaker_form"].get("spin", True)
+            yield Event(message="Now the campaign: two more colorways, launch copy and a poster"
+                                + (", then a 360 spin (3 more images)." if spin else " (2 more images)."))
         yield Event(output=result.model_dump(), route="campaign" if campaign else "done")
 
     def colorway(slot: str):
@@ -238,9 +242,12 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             options = sorted(k for k, v in PALETTES.items() if v != form["palette"])
             name = rng_for(ctx.session.id, "colorways").sample(options, 2)[slots.index(slot)]
             brief = CreativeBrief.model_validate(ctx.state["sneaker_brief"]).model_copy(update={
-                "image_prompt": (f"Recolor the shoe in Image 1 into a '{name}' colorway: "
-                                 f"{', '.join(PALETTES[name])}. Keep the exact same shoe, angle, "
-                                 "materials, lighting and scene; only the colours change."),
+                # Preserve/Generate split, as in Google's Creative Studio edit templates.
+                "image_prompt": ("Preserve (do not change): the shoe in Image 1, its shape, panels, "
+                                 "materials and stitching, the camera angle, lighting, scene and "
+                                 f"background. Generate: the same shot in a '{name}' colorway, "
+                                 f"{', '.join(PALETTES[name])}, applied panel by panel. Only the "
+                                 "colours of the shoe change."),
             })
             try:
                 art = await generate_artwork(ctx, brief, slot=f"colorway-{slot}",
@@ -288,8 +295,37 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "extra_artifacts": [*result.extra_artifacts, result.artwork],
             "image_operations_used": result.image_operations_used + len(thumbs),
         })
-        yield Event(message=f"Campaign poster for '{name}' is ready.\nSaved to "
+        yield Event(state={"sneaker_result": result.model_dump()},
+                    message=f"Campaign poster for '{name}' is ready.\nSaved to "
                             f"{describe_saved(CHALLENGE, ctx.session.id, poster_ref)}")
+        yield Event(output=result.model_dump())
+
+    @node(name=f"{p}_spin")
+    async def spin(ctx: Context, node_input: Any):
+        """360 spin: one contact-sheet image of 8 turntable views, looped into a GIF locally."""
+        result = CreationResult.model_validate(ctx.state["sneaker_result"])
+        if not ctx.state["sneaker_form"].get("spin", True):
+            yield Event(output=result.model_dump())
+            return
+        hero = ArtifactReference.model_validate(ctx.state["sneaker_artwork"])
+        hero_part = await ctx.load_artifact(hero.filename, version=hero.version)
+        backdrop = ctx.state["sneaker_form"]["palette"][0]
+        brief = CreativeBrief.model_validate(ctx.state["sneaker_brief"]).model_copy(update={
+            "image_prompt": TURNTABLE_PROMPT.format(backdrop=backdrop), "aspect_ratio": "16:9"})
+        try:
+            sheet = await generate_artwork(ctx, brief, slot="spin-sheet", challenge_id=CHALLENGE,
+                                           references=[hero_part])
+        except FriendlyStop as e:
+            yield Event(message=f"No 360 spin this time: {e}")
+            yield Event(output=result.model_dump())
+            return
+        data = (await ctx.load_artifact(sheet.filename, version=sheet.version)).inline_data.data
+        gif = await save_output(ctx, CHALLENGE, "spin.gif", spin_gif(slice_grid(data)), "image/gif")
+        result = result.model_copy(update={
+            "extra_artifacts": [gif, *result.extra_artifacts, sheet],
+            "image_operations_used": result.image_operations_used + 1,
+        })
+        yield Event(message=f"360 spin is ready.\nSaved to {describe_saved(CHALLENGE, ctx.session.id, gif)}")
         yield Event(output=result.model_dump())
 
     return Workflow(
@@ -301,6 +337,6 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             (make, {"made": check, "draft": finish}),  # "stopped" ends the run
             (check, {"pass": finish, "draft": finish, "revise": make, "blocked": blocked}),
             (finish, {"campaign": (*colorways, copywriter)}),  # "done" ends here
-            ((*colorways, copywriter), campaign_join, poster),
+            ((*colorways, copywriter), campaign_join, poster, spin),
         ],
     )

@@ -16,7 +16,7 @@ async def test_card_and_image_are_saved_as_local_files(tmp_path, monkeypatch):
     h = Harness(holiday_legends.build(model_for=lambda r: SchemaLlm(calls=[], answers=LEGENDS)))
     events = await h.start('{"display_name": "Ivy"}')
     files = sorted(p.name for p in tmp_path.rglob("*.*"))
-    assert files == ["card-v0.png", "portrait-v0.png"]
+    assert files == ["card-holo-v0.gif", "card-v0.png", "portrait-v0.png"]
     assert any("Saved to" in m and "card-v0.png" in m for m in messages(events))
 
 
@@ -34,7 +34,7 @@ async def test_legends_falls_back_to_drawn_avatar_when_image_fails():
     h = Harness(holiday_legends.build(model_for=lambda r: SchemaLlm(calls=[], answers=LEGENDS)))
     result = final_output(await h.start('{"display_name": "Ivy"}'))
     assert result is not None
-    assert result["extra_artifacts"][0]["filename"] == "portrait-fallback.png"
+    assert result["extra_artifacts"][-1]["filename"] == "portrait-fallback.png"
     assert svc.ledger.wallet("emp-1")["used"] == 1  # a blocked call is billed
 
 
