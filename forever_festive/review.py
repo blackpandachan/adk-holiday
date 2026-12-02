@@ -1,0 +1,108 @@
+"""Multimodal product review (Frost) and the approved product catalog.
+
+The reviewer must SEE the images: it receives the generated image bytes and the
+approved reference bytes as image parts, never filenames. Scores are heuristic,
+not brand certification. Without a reference image it reports unable_to_assess.
+"""
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+from typing import Protocol
+
+from google.genai import types
+from pydantic import BaseModel
+
+from .schemas.contracts import ProductReview
+
+CATALOG_FILE = Path(__file__).resolve().parent / "catalog" / "products.json"
+
+
+class Product(BaseModel):
+    product_id: str
+    name: str
+    category: str
+    silhouette_notes: str
+    reference_file: str | None = None
+
+
+@lru_cache
+def catalog() -> dict[str, Product]:
+    data = json.loads(CATALOG_FILE.read_text())
+    return {p["product_id"]: Product(**p) for p in data["products"]}
+
+
+def reference_part(product: Product) -> types.Part | None:
+    """Approved reference image from FESTIVE_CATALOG_DIR, by allowlisted catalog name only."""
+    root = os.environ.get("FESTIVE_CATALOG_DIR")
+    if not root or not product.reference_file:
+        return None
+    path = (Path(root) / product.reference_file).resolve()
+    if Path(root).resolve() not in path.parents or not path.is_file():
+        return None
+    mime = "image/jpeg" if path.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+    return types.Part.from_bytes(data=path.read_bytes(), mime_type=mime)
+
+
+class Reviewer(Protocol):
+    async def review(self, *, generated: types.Part, reference: types.Part | None,
+                     brief: str, product: Product | None) -> ProductReview: ...
+
+
+REVIEW_INSTRUCTION = """You are Frost, the quality reviewer for fictional internal holiday concepts.
+Image 1 is the GENERATED concept. Image 2, if present, is the APPROVED product reference.
+Score 0-1: silhouette_fidelity (shape vs reference), color_accuracy (vs the brief),
+theme_alignment (vs the brief), visual_quality. status: "pass" if it is good enough to show,
+"revise" with a short revision_prompt if one focused fix would clearly help, "policy_block" only
+for unsafe or inappropriate content, "unable_to_assess" if an image is missing or unreadable.
+Any visible text, letters, captions, watermarks or logos in image 1 is an issue: return "revise"
+with a revision_prompt asking to remove it (text is rendered separately later).
+List concrete issues. Scores are heuristic; never claim brand compliance.
+Brief: {brief}
+Product: {product}"""
+
+
+@dataclass
+class GeminiReviewer:
+    model: str
+    client: object | None = None
+
+    async def review(self, *, generated, reference, brief, product):
+        from google import genai
+
+        client = self.client or genai.Client()
+        contents: list = [generated]
+        if reference is not None:
+            contents.append(reference)
+        contents.append(REVIEW_INSTRUCTION.format(
+            brief=brief[:1500],
+            product=(f"{product.name}: {product.silhouette_notes}" if product else "none"),
+        ))
+        resp = await client.aio.models.generate_content(
+            model=self.model, contents=contents,
+            config=types.GenerateContentConfig(response_mime_type="application/json",
+                                               response_schema=ProductReview, temperature=0.2),
+        )
+        review = ProductReview.model_validate_json(resp.text)
+        if reference is None and product is not None and review.status == "pass":
+            review.issues.append("No approved reference image available; silhouette not verified.")
+        return review
+
+
+@dataclass
+class FakeReviewer:
+    """Scripted verdicts for tests; records what it was shown."""
+
+    verdicts: list[ProductReview] = field(default_factory=list)
+    seen: list[dict] = field(default_factory=list)
+
+    async def review(self, *, generated, reference, brief, product):
+        self.seen.append(dict(generated_bytes=len(generated.inline_data.data),
+                              has_reference=reference is not None, brief=brief))
+        if self.verdicts:
+            return self.verdicts.pop(0)
+        return ProductReview(status="pass", silhouette_fidelity=0.9, color_accuracy=0.9,
+                             theme_alignment=0.9, visual_quality=0.9)

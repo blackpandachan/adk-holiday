@@ -1,0 +1,205 @@
+"""04 Ugly Sweater Championship: parallel concepts, creative judging, human pick.
+
+form -> (designer A | designer B | designer C) -> join -> persist options
+     -> judge (Frost) -> employee picks via RequestInput -> art director -> image -> card
+
+No image credit is touched before the employee picks a concept. Cancel costs nothing.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from google.adk import Context, Event, Workflow
+from google.adk.events import RequestInput
+from google.adk.workflow import JoinNode, node
+from google.genai import types
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from ..nodes.paid_image import generate_artwork
+from ..render import CardSpec, render_card
+from ..schemas.contracts import (ArtifactReference, Concept, ConceptSelection, ConceptSet,
+                                 CreationResult, CreativeBrief)
+from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
+
+CHALLENGE = "ugly_sweater"
+SLOTS = ("a", "b", "c")
+# Three designers with deliberately different angles, so the options really differ.
+DESIGNER_ANGLES = {
+    "a": "maximalist: every festive motif at once, clashing patterns, 3D pom-poms",
+    "b": "a sports twist: winter-games icons knitted into the pattern, team-jersey energy",
+    "c": "a visual pun: one absurd joke that pays off when you look closely",
+}
+
+
+class SweaterForm(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    theme: str = Field(default="winter holidays", max_length=80)
+    absurdity: int = Field(default=3, ge=1, le=5)
+    department_joke: str = Field(default="", max_length=120)
+    style: str = Field(default="chunky knit", max_length=80)
+    description: str = Field(default="", max_length=500)
+
+
+class DesignerConcept(BaseModel):
+    """What one designer returns; the workflow assigns the concept_id."""
+
+    title: str = Field(max_length=80)
+    description: str = Field(max_length=300)
+
+
+class Verdict(BaseModel):
+    concept_id: str
+    ugliness: int = Field(ge=1, le=10)
+    comment: str = Field(max_length=160)
+
+
+class Judging(BaseModel):
+    verdicts: list[Verdict] = Field(min_length=3, max_length=3)
+    favourite: str
+
+
+def _parse_reply(raw: Any) -> ConceptSelection | None:
+    """Accept {"concept_id": "b"}, {"cancel": true}, a bare "b"/"cancel", or a wrapped result."""
+    if isinstance(raw, dict) and set(raw) == {"result"}:
+        raw = raw["result"]
+    if isinstance(raw, dict):
+        # ADK 2.15 fills fields the user omitted with None (e.g. {"concept_id": "b", "cancel": None}).
+        raw = {k: v for k, v in raw.items() if v is not None}
+    if isinstance(raw, str):
+        raw = raw.strip().lower()
+        raw = {"cancel": True} if raw == "cancel" else {"concept_id": raw}
+    try:
+        return ConceptSelection.model_validate(raw)
+    except ValidationError:
+        return None
+
+
+def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Workflow:
+    p = name
+
+    def intake(node_input: Any):
+        try:
+            form = parse_form(node_input, SweaterForm)
+        except ValueError as e:
+            yield Event(message=f"{e} Nothing was generated and no credits were used.", route="invalid")
+            return
+        yield Event(output=form.model_dump_json(), state={"sweater_form": form.model_dump()}, route="ok")
+
+    designers = [
+        make_agent(
+            f"{p}_designer_{slot}", role="creative_director", model_for=model_for,
+            output_schema=DesignerConcept,
+            instruction=(
+                "You are one of Jingle's sweater designers. From the employee's form (JSON in the "
+                f"user message) invent ONE ugly holiday sweater concept. Your angle: {angle}. Match "
+                "the absurdity level (1 tame, 5 outrageous). A department joke, if given, must stay "
+                "light and kind. Title up to six words; description up to three sentences."
+            ),
+        )
+        for slot, angle in DESIGNER_ANGLES.items()
+    ]
+    join = JoinNode(name=f"{p}_concepts_join")
+
+    def collect(node_input: dict[str, Any]):
+        concepts = []
+        for slot in SLOTS:
+            d = as_model(node_input[f"{p}_designer_{slot}"], DesignerConcept)
+            concepts.append(Concept(concept_id=slot, title=d.title, description=d.description))
+        options = ConceptSet(concepts=concepts)
+        # Persist the immutable option set BEFORE asking; the reply is validated against it.
+        return Event(output=options.model_dump_json(), state={"sweater_options": options.model_dump()})
+
+    judge = make_agent(
+        f"{p}_judge", role="reviewer", model_for=model_for, output_schema=Judging,
+        output_key="sweater_judging",
+        instruction=(
+            "You are Frost, head judge of the Ugly Sweater Championship. The user message holds "
+            "three concepts with ids a, b and c. Give each an ugliness score from 1 to 10 and a "
+            "one-line, good-natured comment, then name your favourite id. Judge creativity, never people."
+        ),
+    )
+
+    @node(name=f"{p}_pick", rerun_on_resume=True)
+    def pick(ctx: Context, node_input: Any):
+        options = ConceptSet.model_validate(ctx.state["sweater_options"])
+        judging = Judging.model_validate(ctx.state.get("sweater_judging") or node_input)
+        verdicts = {v.concept_id: v for v in judging.verdicts}
+        asks = int(ctx.state.get("sweater_pick_asks", 0))
+        interrupt_id = f"sweater_pick_{asks}"
+        reply = ctx.resume_inputs.get(interrupt_id)
+        if reply is None:
+            lines = []
+            for c in options.concepts:
+                v = verdicts.get(c.concept_id)
+                score = f" (Frost: {v.ugliness}/10, {v.comment})" if v else ""
+                lines.append(f"{c.concept_id}) {c.title}: {c.description}{score}")
+            yield RequestInput(
+                interrupt_id=interrupt_id,
+                message=("Pick your sweater. Making the image uses 1 image credit.\n"
+                         + "\n".join(lines) + f"\nFrost's favourite: {judging.favourite}. "
+                         "Reply with concept_id a, b or c, or cancel."),
+                payload={"options": options.model_dump(), "favourite": judging.favourite},
+                response_schema=ConceptSelection,
+            )
+            return
+        selection = _parse_reply(reply)
+        if selection is None or not selection.is_allowed(options):
+            if asks >= 2:  # bounded: three tries, then stop for free
+                yield Event(message="No valid choice received, so nothing was generated.", route="cancel")
+                return
+            yield Event(state={"sweater_pick_asks": asks + 1},
+                        message="That isn't one of the three options. Please choose a, b, c or cancel.")
+            yield RequestInput(
+                interrupt_id=f"sweater_pick_{asks + 1}",
+                message="Reply with concept_id a, b or c, or cancel.",
+                payload={"options": options.model_dump()},
+                response_schema=ConceptSelection,
+            )
+            return
+        if selection.cancel:
+            yield Event(message="Cancelled. No image was generated and no credits were used.", route="cancel")
+            return
+        chosen = next(c for c in options.concepts if c.concept_id == selection.concept_id)
+        yield Event(output=chosen.model_dump_json(), state={"sweater_choice": chosen.model_dump()},
+                    route="selected")
+
+    art_director = make_agent(
+        f"{p}_art_director", role="art_director", model_for=model_for,
+        output_schema=CreativeBrief, output_key="sweater_brief",
+        instruction=(
+            "You are Stitch, the art director. Turn the chosen sweater concept in the user message "
+            "into an image brief: a product-style photo of the knitted sweater on a mannequin or "
+            "flat lay, studio light, festive backdrop, visible knit texture. aspect_ratio 3:4. "
+            "No text, letters or logos in the image."
+        ),
+    )
+
+    @node(name=f"{p}_finish")
+    async def finish(ctx: Context, node_input: Any):
+        brief = as_model(node_input, CreativeBrief)
+        chosen = Concept.model_validate(ctx.state["sweater_choice"])
+        ref = await generate_artwork(ctx, brief, slot="sweater", challenge_id=CHALLENGE)
+        art = await ctx.load_artifact(ref.filename, version=ref.version)
+        png = render_card(art.inline_data.data, CardSpec(
+            title=chosen.title, subtitle="Ugly Sweater Championship", body=chosen.description,
+        ))
+        version = await ctx.save_artifact("card.png", types.Part.from_bytes(data=png, mime_type="image/png"))
+        result = CreationResult(
+            creation_id=ctx.session.id, challenge_id=CHALLENGE, title=chosen.title,
+            description=chosen.description,
+            artwork=ArtifactReference(filename="card.png", version=version, mime_type="image/png"),
+            extra_artifacts=[ref], image_operations_used=1,
+        )
+        yield Event(message=f"Your sweater '{chosen.title}' is ready (card.png v{version}).")
+        yield Event(output=result.model_dump())
+
+    return Workflow(
+        name=name,
+        edges=[
+            ("START", intake),
+            (intake, {"ok": tuple(designers)}),
+            (tuple(designers), join, collect, judge, pick),
+            (pick, {"selected": art_director}),  # "cancel" ends the run for free
+            (art_director, finish),
+        ],
+    )
