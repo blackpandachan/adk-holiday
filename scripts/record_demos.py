@@ -31,9 +31,12 @@ FORMS = {
     "holiday_legends": {"display_name": "Comet Kowalski", "archetype": "it help-desk hero",
                         "department": "IT", "art_style": "sports campaign", "season": "christmas",
                         "traits": ["calm", "lightning fast"]},
-    "action_figure": {"figure_name": "Captain Cocoa", "job": "IT help desk",
-                      "accessories": ["headset", "cocoa mug", "tiny sneakers"], "packaging": "collector box",
-                      "season": "christmas"},
+    "action_figure": {"figure_name": "Biscuit Blitz", "job": "IT help desk",
+                      "accessories": ["tiny headset", "chew-toy keyboard", "golden bone trophy"],
+                      "flair": "red knitted scarf, light-up reindeer antlers, tiny gold high-top sneakers",
+                      "pose": "superhero landing", "finish": "classic plastic",
+                      "slogan": "Have you tried a belly rub?", "box_colours": ["signal red", "mint", "gold"],
+                      "packaging": "collector box", "season": "christmas"},
     "sneaker_lab": {"product_id": "speedcat", "theme": "christmas", "palette": "candy cane",
                     "scene": "surprise", "description": "Santa's race-day Speedcats, built for one very long night",
                     "campaign": True},
@@ -50,7 +53,8 @@ FORMS = {
 }
 # Input photos for workflows that need them (stand-in phone photos, see docs/gallery/photos).
 INPUTS = ROOT / "docs" / "gallery" / "photos" / "inputs"
-PHOTOS = {"photo_booth": [("source", "office.jpg"), ("add_1", "corgi.jpg")]}
+PHOTOS = {"photo_booth": [("source", "office.jpg"), ("add_1", "corgi.jpg")],
+          "action_figure": [("star", "corgi.jpg")]}
 COVER = {"sneaker_lab": "poster"}  # the showcase image; else the final card
 ART = {"sneaker_lab": "sneaker", "holiday_legends": "portrait", "multiverse": "hero", "ugly_sweater": "sweater",
        "snow_globe": "globe", "holiday_comic": "comic", "action_figure": "figure", "photo_booth": "edit-1"}  # raw art for the workflow cards
