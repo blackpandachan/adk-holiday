@@ -5,7 +5,7 @@ so the UI can never offer something a workflow would reject.
 """
 from __future__ import annotations
 
-from ..review import catalog
+from ..review import catalog, catalog_image
 from ..styles import ART_STYLES, PALETTES, SEASONS
 from ..cards.bosses import BOSSES
 from ..photos import public as photo_slots
@@ -19,6 +19,19 @@ def _opts(d) -> list[str]:
 
 def _products() -> list[str]:
     return [p.product_id for p in catalog().values()]
+
+
+def _product_field(label: str) -> dict:
+    """A product picker: ids as values, product names as labels, packshots in the UI."""
+    return {"name": "product_id", "label": label, "type": "select", "options": ["", *_products()],
+            "labels": {p.product_id: p.name for p in catalog().values()}, "preview": "product"}
+
+
+def products() -> list[dict]:
+    """The catalog as the web UI shows it, with each packshot's URL when one is available."""
+    return [{"id": p.product_id, "name": p.name, "category": p.category, "colorway": p.colorway,
+             "image": f"api/catalog/{p.product_id}/image" if catalog_image(p) else None,
+             "source_url": p.source_url} for p in catalog().values()]
 
 
 WORKFLOWS = [
@@ -37,7 +50,7 @@ WORKFLOWS = [
                   "Frost reviews it against the reference (one revision allowed)",
                   "In parallel: two colorway edits and Tinsel's launch copy", "Bow lays out the poster"],
         "fields": [
-            {"name": "product_id", "label": "Silhouette", "type": "select", "options": ["", *_products()]},
+            _product_field("Silhouette"),
             {"name": "theme", "label": "Holiday", "type": "select", "options": _opts(SEASONS)},
             {"name": "palette", "label": "Palette", "type": "select", "options": _opts(PALETTES)},
             {"name": "scene", "label": "Scene", "type": "select", "options": _opts(sneaker_lab.SCENES)},
@@ -104,7 +117,7 @@ WORKFLOWS = [
         "steps": ["The router picks exactly one universe director", "Stitch edits the product into "
                   "the universe", "Frost checks the product still looks like itself"],
         "fields": [
-            {"name": "product_id", "label": "Product", "type": "select", "options": ["", *_products()]},
+            _product_field("Product"),
             {"name": "universe", "label": "Universe", "type": "select", "options": _opts(multiverse.UNIVERSES)},
             {"name": "brief", "label": "Direction", "type": "textarea", "placeholder": "hero shot at the cookie castle gates"},
         ],
@@ -143,7 +156,7 @@ WORKFLOWS = [
         "steps": ["In parallel: Stitch designs the miniature set, Tinsel writes the plaque rhyme",
                   "Stitch makes the globe", "Bow engraves the card"],
         "fields": [
-            {"name": "product_id", "label": "Product", "type": "select", "options": ["", *_products()]},
+            _product_field("Product"),
             {"name": "scene", "label": "Inside the globe", "type": "select", "options": _opts(snow_globe.SCENES)},
             {"name": "season", "label": "Holiday", "type": "select", "options": _opts(SEASONS)},
             {"name": "who", "label": "Tiny figurines of", "type": "text", "placeholder": "our team in ugly sweaters"},
@@ -271,6 +284,7 @@ ADVENT = [
 def public_registry() -> dict:
     return {
         "workflows": [{k: v for k, v in w.items() if k != "module"} for w in WORKFLOWS],
+        "products": products(),
         "advent": [{"day": d, "title": t, "workflow": w, "preset": p} for d, t, w, p in ADVENT],
     }
 

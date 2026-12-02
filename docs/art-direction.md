@@ -36,14 +36,19 @@ low hero angles, wide lenses close in, hard flash or stadium light. Two or three
 colours against black or one seamless colour. Real materials and grain. The holiday arrives as
 one clever twist (a candy-cane race kerb, a gingerbread stadium), not as clutter.
 
-Each silhouette brings its own culture, so the shoes stop landing in the same generic scene:
+Each product brings its own culture, so the shoes stop landing in the same generic scene. The
+culture lives on each entry in `forever_festive/catalog/products.json` (`culture`); a few examples:
 
-| Silhouette | Culture the scene draws on |
+| Product | Culture the scene draws on |
 |---|---|
 | Suede Classic | street and b-boy culture: a breaking cypher on a snowy rooftop |
 | Palermo | football terraces: floodlights, scarves, red smoke |
-| Speedcat | motorsport: pit lane, race kerbs, tail-light streaks |
+| Speedcat OG | motorsport: pit lane, race kerbs, tail-light streaks |
 | RS-X | 80s and 90s running tech: neon indoor track, VHS colour |
+| Deviate NITRO Elite 4 | marathon race day: finish tape, timing clock, confetti and snow |
+| FUTURE 10 Ultimate | a floodlit stadium on a snowy night, a last-minute free kick |
+| MB.06 | playground basketball in the snow, a buzzer-beater, neon graffiti |
+| Desierto v3 | a snowy mountain cabin, fresh tracks in powder, a bonfire |
 
 Art styles, palettes and Sneaker Lab scenes were rewritten the same way (see `styles.py`), and
 two styles were added: `sports campaign` and `stadium action`. The ugly sweater is now shot

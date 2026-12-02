@@ -183,6 +183,7 @@ uv run python scripts/screenshots.py            # replays the demos, writes docs
 - `forever_festive/images.py` image provider boundary (Gemini, fake); labels each input image by position
 - `forever_festive/photos.py` photo slots (star, place, product...), upload parsing and labelled references
 - `forever_festive/review.py` Frost multimodal reviewer + product catalog
+- `forever_festive/catalog/` the 18 PUMA products (`products.json`) and their packshots (`images/`)
 - `forever_festive/render.py` deterministic card, poster and page rendering; `motion.py` the free GIFs
 - `forever_festive/art_direction.py` the house look every prompt follows; `fonts/` and `brand/` the bundled type and PUMA wordmark
 - `forever_festive/styles.py` the shared variety decks
@@ -193,9 +194,12 @@ uv run python scripts/screenshots.py            # replays the demos, writes docs
 
 ## Assumptions to confirm (Kelby's calls)
 
-- **Product references**: `forever_festive/catalog/products.json` is a placeholder list of public
-  PUMA silhouettes with no images. Drop approved product images into `FESTIVE_CATALOG_DIR`, or
-  attach a photo per run; without either, the product is generated from its text description.
+- **Product references**: `forever_festive/catalog/products.json` lists 18 real PUMA products
+  from us.puma.com (lifestyle, running, football, basketball and a winter boot), each with its
+  side-view packshot in `forever_festive/catalog/images/` (640 px JPEGs, about 460 KB in all), so
+  every clone has working references. These are puma.com images for internal use by PUMA
+  colleagues. Point `FESTIVE_CATALOG_DIR` at another folder of approved images to swap them, or
+  attach a photo per run. `scripts/fetch_catalog.py` refreshes names, colorways and packshots.
 - **Fonts and logos**: open-licence stand-ins are bundled (Anton, Barlow; SIL OFL). PUMA's
   licensed fonts can be dropped into `FESTIVE_FONT_DIR`. The PUMA wordmark is drawn on cards and in
   the web app because this kit is internal only (see `forever_festive/brand/README.md`); image

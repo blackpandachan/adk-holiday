@@ -21,6 +21,8 @@ drawn by the model; the card renderer adds all type.
 """
 from __future__ import annotations
 
+from .review import catalog
+
 # Shared by every director/art-director instruction. Kept short: flash-lite follows short
 # rules better than long ones.
 HOUSE_LOOK = (
@@ -55,23 +57,17 @@ UNBRANDED = ("Clothing, props and surfaces are plain and unbranded, and shoes ca
              "or rings anywhere, tongue labels and heel tabs are blank, and no captions or "
              "watermarks.")
 
-# Each catalog silhouette carries its own culture, so a Speedcat never lands in the same
-# generic scene as a Palermo. Directors weave this in; it is the main brand tie-in.
-SILHOUETTE_CULTURE = {
-    "suede-classic": ("street and b-boy culture since 1968: a breaking cypher on a snowy rooftop, "
-                      "boombox, cardboard dance floor, flash-lit night"),
-    "palermo": ("football terrace culture: floodlit terraces, scarves held high, flares of red smoke, "
-                "a frozen pitch"),
-    "speedcat": ("motorsport: pit lane, race-track kerbs, tyre smoke, tail-light streaks, "
-                 "a driver's-eye view of the start line"),
-    "rs-x": ("80s and 90s running tech: a neon-lit indoor track, chunky retro gear, "
-             "VHS-era colour, speed lines"),
-    "upload": "sport and street culture: pick the sport that best fits this shoe",
-}
+# Each catalog product carries its own culture ("culture" in catalog/products.json), so a
+# Speedcat never lands in the same generic scene as a Palermo. Directors weave it in; it is the
+# main brand tie-in. This is the fallback for an uploaded shoe.
+UPLOAD_CULTURE = "sport and street culture: pick the sport that best fits this shoe"
 
 
 def culture_for(product_id: str) -> str:
-    return SILHOUETTE_CULTURE.get(product_id, SILHOUETTE_CULTURE["upload"])
+    product = catalog().get(product_id)
+    if product and product.culture:
+        return product.culture
+    return UPLOAD_CULTURE
 
 
 def director_rules(framing: str) -> str:
