@@ -1,5 +1,16 @@
 # Gallery
 
+## Brand refresh (2026-12-02): before and after
+
+New art direction, prompts and card design (see [docs/art-direction.md](../art-direction.md)),
+generated on Nano Banana 2. Left is the original run, right is the refresh.
+
+| | |
+|---|---|
+| ![Trading card](v2/compare-trading-card.jpg) | ![Ugly sweater](v2/compare-ugly-sweater-card.jpg) |
+| ![Snow globe](v2/compare-snow-globe-card.jpg) | ![Design Studio card](v2/compare-design-studio-card.jpg) |
+| ![Poster](v2/compare-design-studio-poster.jpg) | ![Multiverse](v2/compare-multiverse-card.jpg) |
+
 ## Real outputs
 
 From one live run of all five workflows on 2026-12-02 (8 images, about 24 cents), unedited apart

@@ -9,18 +9,33 @@ from __future__ import annotations
 import random
 
 ART_STYLES: dict[str, str] = {
-    "editorial": "festive sports-editorial photography, dramatic rim light, shallow depth of field",
-    "claymation": "handmade claymation stop-motion look, visible fingerprints in the clay, cosy miniature set",
-    "felt diorama": "macro photo of a handcrafted felt and wool diorama, cotton-ball snow, warm studio light",
-    "retro 80s card": "1980s trading card airbrush art, chrome highlights, neon rim light, film grain",
-    "watercolor": "loose watercolor and ink illustration on textured paper, soft bleeding edges",
-    "comic book": "bold comic book inks, halftone dots, dynamic speed lines, saturated flat colours",
-    "pixel art": "detailed 16-bit pixel art, limited festive palette, crisp pixels, no anti-aliasing",
-    "3D toy": "glossy vinyl collectible toy figure, soft-box studio lighting, pastel backdrop",
-    "storybook": "vintage mid-century children's storybook illustration, gouache texture, gentle colours",
-    "papercut": "layered paper-cut craft art, visible paper depth and drop shadows, lantern glow",
-    "gingerbread": "everything made of gingerbread, royal icing and candy, bakery macro photography",
-    "neon noir": "neon-lit night scene, rain reflections, cinematic teal and magenta grade",
+    # Each value is a concrete recipe (medium, light, colour, finish), not a mood word:
+    # Google's and OpenAI's guides both say adjectives alone don't render.
+    "sports campaign": ("a sports-brand campaign photo: hard on-camera flash freezing the action, "
+                        "low angle, 24mm lens close in, saturated colour against deep black, "
+                        "light film grain"),
+    "stadium action": ("a stadium action photo: subject frozen sharp by strobe while floodlights "
+                       "behind smear into streaks, snow lit like sparks, telephoto compression"),
+    "editorial": ("a fashion-magazine editorial: seamless single-colour paper backdrop, hard "
+                  "direct flash from above, crisp graphic shadow, medium-format sharpness"),
+    "claymation": ("a handmade claymation stop-motion still: plasticine with visible fingerprints, "
+                   "a miniature set, warm key light and one cold rim light, saturated toy colours"),
+    "retro 80s card": ("a 1980s sports trading-card painting: airbrushed chrome highlights, neon "
+                       "rim light, a gradient sky with speed lines, slight print grain"),
+    "comic book": ("a bold comic-book splash panel: heavy black inks, Ben-Day halftone dots, "
+                   "dynamic speed lines, three flat saturated colours"),
+    "pixel art": ("detailed 16-bit pixel art, a limited six-colour festive palette, crisp pixels "
+                  "with no anti-aliasing, a side-on arcade-game action pose"),
+    "3D toy": ("a glossy vinyl collectible figure on a turntable: soft-box key light, crisp rim "
+               "light, a solid saturated backdrop, slightly exaggerated proportions"),
+    "risograph": ("a two-colour risograph sports poster: fluorescent pink and blue ink on off-white "
+                  "paper, visible grain and slight misregistration, bold flat shapes"),
+    "papercut": ("layered paper-cut craft art: thick card in four saturated colours, deep drop "
+                 "shadows between layers, lit from one side like a lightbox"),
+    "gingerbread": ("everything built from gingerbread, royal icing and boiled sweets, shot like "
+                    "bakery macro photography with a hard side light and crumbs in focus"),
+    "neon noir": ("a neon-lit night scene: rain-slick ground, reflections in puddles, a teal and "
+                  "magenta grade, cinematic 2.39 widescreen feel, haze in the light beams"),
 }
 
 SEASONS: dict[str, str] = {
@@ -35,13 +50,14 @@ SEASONS: dict[str, str] = {
 }
 
 PALETTES: dict[str, list[str]] = {
-    "classic": ["cranberry red", "evergreen", "gold"],
-    "frosted": ["ice blue", "silver", "white"],
-    "candy cane": ["peppermint red", "white", "mint"],
-    "midnight": ["midnight navy", "starlight silver", "champagne"],
+    # Bold, high-contrast sets: one hero colour, one festive accent, one neutral.
+    "classic": ["signal red", "evergreen", "gold"],
+    "frosted": ["ice blue", "chrome silver", "jet black"],
+    "candy cane": ["peppermint red", "bright white", "mint"],
+    "midnight": ["midnight navy", "starlight silver", "champagne gold"],
     "gingerbread": ["toasted brown", "icing white", "gumdrop red"],
-    "aurora": ["teal", "violet", "aurora green"],
-    "cocoa": ["cocoa brown", "marshmallow cream", "cinnamon"],
+    "aurora": ["electric teal", "ultraviolet", "aurora green"],
+    "black ice": ["jet black", "white", "hazard red"],
     "disco ball": ["mirror silver", "hot pink", "electric blue"],
 }
 

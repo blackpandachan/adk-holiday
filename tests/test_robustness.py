@@ -24,7 +24,8 @@ async def test_every_image_prompt_carries_the_no_logo_guard():
     svc = install_services()
     h = Harness(holiday_legends.build(model_for=lambda r: SchemaLlm(calls=[], answers=LEGENDS)))
     await h.start('{"display_name": "Ivy"}')
-    assert "no sports-federation rings" in svc.images.calls[0]["prompt"]
+    prompt = svc.images.calls[0]["prompt"]
+    assert "plain and unbranded" in prompt and "no printed words" in prompt
 
 
 async def test_legends_falls_back_to_drawn_avatar_when_image_fails():

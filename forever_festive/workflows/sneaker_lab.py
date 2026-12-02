@@ -23,6 +23,7 @@ from ..review import Product, catalog, resolve_reference
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief, LlmOutput
 from ..services import get_services
 from ..styles import PALETTES, SEASONS, SURPRISE, pick, rng_for
+from ..art_direction import CARD_FRAMING, culture_for, director_rules
 from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
                      make_agent, parse_form, uploaded_product)
 
@@ -32,13 +33,17 @@ MATERIAL_DECK = ["crushed velvet", "faux fur trim", "knitted wool", "metallic le
                  "candy-cane striped suede", "glitter TPU", "quilted puffer nylon", "cork and felt",
                  "glow-in-the-dark piping", "tartan flannel", "frosted translucent rubber"]
 SCENES = {
-    "studio": "a clean studio product shot, three-quarter side view, festive but uncluttered set",
-    "snow globe": "the shoe inside a giant snow globe, swirling flakes, glass reflections",
-    "workshop bench": "on an elf workshop bench among tools, ribbons and sketches, warm lamplight",
-    "gift box": "bursting out of an opened gift box, tissue paper and ribbon, top light",
-    "ice sculpture": "displayed on a carved ice pedestal in a frozen hall, cool blue light",
-    "claymation": "as a claymation miniature on a cosy stop-motion set",
-    "blueprint": "as a hand-drawn design blueprint turned half into a real render, split image",
+    "home turf": "the silhouette's own sport culture (culture_direction), given one festive twist",
+    "studio": ("a campaign studio shot: the shoe floating at a dynamic three-quarter angle above a "
+               "seamless single-colour paper backdrop, hard flash, a crisp graphic shadow below"),
+    "launch": ("caught mid-air at the instant it launches off a snow-packed kerb, a spray of powder "
+               "snow frozen by flash, motion streaks behind"),
+    "snow globe": "the shoe inside a giant snow globe on a stadium pitch, swirling flakes, glass reflections",
+    "workshop bench": ("on Santa's sneaker-lab bench at night: lasts, cutting mats and spools of red "
+                       "thread, one hard desk lamp, everything else in deep shadow"),
+    "gift box": "exploding out of a red gift box, ribbon and tissue paper flying, hard top light",
+    "ice sculpture": "on a carved ice plinth in a frozen hall, cold blue light, one red rim light",
+    "claymation": "as a claymation miniature on a stop-motion race track set",
 }
 
 
@@ -125,18 +130,22 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         )
         yield Event(output={"form": form.model_dump(), "product": product.model_dump(),
                             "season_flavour": SEASONS.get(form.theme, form.theme),
-                            "scene_direction": SCENES.get(form.scene, form.scene)}, route="ok")
+                            "scene_direction": SCENES.get(form.scene, form.scene),
+                            "culture_direction": culture_for(product.product_id)}, route="ok")
 
     director = make_agent(
         f"{p}_creative_director", role="creative_director", model_for=model_for,
         output_schema=CreativeBrief, output_key="sneaker_brief",
         instruction=(
-            "You are Jingle, creative director of Santa's Sneaker Lab. The user message holds the "
-            "employee's form and the approved product. Design ONE fictional holiday colorway of "
-            "that exact silhouette: keep its shape and construction (silhouette_notes), apply the "
-            "theme (season_flavour), palette and materials, and give it a fun festive name. "
-            "image_prompt: show the single shoe as described in scene_direction, matching the "
-            "reference silhouette exactly. No text, logos or people. aspect_ratio 4:3."
+            "You are Jingle, creative director of Santa's Sneaker Lab, making a PUMA holiday "
+            "campaign. The user message holds the employee's form and the approved product. Design "
+            "ONE fictional holiday colorway of that exact silhouette: keep its shape and construction "
+            "(silhouette_notes), apply the theme (season_flavour), palette and materials to specific "
+            "panels (toe, quarter, heel, side stripe, sole), and give it a short, punchy name (two or "
+            "three words, no product name). The shot follows scene_direction; draw its energy from "
+            "culture_direction, the silhouette's own sport culture. image_prompt: one single shoe, "
+            "matching the reference silhouette exactly, no people. aspect_ratio 4:5."
+            + director_rules(CARD_FRAMING)
         ),
     )
 
@@ -197,6 +206,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             title=brief.title, subtitle=f"{product.name} - Santa's Sneaker Lab",
             body=brief.description,
             footer="Frost approved" if passed else "Private draft: " + "; ".join(review["issues"]),
+            kicker="Sneaker Lab",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         version = card.version
@@ -224,9 +234,9 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             hero = ArtifactReference.model_validate(ctx.state["sneaker_artwork"])
             hero_part = await ctx.load_artifact(hero.filename, version=hero.version)
             form = ctx.state["sneaker_form"]
-            rnd = rng_for(ctx.session.id, f"colorway-{slot}")
-            options = [k for k, v in PALETTES.items() if v != form["palette"]]
-            name = rnd.choice(sorted(options))
+            # One shared draw for both slots, so the two colorways always differ.
+            options = sorted(k for k, v in PALETTES.items() if v != form["palette"])
+            name = rng_for(ctx.session.id, "colorways").sample(options, 2)[slots.index(slot)]
             brief = CreativeBrief.model_validate(ctx.state["sneaker_brief"]).model_copy(update={
                 "image_prompt": (f"Recolor the shoe in Image 1 into a '{name}' colorway: "
                                  f"{', '.join(PALETTES[name])}. Keep the exact same shoe, angle, "
@@ -240,7 +250,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             return {"name": name, "artwork": art.model_dump(), "note": ""}
         return make_colorway
 
-    colorways = [colorway("a"), colorway("b")]
+    slots = ("a", "b")
+    colorways = [colorway(s) for s in slots]
     copywriter = make_agent(
         f"{p}_copywriter", role="copywriter", model_for=model_for,
         output_schema=CampaignCopy, output_key="sneaker_copy",
@@ -270,7 +281,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         name = result.title  # the card's name, so the card and the poster agree
         png = render_poster(hero_bytes, thumbs, title=name, tagline=copy.tagline,
                             body=f"{copy.launch_copy} Drops {copy.drop_date}.",
-                            kicker="NORTH POLE DESIGN STUDIO")
+                            kicker="Design Studio")
         poster_ref = await save_output(ctx, CHALLENGE, "poster.png", png, "image/png")
         result = result.model_copy(update={
             "artwork": poster_ref,

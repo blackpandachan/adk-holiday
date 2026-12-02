@@ -17,10 +17,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from ..nodes.paid_image import FriendlyStop, generate_artwork
 from ..outputs import describe_saved, save_output
 from ..nodes.product_review import review_artwork
-from ..render import CardSpec, render_card
+from ..render import ICE, CardSpec, render_card
 from ..review import Product, catalog, resolve_reference
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief
 from ..styles import SURPRISE, rng_for
+from ..art_direction import WIDE_FRAMING, culture_for, director_rules
 from .common import (UPLOAD_MIME, ModelFor, default_model_for, extract_upload, make_agent,
                      parse_form, uploaded_product)
 
@@ -102,7 +103,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             message=f"Sending {product.name} to {form.universe.replace('_', ' ')}. Making 1 image (about 3 cents).",
             state={**state, "multiverse_form": form.model_dump()},
         )
-        yield Event(output={"form": form.model_dump(), "product": product.model_dump()},
+        yield Event(output={"form": form.model_dump(), "product": product.model_dump(),
+                            "culture_direction": culture_for(product.product_id)},
                     route=form.universe)
 
     directors = {
@@ -111,11 +113,14 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             output_schema=CreativeBrief, output_key="multiverse_brief",
             instruction=(
                 f"You are the Multiverse Agency director for {setting}. The user message holds the "
-                "employee's brief and the approved product. Write ONE campaign hero concept that places "
-                "that exact product in this universe. image_prompt: edit the provided reference photo of "
-                "the product: keep the product's shape, proportions and construction exactly "
-                "(silhouette_notes), and place it as the hero in the scene, matching the style. "
-                "No text, logos or people. aspect_ratio 16:9."
+                "employee's brief and the approved product. Write ONE PUMA holiday campaign key "
+                "visual that drops that exact product into this universe as if a sports brand had "
+                "built a stadium, track or arena there: blend the universe with the product's own "
+                "sport culture (culture_direction). Restyle the shoe's materials to belong to the "
+                "universe while its shape, proportions and construction stay exactly as in the "
+                "reference (silhouette_notes). Title: two to four punchy words. image_prompt: "
+                "the shoe is the hero, large in frame, no people. aspect_ratio 16:9."
+                + director_rules(WIDE_FRAMING)
             ),
         )
         for universe, setting in UNIVERSES.items()
@@ -145,7 +150,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             body=brief.description,
             footer=(f"Fidelity {review.silhouette_fidelity:.0%}" if passed
                     else "Private draft: " + "; ".join(review.issues)),  # the card clips with an ellipsis
-        ), width=1024)
+            frame=ICE, kicker="Multiverse",
+        ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         version = card.version
         result = CreationResult(
