@@ -13,7 +13,7 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 
 from ..cards import binder
-from ..cards.bosses import BOSSES, boss_card, boss_png
+from ..cards.bosses import ASSETS as BOSS_ASSETS, BOSSES, boss_art, boss_card, boss_png
 from ..cards.game import ARCHETYPE_HOUSE, FOIL, HOUSE_EDGE, RARITY_BUDGET, SPECIAL_BOOST, STAT_LABELS
 
 router = APIRouter(prefix="/api/cards")
@@ -117,6 +117,17 @@ def bosses():
     beaten = {b.get("boss") for b in binder.load()["battles"] if b.get("winner") == "you"}
     return {"bosses": [{**boss_card(b).model_dump(), "boss_id": b, "beaten": b in beaten,
                         "image": f"api/cards/bosses/{b}.png"} for b in BOSSES]}
+
+
+@router.get("/bosses/{boss_id}/art.jpg")
+def boss_art_image(boss_id: str):
+    """The boss's raw portrait (small, static): the hero art on the workshop's card-game tiles."""
+    if boss_id not in BOSSES:
+        raise HTTPException(404, "No such boss")
+    p = BOSS_ASSETS / f"{boss_id}.jpg"
+    if p.exists():
+        return FileResponse(p, media_type="image/jpeg")
+    return Response(boss_art(boss_id), media_type="image/png")  # drawn placeholder
 
 
 @router.get("/bosses/{boss_id}.png")
