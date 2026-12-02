@@ -237,7 +237,7 @@ def _png(img: Image.Image) -> bytes:
     return out.getvalue()
 
 
-def render_card(artwork: bytes, spec: CardSpec, width: int = 900) -> bytes:
+def render_card(artwork: bytes, spec: CardSpec, width: int = 900, *, as_image: bool = False):
     """Full-bleed collectible card: art to the edges, type set over a fade at the bottom."""
     spec = replace(spec, title=safe_text(spec.title), subtitle=safe_text(spec.subtitle),
                    body=safe_text(spec.body), footer=safe_text(spec.footer),
@@ -352,7 +352,7 @@ def render_card(artwork: bytes, spec: CardSpec, width: int = 900) -> bytes:
     if accent in (RARITY_COLOURS["Legendary"], RARITY_COLOURS["Mythic"], RARITY_COLOURS["Epic"]):
         o = max(10, width // 70)
         d.rectangle((o, o, width - 1 - o, height - 1 - o), outline=accent + (140,), width=2)
-    return _png(card)
+    return card.convert("RGB") if as_image else _png(card)
 
 
 def placeholder_art(seed: str, size: int = 768) -> bytes:

@@ -8,6 +8,7 @@ from __future__ import annotations
 from ..review import catalog, catalog_image
 from ..styles import ART_STYLES, PALETTES, SEASONS
 from ..cards.bosses import BOSSES
+from ..cards.game import QUIZ
 from ..photos import public as photo_slots
 from . import (action_figure, card_pack, holiday_comic, holiday_legends, multiverse, nice_list, photo_booth,
                snow_globe, sneaker_lab, snowball_showdown, ugly_sweater)
@@ -83,24 +84,28 @@ WORKFLOWS = [
     },
     {
         "id": "holiday_legends", "module": holiday_legends,
-        "title": "Holiday Trading Cards",
-        "tagline": "Every employee is a limited edition.",
-        "blurb": "Become a collectible holiday legend: archetype, fantasy stats, special ability, "
-                 "backstory and a card with a random rarity from Common to Mythic.",
+        "title": "Make Your Own Card",
+        "tagline": "Five questions. One of a kind.",
+        "blurb": "Answer a five-question quiz and get your own playable card: your answers pick "
+                 "the House and Ability, the workshop rolls Rarity and Rating (with a 1 in 25 lucky "
+                 "god roll), and your spirit animal or your own photo is the star.",
         "cost": "about 3 cents (1 image)",
         "upload": "Optional: you, your pet or a toy as the star, a sidekick, and a place as the setting. Photos stay on your machine.",
         "photos": photo_slots(holiday_legends.PHOTO_SLOTS),
-        "patterns": ["Parallel fan-out: portrait | stats | lore", "JoinNode", "Artifact assembly",
-                     "Optional multimodal input"],
-        "steps": ["Jingle designs your character", "In parallel: Stitch paints the portrait, Tinsel "
-                  "invents stats and writes the lore", "Bow assembles the card and rolls the rarity"],
+        "page": "cards.html#create",
+        "patterns": ["Deterministic quiz scoring and RNG before any model call",
+                     "Parallel fan-out: portrait | lore", "JoinNode", "Optional multimodal input",
+                     "Local state: your binder"],
+        "steps": ["The desk scores the quiz and rolls rarity", "Jingle designs your character",
+                  "In parallel: Stitch paints the portrait, Tinsel writes the lore",
+                  "Bow prints, seals and files the card in your binder"],
         "fields": [
             {"name": "display_name", "label": "Name on the card", "type": "text", "placeholder": "Leave empty for a surprise name"},
-            {"name": "archetype", "label": "Archetype", "type": "select", "options": _opts(holiday_legends.ARCHETYPES)},
             {"name": "department", "label": "Department", "type": "text", "placeholder": "Finance"},
-            {"name": "art_style", "label": "Art style", "type": "select", "options": _opts(ART_STYLES)},
-            {"name": "season", "label": "Holiday", "type": "select", "options": _opts(SEASONS)},
-            {"name": "traits", "label": "Traits (comma separated)", "type": "tags", "placeholder": "fearless, cheerful"},
+            *[{"name": q["key"], "label": q["question"], "type": "select", "options": ["surprise", *q["options"]]}
+              for q in QUIZ],
+            {"name": "art_style", "label": "Art style", "type": "select",
+             "options": [holiday_legends.SET_STYLE, *_opts(ART_STYLES)]},
         ],
     },
     {
@@ -242,45 +247,42 @@ WORKFLOWS = [
     {
         "id": "card_pack", "module": card_pack,
         "title": "Card Pack",
-        "tagline": "Rip it open. Pray for Mythic.",
-        "blurb": "Open a pack of three Holiday Legends cards straight into your binder: rolled "
-                 "rarities (the third is always Rare or better), four rival houses and a flip "
-                 "reveal GIF. One daily pack, or boosters any time.",
-        "cost": "about 10 cents (3 images)",
+        "tagline": "Rip it open. Pray for the black cat.",
+        "blurb": "Spend a ticket to open five Creatures of the North Pole cards, revealed one at a "
+                 "time, best last: rarities from Common to Secret, Holo, Gold and Prism foils, Alt "
+                 "Art one-offs and condition grades. A pity timer guarantees a Legendary every 10 packs.",
+        "cost": "free (1 ticket); about 3 cents on an Alt Art pull",
         "upload": None,
         "page": "cards.html#packs",
-        "patterns": ["Deterministic rolls before any model call", "One structured call writes 3 cards",
-                     "Parallel fan-out: 3 portraits", "JoinNode", "Local state: your binder"],
-        "steps": ["The workshop desk rolls rarities, houses and archetypes", "Jingle writes all three "
-                  "cards in one call", "In parallel: Stitch paints three portraits",
-                  "Bow prints the cards, seals the card files and animates the pack"],
+        "patterns": ["Deterministic rolls before any model call", "Parallel fan-out: 5 printers",
+                     "Conditional paid image (Alt Art only)", "JoinNode", "Local state: your binder"],
+        "steps": ["The desk spends a ticket and rolls five cards", "In parallel: five printers "
+                  "(only an Alt Art pull paints a picture)", "Bow prints and seals the cards",
+                  "Frost hypes the pulls", "Bow animates the pack"],
         "fields": [
-            {"name": "pack", "label": "Pack", "type": "select", "options": ["daily", "booster"]},
             {"name": "collector", "label": "Collector name", "type": "text", "placeholder": "Your name for the binder"},
-            {"name": "department", "label": "Department", "type": "text", "placeholder": "Finance"},
-            {"name": "art_style", "label": "Art style", "type": "select", "options": _opts(ART_STYLES)},
-            {"name": "season", "label": "Holiday", "type": "select", "options": _opts(SEASONS)},
         ],
     },
     {
         "id": "snowball_showdown", "module": snowball_showdown,
         "title": "Snowball Showdown",
-        "tagline": "Best of three. Bring mittens.",
-        "blurb": "Battle a card from your binder against a North Pole Boss or a coworker's traded "
-                 "card. You call the stats, the rival's AI coach calls back, Frost commentates, "
-                 "and you get a replay GIF. No images, so it costs well under a cent.",
+        "tagline": "Three cards each. Bring mittens.",
+        "blurb": "A 3 v 3 snowball battle: each turn you throw, use your card's ability or switch, "
+                 "and the rival's AI coach answers. Play a wild team, your traded cards or a boss, "
+                 "or run the four-boss Gauntlet for Secret cards. No images, well under a cent.",
         "cost": "well under 1 cent (text only)",
-        "upload": "Attach a card file (PNG from a binder) to play with that card.",
+        "upload": "Attach a card file (PNG from a binder) to put that card on your team.",
         "page": "cards.html#showdown",
-        "patterns": ["Graph loop: a routed back-edge per round", "Human-in-the-loop RequestInput each round",
+        "patterns": ["Graph loop: a routed back-edge per turn", "Human-in-the-loop RequestInput each turn",
                      "Agent opponent with structured output", "Deterministic, seeded rules",
-                     "Free local replay GIF"],
-        "steps": ["The desk deals both cards and the house edge", "Each round: you call a stat, or "
-                  "the rival coach does", "Plain Python resolves the round", "Frost commentates",
-                  "Scoreboard loops back or ends", "Bow renders the replay and updates your record"],
+                     "Branch: Gauntlet gifts between fights", "Free local replay GIF"],
+        "steps": ["The desk deals both teams", "Each turn: you pick a move, the rival coach picks one",
+                  "Plain Python resolves the turn and loops back", "Gauntlet: pick a gift before the next boss",
+                  "Frost wraps up the match", "Bow renders the replay and pays out rewards"],
         "fields": [
-            {"name": "card_id", "label": "Your card id (empty: your strongest)", "type": "text", "placeholder": ""},
-            {"name": "opponent", "label": "Opponent", "type": "select", "options": ["random", *BOSSES]},
+            {"name": "mode", "label": "Mode", "type": "select", "options": ["friendly", "gauntlet"]},
+            {"name": "opponent", "label": "Opponent (friendly)", "type": "select", "options": ["random", "binder", *BOSSES]},
+            {"name": "team", "label": "Your team (card ids, empty: your best 3)", "type": "text", "placeholder": ""},
         ],
     },
 ]
@@ -295,7 +297,7 @@ ADVENT = [
     (6, "Snow globe for your team", "snow_globe", {"scene": "office", "who": "our whole team"}),
     (7, "A running shoe for Rudolph", "sneaker_lab", {"product_id": "rs-x", "description": "a performance running shoe for Rudolph: glowing red toe cap, hoof-friendly fit", "scene": "workshop bench"}),
     (8, "Gingerbread storefront", "multiverse", {"universe": "gingerbread", "brief": "an entire storefront built of candy around the product"}),
-    (9, "The Spreadsheet Elf", "holiday_legends", {"archetype": "spreadsheet elf", "department": "Finance"}),
+    (9, "The Spreadsheet Elf", "holiday_legends", {"display_name": "The Spreadsheet Elf", "department": "Finance", "q_role": "spots the mistake"}),
     (10, "Cyberpunk Christmas", "multiverse", {"universe": "cyberpunk"}),
     (11, "Your team as a comic strip", "holiday_comic", {"premise": "secret santa chaos", "style": "sunday funnies"}),
     (12, "Lunar New Year drop", "sneaker_lab", {"theme": "lunar new year", "palette": "classic"}),
@@ -303,7 +305,7 @@ ADVENT = [
     (14, "Snow globe at the North Pole", "snow_globe", {"scene": "north pole"}),
     (15, "Boxed action figure", "action_figure", {"packaging": "80s retro"}),
     (16, "Underwater holidays", "multiverse", {"universe": "underwater"}),
-    (17, "Open a pixel-art card pack", "card_pack", {"pack": "booster", "art_style": "pixel art"}),
+    (17, "Open a pack of North Pole creatures", "card_pack", {}),
     (18, "Santa hat for your pet", "photo_booth", {"edit": "santa hat"}),
     (19, "16-bit holiday level", "multiverse", {"universe": "retro_game"}),
     (20, "Snowball fight with Krampus", "snowball_showdown", {"opponent": "krampus"}),
