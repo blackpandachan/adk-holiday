@@ -94,7 +94,7 @@ function coverOf(id) {
   const d = demoFor(id);
   return d?.cover || null;
 }
-const ART_FALLBACK = { card_pack: "demos/holiday_legends/card.jpg", snowball_showdown: "api/cards/bosses/krampus.png" };
+const ART_FALLBACK = { card_pack: "api/cards/bosses/befana.png", snowball_showdown: "api/cards/bosses/krampus.png" };
 const artOf = id => demoFor(id)?.art || coverOf(id) || ART_FALLBACK[id] || null;
 
 function renderShowcase() {
@@ -377,6 +377,7 @@ function fileUrl(ref, files) {
   return `api/runs/${current.runId}/files/${encodeURIComponent(ref.filename)}?version=${ref.version}`;
 }
 const withDownload = url => url.startsWith("api/") ? `${url}&download=1` : url;
+const nameOf = (url, ref) => url.startsWith("api/") ? ref.filename : url.split("/").pop();
 
 function showResult(ev) {
   const r = ev.result;
@@ -396,8 +397,8 @@ function showResult(ev) {
     stills.length ? h("div", { class: "thumbs" }, stills.map(a => h("a", { href: fileUrl(a, files), target: "_blank" },
       h("img", { src: fileUrl(a, files), alt: a.filename, loading: "lazy" }), a.filename))) : "",
     h("div", { class: "downloads" },
-      h("a", { href: withDownload(main), download: r.artwork.filename }, `⬇ ${r.artwork.filename}`),
-      extras.map(a => h("a", { href: withDownload(fileUrl(a, files)), download: a.filename }, `⬇ ${a.filename}`))),
+      h("a", { href: withDownload(main), download: nameOf(main, r.artwork) }, `⬇ ${nameOf(main, r.artwork)}`),
+      extras.map(a => { const u = fileUrl(a, files); return h("a", { href: withDownload(u), download: nameOf(u, a) }, `⬇ ${nameOf(u, a)}`); })),
   );
   if (!current.replay) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }

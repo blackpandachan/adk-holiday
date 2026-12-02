@@ -95,11 +95,29 @@ A free extra in the same spirit: every trading card also gets a holo-foil shine 
 
 ![360 spin](gallery/v2/sneaker-spin.gif) ![Holo card](gallery/v2/trading-card-holo.gif)
 
-## 6. Known limits
+## 6. Words in the image: comics and toy boxes
 
-- Nano Banana 2 likes to draw PUMA's own marks on PUMA silhouettes. Frost now accepts the plain
-  stitched side stripe as part of the silhouette, but still sends back printed text and emblems
-  (for example "RS" on a tongue). Those cards end as private drafts after one revision.
+Two workflows want lettering inside the picture, which the no-text guard forbids. They pass
+`TEXT_ONLY_MARKS` instead: "the only lettering is the exact words given in quotes, spelled
+exactly", plus the same no-logo rule. What made the lettering reliable on Nano Banana 2.1:
+
+- Structure first, prompt second. The comic writer returns four panels with one line of at most
+  eight words each; code builds the image prompt from them, so the bubbles hold exactly the
+  writer's words, in quotes, in reading order.
+- Fix each character's look once ("a PM in a red cardigan with a clipboard") and repeat it for
+  every panel, so the cast stays consistent across the 2x2 grid.
+- Ask for one bubble per panel and say what must not appear (captions, titles, panel numbers).
+- For the toy box, quote each piece of print (name, series band, slogan) and say where it goes.
+
+Both are spins on prompts from the model launch posts: the four-panel comic that OpenAI and Google
+both used to show off lettering, and the boxed "action figure starter pack" trend.
+
+## 7. Known limits
+
+- Nano Banana likes to draw PUMA's own marks on PUMA silhouettes. Since the kit is internal,
+  Frost now accepts PUMA's own marks on PUMA products; it still sends back captions, garbled
+  lettering and other companies' marks. Prompts still ask for unbranded products, so most images
+  come back clean and the cards carry the real wordmark instead.
 - Occasionally a person appears in a product shot (a leg in one Multiverse run).
 - The images were tested on Nano Banana 2 (`gemini-3.1-flash-image`) via
   `FESTIVE_IMAGE_MODEL_<CHALLENGE>` overrides. The shipped defaults are unchanged.
