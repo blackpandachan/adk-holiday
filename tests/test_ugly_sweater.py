@@ -76,3 +76,13 @@ async def test_free_text_reply_from_adk_web(typed):
     events = await h.resume(interrupt_id, inv, {"result": typed})
     assert final_output(events)["challenge_id"] == "ugly_sweater"
     assert len(svc.images.calls) == 1
+
+
+async def test_favourite_is_the_highest_score():
+    install_services()
+    llm = make_llm()
+    llm.answers["Judging"] = {"verdicts": [{"concept_id": c, "ugliness": u, "comment": "Bold."}
+                                           for c, u in zip("abc", (7, 8, 9))], "favourite": "b"}
+    h = Harness(ugly_sweater.build(model_for=lambda role: llm))
+    _, _, args = await start(h)
+    assert args["payload"]["favourite"] == "c"

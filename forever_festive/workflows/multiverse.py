@@ -144,7 +144,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             subtitle=f"{product.name} x {ctx.state['multiverse_form']['universe'].replace('_', ' ')}",
             body=brief.description,
             footer=(f"Fidelity {review.silhouette_fidelity:.0%}" if passed
-                    else "Private draft: " + "; ".join(review.issues)[:55]),
+                    else "Private draft: " + "; ".join(review.issues)),  # the card clips with an ellipsis
         ), width=1024)
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         version = card.version

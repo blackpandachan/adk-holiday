@@ -132,7 +132,7 @@ input[type="checkbox"] { width: auto; }
 .spend { font-size: 13px; color: var(--gold); }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .gallery figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.gallery img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
+.gallery img { width: 100%; aspect-ratio: 3/4; object-fit: contain; background: #0d0908; display: block; }
 .gallery figcaption { font-size: 12px; padding: 8px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
 .gallery a { color: var(--ivory); }
 .foot { text-align: center; color: var(--muted); font-size: 12px; padding: 20px 16px 30px; }

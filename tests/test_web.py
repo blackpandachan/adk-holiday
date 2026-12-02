@@ -86,3 +86,9 @@ def test_rejects_unknown_workflow_and_bad_photo(client_for):
                    files={"photo": ("x.gif", b"GIF89a", "image/gif")})
         assert r.status_code == 415
         assert c.get("/out/../pyproject.toml").status_code == 404
+
+
+def test_card_text_without_fonts_drops_accents_not_letters(monkeypatch):
+    from forever_festive.render import safe_text
+    monkeypatch.delenv("FESTIVE_FONT_DIR", raising=False)
+    assert safe_text("appliqué “bells” — naïve…") == 'applique "bells"  -  naive...'

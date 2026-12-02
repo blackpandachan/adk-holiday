@@ -196,7 +196,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         png = render_card(img.inline_data.data, CardSpec(
             title=brief.title, subtitle=f"{product.name} - Santa's Sneaker Lab",
             body=brief.description,
-            footer="Frost approved" if passed else "Private draft: " + "; ".join(review["issues"])[:55],
+            footer="Frost approved" if passed else "Private draft: " + "; ".join(review["issues"]),
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         version = card.version

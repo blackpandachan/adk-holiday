@@ -74,8 +74,8 @@ def serve(app, port: int) -> uvicorn.Server:
 
 
 def wait_done(page: Page, timeout_s: int) -> None:
-    page.wait_for_selector("#result:not([hidden]), .ev.error", timeout=timeout_s * 1000)
-    page.wait_for_function("() => !document.querySelector('#working')", timeout=timeout_s * 1000)
+    # The run's final "done" (or "error") event, not just the first result card.
+    page.wait_for_selector("body[data-run='done'], body[data-run='error']", timeout=timeout_s * 1000)
     page.wait_for_timeout(600)
 
 

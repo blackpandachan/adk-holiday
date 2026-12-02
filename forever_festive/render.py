@@ -9,7 +9,8 @@ from __future__ import annotations
 import io
 import os
 import textwrap
-from dataclasses import dataclass, field
+import unicodedata
+from dataclasses import dataclass, field, replace
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -69,8 +70,24 @@ class CardSpec:
     badge: str = ""  # small label drawn on the artwork's top-right corner
 
 
+_ASCII = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+                        "\u2013": "-", "\u2014": " - ", "\u2026": "...", "\u00a0": " "})
+
+
+def safe_text(text: str) -> str:
+    """Text the font can draw. Pillow's built-in font has no accents (appliqu\u00e9 drew a box),
+    so without bundled fonts accented letters fall back to their plain form."""
+    if os.environ.get("FESTIVE_FONT_DIR") or not text:
+        return text
+    text = unicodedata.normalize("NFKD", text.translate(_ASCII))
+    return text.encode("ascii", "ignore").decode()
+
+
 def render_card(artwork: bytes, spec: CardSpec, width: int = 768) -> bytes:
     """Portrait trading-card layout: art on top, text panel below."""
+    spec = replace(spec, title=safe_text(spec.title), subtitle=safe_text(spec.subtitle),
+                   body=safe_text(spec.body), footer=safe_text(spec.footer),
+                   stats=[(safe_text(k), v) for k, v in spec.stats])
     art = Image.open(io.BytesIO(artwork)).convert("RGB")
     pad = 24
     art_w = width - 2 * pad
@@ -159,6 +176,8 @@ def _cover(img: Image.Image, w: int, h: int) -> Image.Image:
 def render_poster(hero: bytes, thumbs: list[tuple[str, bytes]], *, title: str, tagline: str,
                   body: str, kicker: str = "", width: int = 1080) -> bytes:
     """Campaign poster: kicker, big title, hero image, colorway strip, tagline and copy."""
+    title, tagline, body, kicker = map(safe_text, (title, tagline, body, kicker))
+    thumbs = [(safe_text(n), b) for n, b in thumbs]
     pad = 48
     hero_img = _cover(Image.open(io.BytesIO(hero)).convert("RGB"), width - 2 * pad, int((width - 2 * pad) * 0.75))
     thumb_w = (width - 2 * pad - 24 * (max(len(thumbs), 1) - 1)) // max(len(thumbs), 1)

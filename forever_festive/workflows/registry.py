@@ -55,7 +55,7 @@ WORKFLOWS = [
         "steps": ["Jingle designs your character", "In parallel: Stitch paints the portrait, Tinsel "
                   "invents stats and writes the lore", "Bow assembles the card and rolls the rarity"],
         "fields": [
-            {"name": "display_name", "label": "Name on the card", "type": "text", "placeholder": "Aurora Dash"},
+            {"name": "display_name", "label": "Name on the card", "type": "text", "placeholder": "Leave empty for a surprise name"},
             {"name": "archetype", "label": "Archetype", "type": "select", "options": _opts(holiday_legends.ARCHETYPES)},
             {"name": "department", "label": "Department", "type": "text", "placeholder": "Finance"},
             {"name": "art_style", "label": "Art style", "type": "select", "options": _opts(ART_STYLES)},

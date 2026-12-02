@@ -46,9 +46,13 @@ ARCHETYPES = {
 RARITIES = [("Common", 40), ("Rare", 30), ("Epic", 17), ("Legendary", 10), ("Mythic", 3)]
 
 
+LEGEND_NAMES = ["Aurora Dash", "Tinsel Turbo", "Comet Kowalski", "Holly Sprint", "Blitzen Byte",
+                "Juniper Jet", "Nova Noel", "Ember Evergreen", "Pixel Prancer", "Sterling Snow"]
+
+
 class LegendsForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    display_name: str = Field(default="Guest Legend", min_length=1, max_length=40)
+    display_name: str = Field(default="", max_length=40)  # empty: a surprise legend name
     archetype: str = Field(default=SURPRISE, max_length=80)
     department: str = Field(default="", max_length=60)  # for team collections
     traits: list[str] = Field(default_factory=lambda: ["cheerful", "fast"], max_length=5)
@@ -68,7 +72,9 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             yield Event(message=f"{e} Nothing was generated or spent.", route="invalid")
             return
         rnd = rng_for(ctx.session.id, "legends")
+        display_name = form.display_name.strip() or rng_for(ctx.session.id, "name").choice(LEGEND_NAMES)
         form = form.model_copy(update={
+            "display_name": display_name,
             "archetype": pick(form.archetype, ARCHETYPES, rnd),
             "art_style": pick(form.art_style, ART_STYLES, rnd),
             "season": pick(form.season, SEASONS, rnd),

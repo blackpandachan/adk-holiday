@@ -127,6 +127,7 @@ function openWorkflow(id, preset = {}, heading = null) {
 }
 
 function resetLive() {
+  document.body.dataset.run = "";
   if (current?.source) current.source.close();
   $("#timeline").replaceChildren(h("p", { class: "empty" }, "The elves are waiting for your order."));
   $("#trace").replaceChildren();
@@ -227,11 +228,13 @@ function addEvent(ev) {
       showResult(ev);
       break;
     case "done":
+      document.body.dataset.run = "done";
       $("#spend").textContent = `Spent: ${ev.spend.images} image(s), about $${ev.spend.usd.toFixed(2)}`
         + (ev.spend.models.length ? ` on ${ev.spend.models.join(", ")}` : "") + ".";
       tl.append(row("Bow", "all wrapped", "Done! Everything is also saved in your output folder.", `${ev.t}s`));
       break;
     case "error":
+      document.body.dataset.run = "error";
       tl.append(row("Elf", "something went wrong", ev.text, "", "error"));
       break;
   }

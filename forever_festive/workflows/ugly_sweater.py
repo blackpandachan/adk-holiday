@@ -170,6 +170,11 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         options = ConceptSet.model_validate(ctx.state["sweater_options"])
         judging = Judging.model_validate(ctx.state.get("sweater_judging") or node_input)
         verdicts = {v.concept_id: v for v in judging.verdicts}
+        # Frost's favourite is the ugliest; the judge's own pick only breaks ties.
+        top = max((v.ugliness for v in judging.verdicts), default=0)
+        if verdicts.get(judging.favourite) is None or verdicts[judging.favourite].ugliness < top:
+            judging = judging.model_copy(update={"favourite": next(
+                v.concept_id for v in judging.verdicts if v.ugliness == top)})
         asks = int(ctx.state.get("sweater_pick_asks", 0))
         interrupt_id = f"sweater_pick_{asks}"
         reply = ctx.resume_inputs.get(interrupt_id)
