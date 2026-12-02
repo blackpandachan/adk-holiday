@@ -21,6 +21,9 @@ from ..settings import IMAGE_PRICE_USD
 
 log = logging.getLogger(__name__)
 
+_EXT_BY_MIME = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
+_MIME_BY_EXT = {v: k for k, v in _EXT_BY_MIME.items()}
+
 
 class NeedsReconciliation(Exception):
     """A previous attempt with this key may have been billed. An operator must decide."""
@@ -44,11 +47,11 @@ async def generate_artwork(
     *,
     slot: str = "artwork",
     attempt: int = 1,
+    challenge_id: str,
     references: list[types.Part] | None = None,
-    escalate: bool = False,
 ) -> ArtifactReference:
     svc = get_services()
-    model = svc.settings.image_model_escalation if escalate else svc.settings.image_model
+    model = svc.settings.image_model_for(challenge_id)
     key = operation_key(ctx, slot, attempt)
     user_id = _user_id(ctx)
     svc.ledger.ensure_wallet(user_id, svc.default_image_limit)
@@ -60,11 +63,10 @@ async def generate_artwork(
     except QuotaExceeded as e:
         raise ImageNotGenerated(f"No image credit available: {e}.") from e
 
-    filename = f"{slot}.png"
     if op.status == "completed":
         log.info("reusing completed image operation %s", key)
         return ArtifactReference(filename=op.artifact_filename, version=op.artifact_version,
-                                 mime_type="image/png")
+                                 mime_type=_MIME_BY_EXT[op.artifact_filename.rsplit(".", 1)[-1]])
     if op.status in ("dispatched", "uncertain"):
         raise NeedsReconciliation(f"operation {key} is {op.status}; not re-dispatching")
     if op.status in ("failed_no_charge", "failed_billable"):
@@ -86,6 +88,8 @@ async def generate_artwork(
         svc.ledger.mark_uncertain(key, str(e))
         raise NeedsReconciliation(str(e)) from e
 
+    # Gemini image models return JPEG; keep the real type in the filename.
+    filename = f"{slot}.{_EXT_BY_MIME[result.mime_type]}"
     part = types.Part.from_bytes(data=result.data, mime_type=result.mime_type)
     version = await ctx.save_artifact(
         filename, part, custom_metadata={"operation_key": key, "model": model},

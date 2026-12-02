@@ -1,0 +1,65 @@
+from forever_festive.review import FakeReviewer
+from forever_festive.schemas.contracts import ProductReview
+from forever_festive.workflows import sneaker_lab
+from tests.fakes import Harness, SchemaLlm, final_output, install_services, messages
+
+BRIEF = {"title": "Frostbite Suede", "description": "Velvet suede with fur trim.",
+         "image_prompt": "studio shot of a sneaker", "color_palette": ["red", "ivory"],
+         "visual_style": "studio product", "aspect_ratio": "4:3"}
+
+
+def review(status, prompt=""):
+    return ProductReview(status=status, silhouette_fidelity=0.5, color_accuracy=0.5,
+                         theme_alignment=0.5, visual_quality=0.5, issues=["off"] if status != "pass" else [],
+                         revision_prompt=prompt)
+
+
+def setup(verdicts, image_limit=8):
+    svc = install_services(image_limit=image_limit)
+    svc.reviewer = FakeReviewer(verdicts=list(verdicts))
+    llm = SchemaLlm(calls=[], answers={"CreativeBrief": BRIEF})
+    return svc, Harness(sneaker_lab.build(model_for=lambda r: llm))
+
+
+async def test_pass_first_time_uses_one_image_and_reviewer_sees_the_image():
+    svc, h = setup([review("pass")])
+    result = final_output(await h.start('{"product_id": "palermo"}'))
+    assert result["review_status"] == "pass" and result["image_operations_used"] == 1
+    assert len(svc.images.calls) == 1
+    assert svc.reviewer.seen[0]["generated_bytes"] > 0
+    assert svc.images.calls[0]["model"] == "gemini-nano-banana-2.1"
+
+
+async def test_one_revision_then_pass():
+    svc, h = setup([review("revise", "make the sole thicker"), review("pass")])
+    result = final_output(await h.start('{"product_id": "palermo"}'))
+    assert result["review_status"] == "pass" and result["image_operations_used"] == 2
+    assert len(svc.images.calls) == 2
+    assert "make the sole thicker" in svc.images.calls[1]["prompt"]
+    assert svc.ledger.wallet("emp-1")["used"] == 2
+
+
+async def test_cycle_is_bounded_to_two_images():
+    svc, h = setup([review("revise", "again"), review("revise", "again"), review("revise", "again")])
+    result = final_output(await h.start('{"product_id": "palermo"}'))
+    assert result["review_status"] == "private_draft"
+    assert len(svc.images.calls) == 2
+
+
+async def test_no_revision_when_only_one_credit_left():
+    svc, h = setup([review("revise", "again")], image_limit=1)
+    events = await h.start('{"product_id": "palermo"}')
+    assert final_output(events)["review_status"] == "private_draft"
+    assert len(svc.images.calls) == 1
+    assert any("only 1 credit left" in m for m in messages(events))
+
+
+async def test_policy_block_never_produces_a_card():
+    svc, h = setup([review("policy_block")])
+    assert final_output(await h.start('{"product_id": "palermo"}')) is None
+
+
+async def test_unknown_product_rejected_before_any_model_call():
+    svc, h = setup([])
+    events = await h.start('{"product_id": "air-something"}')
+    assert final_output(events) is None and svc.images.calls == []

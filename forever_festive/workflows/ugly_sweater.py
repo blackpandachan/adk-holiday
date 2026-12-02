@@ -178,7 +178,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     async def finish(ctx: Context, node_input: Any):
         brief = as_model(node_input, CreativeBrief)
         chosen = Concept.model_validate(ctx.state["sweater_choice"])
-        ref = await generate_artwork(ctx, brief, slot="sweater")
+        ref = await generate_artwork(ctx, brief, slot="sweater", challenge_id=CHALLENGE)
         art = await ctx.load_artifact(ref.filename, version=ref.version)
         png = render_card(art.inline_data.data, CardSpec(
             title=chosen.title, subtitle="Ugly Sweater Championship", body=chosen.description,

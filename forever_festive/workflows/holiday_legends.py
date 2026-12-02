@@ -70,7 +70,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             visual_style="sports editorial",
             aspect_ratio="1:1",
         )
-        ref = await generate_artwork(ctx, art, slot="portrait")
+        ref = await generate_artwork(ctx, art, slot="portrait", challenge_id=CHALLENGE)
         return PortraitResult(artwork=ref).model_dump()
 
     stats = make_agent(

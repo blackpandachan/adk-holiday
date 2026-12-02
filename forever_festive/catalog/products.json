@@ -1,0 +1,17 @@
+{
+  "_note": "PLACEHOLDER catalog. Product names are well-known public PUMA silhouettes; descriptions are generic. Approved reference images and the right to use them are PUMA's decision (docs/06). Put approved images in FESTIVE_CATALOG_DIR as <reference_file>; without one, generation runs text-only and the reviewer reports unable_to_assess for fidelity.",
+  "products": [
+    {"product_id": "suede-classic", "name": "Suede Classic", "category": "lifestyle sneaker",
+     "silhouette_notes": "low-top, suede upper, side formstrip, rubber cupsole, round toe",
+     "reference_file": "suede-classic.png"},
+    {"product_id": "palermo", "name": "Palermo", "category": "terrace sneaker",
+     "silhouette_notes": "low-profile terrace shoe, T-toe overlay, side formstrip, gum sole",
+     "reference_file": "palermo.png"},
+    {"product_id": "speedcat", "name": "Speedcat", "category": "motorsport-inspired sneaker",
+     "silhouette_notes": "slim low-profile driving-shoe shape, wraparound thin sole, side formstrip",
+     "reference_file": "speedcat.png"},
+    {"product_id": "rs-x", "name": "RS-X", "category": "chunky running-inspired sneaker",
+     "silhouette_notes": "bulky layered upper, thick midsole, mesh and leather panels",
+     "reference_file": "rs-x.png"}
+  ]
+}

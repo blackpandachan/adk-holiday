@@ -10,13 +10,26 @@ from dataclasses import dataclass, field
 
 # Model IDs as listed on ai.google.dev (models + image-generation pages, 2026-12-02).
 NANO_BANANA_2_LITE = "gemini-3.1-flash-lite-image"  # testing default, 1K only
-NANO_BANANA_2 = "gemini-3.1-flash-image"  # escalation only
+NANO_BANANA_2 = "gemini-3.1-flash-image"  # previous generation, kept for comparison
+NANO_BANANA_2_1 = "gemini-nano-banana-2.1"  # product-fidelity challenges
 FLASH_LITE_TEXT = "gemini-3.1-flash-lite"
 
 # Public Developer API output-image prices (USD per 1K image, docs/04). Not a PUMA contract rate.
 IMAGE_PRICE_USD = {
     NANO_BANANA_2_LITE: 0.034,
     NANO_BANANA_2: 0.067,
+    # ASSUMPTION: 2.1 priced like Nano Banana 2 until the pricing page/contract confirms.
+    NANO_BANANA_2_1: 0.067,
+}
+
+# Kelby's choice (2026-12-02, budget thread option "2.1 plus Lite, 8 credits"):
+# product-reference challenges use 2.1; the rest use Lite. Override per challenge with
+# FESTIVE_IMAGE_MODEL_<CHALLENGE_ID upper> (e.g. FESTIVE_IMAGE_MODEL_SNEAKER_LAB).
+DEFAULT_IMAGE_MODEL_BY_CHALLENGE = {
+    "sneaker_lab": NANO_BANANA_2_1,
+    "multiverse": NANO_BANANA_2_1,
+    "holiday_legends": NANO_BANANA_2_LITE,
+    "ugly_sweater": NANO_BANANA_2_LITE,
 }
 
 
@@ -27,17 +40,14 @@ def _env(name: str, default: str) -> str:
 @dataclass(frozen=True)
 class Settings:
     text_model: str = field(default_factory=lambda: _env("FESTIVE_TEXT_MODEL", FLASH_LITE_TEXT))
+    # Fallback for anything not in DEFAULT_IMAGE_MODEL_BY_CHALLENGE.
     image_model: str = field(default_factory=lambda: _env("FESTIVE_IMAGE_MODEL", NANO_BANANA_2_LITE))
-    # Opt-in escalation model; only used where a challenge config asks for it.
-    image_model_escalation: str = field(
-        default_factory=lambda: _env("FESTIVE_IMAGE_MODEL_ESCALATION", NANO_BANANA_2)
-    )
     image_size: str = field(default_factory=lambda: _env("FESTIVE_IMAGE_SIZE", "1K"))
     max_llm_calls_per_invocation: int = field(
         default_factory=lambda: int(_env("FESTIVE_MAX_LLM_CALLS", "10"))
     )
     image_credits_per_employee: int = field(
-        default_factory=lambda: int(_env("FESTIVE_IMAGE_CREDITS", "10"))
+        default_factory=lambda: int(_env("FESTIVE_IMAGE_CREDITS", "8"))
     )
     text_attempts_per_employee: int = field(
         default_factory=lambda: int(_env("FESTIVE_TEXT_ATTEMPTS", "25"))
@@ -47,6 +57,15 @@ class Settings:
         default_factory=lambda: float(_env("FESTIVE_EVENT_BUDGET_USD", "0"))
     )
     kill_switch: bool = field(default_factory=lambda: _env("FESTIVE_KILL_SWITCH", "0") == "1")
+
+
+    def image_model_for(self, challenge_id: str) -> str:
+        override = os.environ.get(f"FESTIVE_IMAGE_MODEL_{challenge_id.upper()}")
+        if override:
+            return override
+        if os.environ.get("FESTIVE_TEST_ALL_LITE") == "1":  # cheap end-to-end testing
+            return NANO_BANANA_2_LITE
+        return DEFAULT_IMAGE_MODEL_BY_CHALLENGE.get(challenge_id, self.image_model)
 
 
 def get_settings() -> Settings:
