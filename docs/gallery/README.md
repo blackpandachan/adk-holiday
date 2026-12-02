@@ -137,33 +137,54 @@ the recorded demos at the top of this page.
 | ![Snow globe](v2/compare-snow-globe-card.jpg) | ![Design Studio card](v2/compare-design-studio-card.jpg) |
 | ![Poster](v2/compare-design-studio-poster.jpg) | ![Multiverse](v2/compare-multiverse-card.jpg) |
 
-## Holiday Legends card game (2026-12-02)
+## Creatures of the North Pole card game (Series 2, 2026-12-02)
 
-Live run: one daily pack (3 images on Nano Banana 2.1, about 10 cents) and a showdown against a
-boss (text only). Every GIF here is drawn locally from the cards, for free. Details in
+Screenshots and recordings from real runs on Nano Banana 2.1. Packs are free to open because the
+25-card set's art is painted once and committed; only an Alt Art pull or a custom card paints a new
+image. Every GIF here is drawn locally from the cards. Rules and economy are in
 [docs/card-game.md](../card-game.md).
 
 | | |
 |---|---|
-| ![Pack opening](cards/pack-opening.gif) | ![Showdown replay](cards/showdown-replay.gif) |
-| A pack opening: rarest card flips last | Snowball Showdown replay vs Befana |
-| ![Mythic reveal](cards/reveal-mythic-krampus.gif) | ![Legendary reveal](cards/reveal-legendary.gif) |
-| Mythic flip reveal with prism foil | Legendary flip reveal with gold foil |
+| ![Pack opening](cards/pack-opening.gif) | ![Mythic reveal](cards/reveal-mythic-midnight.gif) |
+| A real pack: five cards flip one at a time, best last | Midnight, the Mythic PUMA black cat, in prism foil |
+| ![Showdown replay](cards/showdown-replay.gif) | ![Custom card](cards/custom-card-holo.gif) |
+| A 3 v 3 Snowball Showdown against The Yeti | A quiz-made card: Ledger Lumi, an Epic snowy owl |
 
-![The North Pole Bosses](cards/bosses.jpg)
-
-The four North Pole Bosses (art made once by `scripts/make_boss_art.py`, 4 images).
+### Opening packs
 
 | | |
 |---|---|
-| ![Binder](cards/ui-binder.jpg) | ![Pack reveal](cards/ui-pack-reveal.jpg) |
-| The binder: set slots, houses, record | Opening a pack: click to flip |
-| ![Pick a rival](cards/ui-showdown-pick.jpg) | ![Showdown](cards/ui-showdown.jpg) |
-| Pick your card and a rival | The arena: call stats, Frost commentates |
-| ![Card detail](cards/ui-card-detail.jpg) | ![How it works](cards/ui-how-it-works.jpg) |
-| Card detail: download the card file to trade | Rules and Behind the AI |
+| ![Packs](cards/ui-packs.jpg) | ![Reveal](cards/ui-reveal.jpg) |
+| The foil pack, tickets, pity counter and odds | A Legendary reveal mid-pack |
+| ![Pack summary](cards/ui-pack-summary.jpg) | ![Card detail](cards/ui-card-detail.jpg) |
+| The pack summary: new cards, and dupes to merge or melt | Card detail: stats, ability, grade, merge, melt, trade |
 
-| | | | |
-|---|---|---|---|
-| ![Holly Sprint](cards/card-holly-sprint.jpg) | ![Pixel Prancer](cards/card-pixel-prancer.jpg) | ![Sterling Snow](cards/card-sterling-snow.jpg) | ![Phone](cards/ui-phone.jpg) |
-| Legendary, Ember house | Legendary, Frost house | Common, Tinsel house | The binder on a phone |
+### Binder, finishes and condition
+
+| | |
+|---|---|
+| ![Binder](cards/ui-binder.jpg) | ![Phone](cards/ui-phone.jpg) |
+| The binder: score, showcase and the set grid | The binder on a phone |
+| ![Finishes](cards/finishes.jpg) | ![Condition grades](cards/condition-grades.jpg) |
+| Finishes: normal, holo, gold and prism | Condition grades 10, 7, 4 and 1 with visible wear |
+
+### Snowball Showdown and the bosses
+
+| | |
+|---|---|
+| ![Pick a team](cards/ui-showdown-pick.jpg) | ![Arena](cards/ui-showdown.jpg) |
+| Pick a rival and up to three cards | The arena against The Yeti, turn 3 |
+| ![Result](cards/ui-showdown-result.jpg) | ![How to play](cards/ui-how-to-play.jpg) |
+| The result: XP, snowflakes, a ticket and a badge | How to play: the rules in plain words |
+
+![The four bosses](cards/bosses.jpg)
+
+The four Gauntlet bosses. Beat each one to win its Secret card.
+
+### Make your own card
+
+| | |
+|---|---|
+| ![Quiz](cards/ui-quiz.jpg) | ![Custom card result](cards/ui-custom-card.jpg) |
+| Five questions pick your House and Ability | The printed card, with a rolled Rarity and Rating |
