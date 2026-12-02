@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ChallengeId = Literal[
     "sneaker_lab",
@@ -77,6 +77,14 @@ class ProductReview(_Strict):
     issues: list[str] = Field(default_factory=list, max_length=10)
     revision_prompt: str = Field(default="", max_length=1000)
 
+    @model_validator(mode="after")
+    def _revise_needs_prompt(self) -> ProductReview:
+        # The router decides whether a revision is allowed; this only guarantees
+        # that a "revise" verdict is actionable if it is.
+        if self.status == "revise" and not self.revision_prompt.strip():
+            raise ValueError("a 'revise' review needs a revision_prompt")
+        return self
+
 
 class CreationResult(_Strict):
     creation_id: str
@@ -104,8 +112,20 @@ class ConceptSet(_Strict):
 
 
 class ConceptSelection(_Strict):
+    """RequestInput reply. Membership in the persisted ConceptSet is checked by the
+    resume handler, which owns the pending approval record."""
+
     concept_id: str | None = None
     cancel: bool = False
+
+    @model_validator(mode="after")
+    def _exactly_one(self) -> ConceptSelection:
+        if self.cancel == (self.concept_id is not None):
+            raise ValueError("reply must either select a concept_id or cancel, not both or neither")
+        return self
+
+    def is_allowed(self, options: ConceptSet) -> bool:
+        return self.cancel or self.concept_id in {c.concept_id for c in options.concepts}
 
 
 # ---------------------------------------------------------------- 03 holiday legends
@@ -114,7 +134,7 @@ class ConceptSelection(_Strict):
 class CharacterBrief(_Strict):
     display_name: str = Field(max_length=40)
     archetype: str = Short
-    traits: list[str] = Field(max_length=5)
+    traits: list[str] = Field(min_length=1, max_length=5)
     appearance: str = Field(max_length=400)
     signature_move: str = Short
 
@@ -122,6 +142,16 @@ class CharacterBrief(_Strict):
 class PortraitResult(_Strict):
     artwork: ArtifactReference
     used_portrait_upload: bool = False  # off until privacy approval (D09)
+    # "fallback" = controlled synthetic/placeholder art after a branch failure.
+    # A failed branch never silently regenerates (workflows/03).
+    status: Literal["generated", "fallback"] = "generated"
+    fallback_reason: str | None = Field(default=None, max_length=200)
+
+    @model_validator(mode="after")
+    def _fallback_explained(self) -> PortraitResult:
+        if (self.status == "fallback") != bool(self.fallback_reason):
+            raise ValueError("fallback_reason is required for, and only for, a fallback portrait")
+        return self
 
 
 class Stats(_Strict):
@@ -140,6 +170,16 @@ class Lore(_Strict):
     catchphrase: str = Short
 
 
+class TradingCardContent(_Strict):
+    """Output of the deterministic normalize node after the JoinNode; the Pillow
+    renderer consumes this, so the join's raw SDK shape never reaches it."""
+
+    character: CharacterBrief
+    portrait: PortraitResult
+    stats: Stats
+    lore: Lore
+
+
 # ---------------------------------------------------------------- 04 mascot factory
 
 
@@ -153,9 +193,23 @@ class MascotBrief(_Strict):
 
 
 class EditSelection(_Strict):
+    """RequestInput reply. The exact v0 version to load lives in the pending approval
+    record, not here, so a client cannot point the edit at another version."""
+
     action: Literal["keep", "edit"]
     edit_instruction: str = Field(default="", max_length=300)
     confirm_extra_credit: bool = False
+
+    @model_validator(mode="after")
+    def _edit_rules(self) -> EditSelection:
+        if self.action == "edit":
+            if not self.edit_instruction.strip():
+                raise ValueError("an edit needs an edit_instruction")
+            if not self.confirm_extra_credit:
+                raise ValueError("an edit needs explicit extra credit confirmation")
+        elif self.edit_instruction or self.confirm_extra_credit:
+            raise ValueError("'keep' must not carry an edit instruction or credit confirmation")
+        return self
 
 
 # ---------------------------------------------------------------- 05 north pole games
@@ -184,6 +238,14 @@ class EventBrief(_Strict):
     equipment: EquipmentConcept | None = None
     rules: list[str] = Field(min_length=1, max_length=6)
     poster: CreativeBrief
+
+    @model_validator(mode="after")
+    def _consistent(self) -> EventBrief:
+        if self.sport.requires_equipment != (self.equipment is not None):
+            raise ValueError("equipment must be present exactly when the sport requires it")
+        if any(len(r) > 160 or not r.strip() for r in self.rules):
+            raise ValueError("each rule must be non-empty and at most 160 characters")
+        return self
 
 
 # ---------------------------------------------------------------- 06 multiverse
@@ -231,12 +293,29 @@ class StyleGuide(_Strict):
     photography_notes: str
 
 
+class GroundedCreativeBrief(CreativeBrief):
+    """Research Agent output. Echoes what it grounded on so the app can check both IDs
+    against the tool calls actually observed before any image dispatch."""
+
+    product_id: str
+    era: Era
+
+
 # ---------------------------------------------------------------- 09 catalog (admin)
 
 
 class CatalogSelection(_Strict):
+    """Admin input. Approval, consent and moderation are rechecked by the app."""
+
     entry_ids: list[str] = Field(min_length=1, max_length=50)
     editorial_theme: str = Short
+    include_cover: bool = True  # cover is optional and uses the separate admin allowance
+
+    @model_validator(mode="after")
+    def _unique(self) -> CatalogSelection:
+        if len(self.entry_ids) != len(set(self.entry_ids)):
+            raise ValueError("duplicate entry_ids in catalog selection")
+        return self
 
 
 class EditorialBrief(_Strict):
@@ -256,3 +335,10 @@ class CatalogResult(_Strict):
     entries: list[ArtifactReference]
     cover: ArtifactReference | None = None
     approved_by_admin: bool = False
+    status: Literal["pending_approval", "published", "rejected"] = "pending_approval"
+
+    @model_validator(mode="after")
+    def _publish_needs_approval(self) -> CatalogResult:
+        if self.status == "published" and not self.approved_by_admin:
+            raise ValueError("a catalog cannot be published without admin approval")
+        return self
