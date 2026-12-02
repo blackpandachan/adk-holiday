@@ -5,7 +5,8 @@ description = "Forever Festive: internal holiday AI workshop on Google ADK 2.x g
 requires-python = ">=3.13"
 dependencies = [
     # Pinned after the SDK spike (see docs/spike-report.md). Bump only with a re-run of tests/spike.
-    "google-adk==2.15.1",
+    "google-adk[db]==2.15.1",  # [db] = sqlalchemy for DatabaseSessionService
+    "aiosqlite>=0.21",  # sqlite+aiosqlite URLs for local/persistent sessions
     "google-genai==2.34.0",
     "pydantic>=2.14.4,<3",
 ]
