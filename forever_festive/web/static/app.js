@@ -392,9 +392,11 @@ function addEvent(ev) {
 }
 
 // Gemini Decisions API answers (nice_list): every judgment with its calibrated probabilities.
-const DECISION_LABELS = { nice: "Nice list?", naughtiness: "Naughtiness", spirit: "Holiday spirit", kind_act: "A kind act?",
-  reindeer: "Reindeer twin", elf_job: "North Pole job", gift: "Gift shoe", exhibit: "Exhibit A shows", festive_look: "Dressed festive?",
-  nice_on_appeal: "Nice on appeal?", mercy: "Grounds for mercy", lettering: "Lettering in the picture?", on_brief: "On brief?", festive: "Festive?" };
+const DECISION_LABELS = { exhibit: "What the photo shows", nice: "Nice list?", naughtiness: "Naughtiness", kind_act: "A kind act?",
+  spirit: "Holiday spirit", reindeer: "Reindeer twin", elf_job: "North Pole job", gift_style: "Gift style",
+  nice_on_appeal: "Nice on appeal?", mercy: "Grounds for mercy", lettering: "Logo or lettering visible?", on_brief: "Shows the verdict scene?" };
+// Below this confidence an answer is shown as a close call (yes/no: 65%, others: 50%).
+const closeCall = a => a.confidence < (a.type === "noul" ? 0.65 : 0.5);
 function decisionBars(out) {
   const d = out.decisions;
   const pct = p => `${Math.round(p * 100)}%`;
@@ -405,7 +407,10 @@ function decisionBars(out) {
   const rows = Object.entries(d.answers || {}).sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([k, a]) => {
     const probs = a.type === "noul" ? [["yes", a.p_yes], ["no", 1 - a.p_yes]] : Object.entries(a.probabilities || {}).slice(0, 3);
     const answer = a.type === "noul" ? (a.p_yes >= 0.5 ? "yes" : "no") : a.type === "choice" ? label(a.choice) : a.level;
-    return h("div", { class: "drow" }, h("div", { class: "dq" }, h("b", {}, DECISION_LABELS[k] || k), h("span", { class: "dtype" }, a.type), h("span", { class: "dans" }, answer)),
+    const from = (out.about || {})[k];
+    return h("div", { class: "drow" }, h("div", { class: "dq" }, h("b", {}, DECISION_LABELS[k] || k), h("span", { class: "dtype" }, a.type),
+      from ? h("span", { class: "dfrom" }, `judged from ${from}`) : "",
+      h("span", { class: "dans" }, answer, closeCall(a) ? h("small", { class: "dclose" }, " close call") : "")),
       probs.map(([n, p], i) => bar(label(n), p, a.type === "noul" ? (n === "yes") === (a.p_yes >= 0.5) : i === 0)));
   });
   return h("div", { class: "decisions" },
