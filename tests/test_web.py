@@ -89,6 +89,11 @@ def test_rejects_unknown_workflow_and_bad_photo(client_for):
 
 
 def test_card_text_without_fonts_drops_accents_not_letters(monkeypatch):
+    from forever_festive import render
+    monkeypatch.setattr(render, "_has_ttf", lambda: False)
+    assert render.safe_text("appliqué “bells” — naïve…") == 'applique "bells"  -  naive...'
+
+
+def test_bundled_fonts_keep_accents():
     from forever_festive.render import safe_text
-    monkeypatch.delenv("FESTIVE_FONT_DIR", raising=False)
-    assert safe_text("appliqué “bells” — naïve…") == 'applique "bells"  -  naive...'
+    assert safe_text("appliqué “bells”") == "appliqué “bells”"

@@ -17,10 +17,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..nodes.paid_image import FriendlyStop, generate_artwork
 from ..outputs import describe_saved, save_output
-from ..render import CardSpec, render_card
+from ..render import GOLD, CardSpec, render_card
 from ..review import Product, catalog, resolve_reference
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief, LlmOutput
 from ..styles import SEASONS, SURPRISE, pick, rng_for
+from ..art_direction import CARD_FRAMING, director_rules
 from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
                      make_agent, parse_form, uploaded_product)
 
@@ -113,12 +114,16 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         f"{p}_scene_designer", role="art_director", model_for=model_for,
         output_schema=CreativeBrief, output_key="globe_brief",
         instruction=(
-            "You are Stitch, the miniature-set designer. The user message describes a snow globe. "
-            "Write an image brief: a close-up product photo of a glass snow globe on its base "
-            "(the 'base' material), the product as the hero standing inside on a tiny diorama of "
-            "scene_detail with season_detail touches, plus anyone named in 'who' as tiny "
-            "figurines. Swirling snow, glass reflections, warm bokeh background. Keep the product's "
-            "exact shape (silhouette_notes). aspect_ratio 1:1."
+            "You are Stitch, the miniature-set designer for a PUMA holiday campaign. The user "
+            "message describes a snow globe. Write an image brief for a product photo of a glass "
+            "snow globe on its base (the 'base' material): inside, the product stands as the "
+            "oversized hero on a tiny diorama of scene_detail with season_detail touches, plus "
+            "anyone named in 'who' as tiny figurines mid-celebration. Make it graphic, not cosy: "
+            "the globe sits on a glossy surface against a seamless backdrop of one saturated colour, "
+            "lit by a hard key light with a bright rim on the glass, snow swirling as if just "
+            "shaken, the scene inside lit like a tiny floodlit stadium. Keep the product's exact "
+            "shape (silhouette_notes). aspect_ratio 4:5."
+            + director_rules(CARD_FRAMING)
         ),
     )
     poet = make_agent(
@@ -148,6 +153,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         png = render_card(img.inline_data.data, CardSpec(
             title=plaque.title, subtitle=form.get("dedication") or f"{product.name} - {form['season'].title()}",
             body=plaque_lines(plaque.rhyme), footer="Shake gently. Contents: 100% festive.",
+            frame=GOLD, kicker="Snow Globe",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         result = CreationResult(

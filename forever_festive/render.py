@@ -1,62 +1,195 @@
 """Deterministic card/poster rendering (no model calls).
 
-All typography, stats and the fictional label are drawn here, never by the
-image model. Brand logos/fonts are NOT bundled: point FESTIVE_FONT_DIR at the
-approved, licensed font files once PUMA provides them (open decision in docs/06).
+All typography, stats and the fictional label are drawn here, never by the image model.
+
+Design (2026-12 refresh): sports-campaign graphics instead of a generic festive frame.
+Full-bleed art, a huge condensed headline slanted forward for speed, black/white with one
+hot accent, stat blocks like a match-day graphic. Fonts are bundled open-licence (SIL OFL)
+stand-ins in forever_festive/fonts: Anton for headlines, Barlow / Barlow Condensed (a
+DIN-like grotesk) for everything else. To use PUMA's licensed fonts instead, point
+FESTIVE_FONT_DIR at a folder with Heading.ttf, Body.ttf and optionally Label.ttf.
+No logos are drawn; the kicker names the campaign in plain type.
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import textwrap
 import unicodedata
 from dataclasses import dataclass, field, replace
+from functools import lru_cache
+from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-# Visual direction from docs/01: deep red, charcoal, warm ivory, festive gold.
-RED = (180, 20, 35)
-CHARCOAL = (34, 34, 38)
-IVORY = (250, 244, 230)
-GOLD = (212, 168, 67)
+INK = (12, 12, 14)
+WHITE = (255, 255, 255)
+RED = (226, 35, 26)  # signal red, the main accent
+GOLD = (232, 182, 72)
+ICE = (150, 215, 255)
+MINT = (120, 230, 190)
+# Older names, kept for callers.
+CHARCOAL = INK
+IVORY = (246, 242, 234)
 
-FICTIONAL_LABEL = "FICTIONAL AI HOLIDAY CREATION - FOREVER FESTIVE"
+FICTIONAL_LABEL = "FICTIONAL AI HOLIDAY CREATION"
+CAMPAIGN = "PUMA NORTH POLE"
 
 RARITY_COLOURS = {
-    "Common": (190, 190, 196),
-    "Rare": (90, 160, 230),
-    "Epic": (170, 110, 230),
+    "Common": (205, 205, 210),
+    "Rare": (70, 165, 255),
+    "Epic": (175, 100, 255),
     "Legendary": GOLD,
-    "Mythic": (235, 90, 120),
+    "Mythic": (255, 60, 120),
+}
+
+_BUNDLED = Path(__file__).parent / "fonts"
+_FACES = {  # role -> (bundled file, FESTIVE_FONT_DIR override file)
+    "display": ("Anton-Regular.ttf", "Heading.ttf"),
+    "label": ("BarlowCondensed-Bold.ttf", "Label.ttf"),
+    "label_italic": ("BarlowCondensed-ExtraBoldItalic.ttf", "Label.ttf"),
+    "body": ("Barlow-Medium.ttf", "Body.ttf"),
 }
 
 
-def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+@lru_cache(maxsize=128)
+def _face(role: str, size: int):
+    bundled, override = _FACES[role]
     font_dir = os.environ.get("FESTIVE_FONT_DIR")
-    if font_dir:
-        name = "Heading.ttf" if bold else "Body.ttf"
-        path = os.path.join(font_dir, name)
-        if os.path.exists(path):
-            return ImageFont.truetype(path, size)
+    for path in ((Path(font_dir) / override) if font_dir else None, _BUNDLED / bundled):
+        if path is not None and path.exists():
+            return ImageFont.truetype(str(path), size)
     return ImageFont.load_default(size)
+
+
+def _has_ttf() -> bool:
+    return isinstance(_face("body", 12), ImageFont.FreeTypeFont)
+
+
+_ASCII = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"',
+                        "–": "-", "—": " - ", "…": "...", " ": " "})
+
+
+def safe_text(text: str) -> str:
+    """Text the font can draw. The bundled fonts cover accents; Pillow's built-in fallback
+    font does not (appliqué drew a box), so without a TTF accents fall back to plain letters."""
+    if not text or _has_ttf():
+        return text
+    text = unicodedata.normalize("NFKD", text.translate(_ASCII))
+    return text.encode("ascii", "ignore").decode()
 
 
 def _fit(d: ImageDraw.ImageDraw, text: str, font, max_w: int) -> str:
     """Clip text with an ellipsis so it fits max_w pixels."""
     if d.textlength(text, font=font) <= max_w:
         return text
-    while text and d.textlength(text + "\u2026", font=font) > max_w:
+    while text and d.textlength(text + "…", font=font) > max_w:
+        text = text[:-1]
+    return text.rstrip() + "…"
+
+
+def _wrap(d: ImageDraw.ImageDraw, text: str, font, max_w: int, max_lines: int) -> list[str]:
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        trial = f"{cur} {w}".strip()
+        if d.textlength(trial, font=font) <= max_w or not cur:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    if len(lines) > max_lines:
+        lines = lines[:max_lines]
+        lines[-1] = _fit(d, lines[-1] + " ……", font, max_w)
+    return lines
+
+
+def _tracked(d: ImageDraw.ImageDraw, xy, text: str, font, fill, tracking: float = 0.08) -> int:
+    """Letter-spaced label text; returns the drawn width."""
+    x, y = xy
+    gap = font.size * tracking
+    for ch in text:
+        d.text((x, y), ch, font=font, fill=fill)
+        x += d.textlength(ch, font=font) + gap
+    return int(x - xy[0] - gap)
+
+
+def _tracked_len(d, text, font, tracking=0.08) -> int:
+    return int(sum(d.textlength(ch, font=font) for ch in text) + font.size * tracking * max(len(text) - 1, 0))
+
+
+def _fit_tracked(d, text: str, font, max_w: int, tracking: float = 0.08) -> str:
+    """Like _fit, for letter-spaced labels."""
+    if _tracked_len(d, text, font, tracking) <= max_w:
+        return text
+    while text and _tracked_len(d, text + "\u2026", font, tracking) > max_w:
         text = text[:-1]
     return text.rstrip() + "\u2026"
 
 
-def _title_font(d: ImageDraw.ImageDraw, text: str, max_w: int):
-    """Largest heading size (44 down to 28) that fits; caller clips if even 28 overflows."""
-    for size in range(44, 27, -2):
-        f = _font(size, True)
-        if d.textlength(text, font=f) <= max_w:
-            return f
-    return f
+def _cover(img: Image.Image, w: int, h: int, focus_y: float = 0.4) -> Image.Image:
+    """Scale and crop to exactly w x h, keeping the upper-middle (where subjects sit)."""
+    scale = max(w / img.width, h / img.height)
+    img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
+    left = (img.width - w) // 2
+    top = int((img.height - h) * focus_y)
+    return img.crop((left, top, left + w, top + h))
+
+
+def _fade(size: tuple[int, int], start: float, colour=INK, strength: float = 1.0) -> Image.Image:
+    """RGBA overlay: transparent above `start` (0-1 of height), easing to solid colour."""
+    w, h = size
+    grad = Image.new("L", (1, h))
+    s = int(h * start)
+    for y in range(h):
+        t = 0.0 if y < s else ((y - s) / max(1, h - s))
+        grad.putpixel((0, y), int(255 * strength * min(1.0, t * t * (3 - 2 * t)) ))
+    over = Image.new("RGBA", (w, h), colour + (0,))
+    over.putalpha(grad.resize((w, h)))
+    return over
+
+
+def _slanted_text(text: str, font, fill, slant: float = 0.18, shadow: bool = True) -> Image.Image:
+    """Render text forward-slanted (speed italic) on a transparent layer."""
+    probe = ImageDraw.Draw(Image.new("L", (1, 1)))
+    l, t, r, b = probe.textbbox((0, 0), text, font=font)
+    w, h = r - l, b - t
+    extra = int(h * slant) + 8
+    layer = Image.new("RGBA", (w + extra + 16, h + 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    if shadow:
+        sh = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).text((8 - l + 4, 8 - t + 5), text, font=font, fill=(0, 0, 0, 150))
+        layer = Image.alpha_composite(layer, sh.filter(ImageFilter.GaussianBlur(6)))
+        d = ImageDraw.Draw(layer)
+    d.text((8 - l, 8 - t), text, font=font, fill=fill)
+    # Shear so the top leans right: x_src = x + slant*y - slant*h.
+    return layer.transform(layer.size, Image.AFFINE, (1, slant, -slant * layer.height, 0, 1, 0),
+                           resample=Image.BICUBIC)
+
+
+def _headline(d, text: str, max_w: int, max_size: int, min_size: int, max_lines: int = 2):
+    """Biggest display size at which the text fits in max_lines; returns (font, lines)."""
+    for size in range(max_size, min_size - 1, -4):
+        f = _face("display", size)
+        lines = _wrap(d, text, f, int(max_w * 0.94), 99)
+        if len(lines) <= max_lines and all(d.textlength(ln, font=f) <= max_w * 0.94 for ln in lines):
+            return f, lines
+    f = _face("display", min_size)
+    return f, _wrap(d, text, f, int(max_w * 0.94), max_lines)
+
+
+def _collector_no(seed: str) -> str:
+    n = int(hashlib.sha256(seed.encode()).hexdigest(), 16) % 999 + 1
+    return f"N° {n:03d}"
+
+
+def _slash(d: ImageDraw.ImageDraw, x: int, y: int, w: int, h: int, fill) -> None:
+    """A forward-leaning parallelogram bar (the speed slash)."""
+    k = int(h * 0.6)
+    d.polygon([(x + k, y), (x + w + k, y), (x + w, y + h), (x, y + h)], fill=fill)
 
 
 @dataclass
@@ -66,159 +199,228 @@ class CardSpec:
     body: str = ""
     stats: list[tuple[str, int]] = field(default_factory=list)  # label, 1-99
     footer: str = ""
-    frame: tuple[int, int, int] = GOLD  # border colour, e.g. by rarity
-    badge: str = ""  # small label drawn on the artwork's top-right corner
+    frame: tuple[int, int, int] = RED  # accent colour, e.g. by rarity
+    badge: str = ""  # chip on the artwork's top-right corner
+    kicker: str = ""  # small line above everything, e.g. the workflow name
 
 
-_ASCII = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
-                        "\u2013": "-", "\u2014": " - ", "\u2026": "...", "\u00a0": " "})
-
-
-def safe_text(text: str) -> str:
-    """Text the font can draw. Pillow's built-in font has no accents (appliqu\u00e9 drew a box),
-    so without bundled fonts accented letters fall back to their plain form."""
-    if os.environ.get("FESTIVE_FONT_DIR") or not text:
-        return text
-    text = unicodedata.normalize("NFKD", text.translate(_ASCII))
-    return text.encode("ascii", "ignore").decode()
-
-
-def render_card(artwork: bytes, spec: CardSpec, width: int = 768) -> bytes:
-    """Portrait trading-card layout: art on top, text panel below."""
-    spec = replace(spec, title=safe_text(spec.title), subtitle=safe_text(spec.subtitle),
-                   body=safe_text(spec.body), footer=safe_text(spec.footer),
-                   stats=[(safe_text(k), v) for k, v in spec.stats])
-    art = Image.open(io.BytesIO(artwork)).convert("RGB")
-    pad = 24
-    art_w = width - 2 * pad
-    art = art.resize((art_w, int(art.height * art_w / art.width)) if art.width else (art_w, art_w))
-    art_h = min(art.height, art_w)
-    art = art.crop((0, 0, art_w, art_h))
-
-    sub_f, body_f, small_f = _font(24, True), _font(22), _font(16)
-    body_lines = textwrap.wrap(spec.body, width=60)[:7]
-    panel_h = 90 + (36 if spec.subtitle else 0) + 28 * len(body_lines) + 34 * len(spec.stats) + 70
-    height = pad + art_h + panel_h + pad
-
-    card = Image.new("RGB", (width, height), CHARCOAL)
-    d = ImageDraw.Draw(card)
-    d.rectangle((6, 6, width - 7, height - 7), outline=spec.frame, width=8 if spec.frame != GOLD else 4)
-    card.paste(art, (pad, pad))
-    if spec.badge:
-        bf = _font(20, True)
-        bw = int(d.textlength(spec.badge, font=bf)) + 24
-        d.rounded_rectangle((width - pad - bw - 10, pad + 10, width - pad - 10, pad + 44), radius=10,
-                            fill=spec.frame)
-        d.text((width - pad - bw - 10 + 12, pad + 17), spec.badge, font=bf, fill=CHARCOAL)
-    y = pad + art_h + 16
-    d.rectangle((pad, y - 8, width - pad, y - 4), fill=RED)
-    text_w = width - 2 * pad
-    title = spec.title.upper()
-    title_f = _title_font(d, title, text_w)
-    d.text((pad, y), _fit(d, title, title_f, text_w), font=title_f, fill=IVORY)
-    y += 60
-    if spec.subtitle:
-        d.text((pad, y), _fit(d, spec.subtitle, sub_f, text_w), font=sub_f, fill=GOLD)
-        y += 36
-    for line in body_lines:
-        d.text((pad, y), line, font=body_f, fill=IVORY)
-        y += 28
-    y += 6
-    for label, value in spec.stats:
-        v = max(1, min(99, int(value)))
-        d.text((pad, y), label.upper()[:22], font=small_f, fill=IVORY)
-        bar_x, bar_w = pad + 260, width - 2 * pad - 320
-        d.rectangle((bar_x, y + 2, bar_x + bar_w, y + 18), outline=GOLD)
-        d.rectangle((bar_x, y + 2, bar_x + int(bar_w * v / 99), y + 18), fill=RED)
-        d.text((bar_x + bar_w + 12, y), str(v), font=small_f, fill=GOLD)
-        y += 34
-    if spec.footer:
-        d.text((pad, height - pad - 44), _fit(d, spec.footer, small_f, text_w), font=small_f, fill=GOLD)
-    d.text((pad, height - pad - 20), FICTIONAL_LABEL, font=small_f, fill=IVORY)
-
+def _png(img: Image.Image) -> bytes:
     out = io.BytesIO()
-    card.save(out, format="PNG")
+    img.convert("RGB").save(out, format="PNG", optimize=True)
     return out.getvalue()
 
 
+def render_card(artwork: bytes, spec: CardSpec, width: int = 900) -> bytes:
+    """Full-bleed collectible card: art to the edges, type set over a fade at the bottom."""
+    spec = replace(spec, title=safe_text(spec.title), subtitle=safe_text(spec.subtitle),
+                   body=safe_text(spec.body), footer=safe_text(spec.footer),
+                   kicker=safe_text(spec.kicker), badge=safe_text(spec.badge),
+                   stats=[(safe_text(k), v) for k, v in spec.stats])
+    accent = spec.frame
+    art = Image.open(io.BytesIO(artwork)).convert("RGB")
+    landscape = art.width > art.height * 1.15
+    if landscape and width == 900:
+        width = 1280
+    pad = int(width * 0.055)
+    text_w = width - 2 * pad
+    art_h = int(width * (art.height / art.width)) if landscape else int(width * 1.25)
+    art_h = min(art_h, int(width * 1.25))
+    art_img = _cover(art, width, art_h)
+
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    head_f, head_lines = _headline(probe, spec.title.upper(), text_w,
+                                   max_size=int(width * (0.075 if landscape else 0.135)),
+                                   min_size=int(width * (0.045 if landscape else 0.06)))
+    sub_f = _face("label", int(width * 0.03))
+    body_f = _face("body", int(width * (0.022 if landscape else 0.026)))
+    body_lines = _wrap(probe, spec.body, body_f, text_w, 4 if landscape else 6) if spec.body else []
+    line_h = int(body_f.size * 1.38)
+    head_lh = int(head_f.size * 1.0)
+    stat_h = int(width * 0.105) if spec.stats else 0
+
+    # The headline overlaps the art; the panel below holds subtitle, body, stats, footer.
+    overlap = int(head_lh * len(head_lines) + width * 0.05)
+    panel_h = (int(sub_f.size * 1.9) if spec.subtitle else 0) + line_h * len(body_lines) \
+        + (stat_h + int(width * 0.03) if spec.stats else 0) + int(min(width, 900) * 0.11)
+    height = art_h + panel_h
+
+    card = Image.new("RGBA", (width, height), INK + (255,))
+    card.paste(art_img, (0, 0))
+    card.alpha_composite(_fade((width, art_h), 0.62 if landscape else 0.52, INK, 1.0), (0, 0))
+    # Top scrim so the kicker reads on bright skies.
+    top = _fade((width, int(art_h * 0.16)), 0.0, INK, 0.55).transpose(Image.FLIP_TOP_BOTTOM)
+    card.alpha_composite(top, (0, 0))
+    d = ImageDraw.Draw(card)
+
+    # Kicker and collector number, top-left.
+    kf = _face("label", int(width * 0.024))
+    ky = int(pad * 0.75)
+    kw = _tracked(d, (pad, ky), CAMPAIGN, kf, WHITE, 0.14)
+    if spec.kicker:  # accent slash + white text, readable on any backdrop colour
+        sx = pad + kw + int(kf.size * 0.6)
+        _slash(d, sx, ky + int(kf.size * 0.2), int(kf.size * 0.9), int(kf.size * 0.75), accent)
+        _tracked(d, (sx + int(kf.size * 1.5), ky), spec.kicker.upper(), kf, WHITE, 0.14)
+    nf = _face("label", int(width * 0.02))
+    _tracked(d, (pad, ky + int(kf.size * 1.35)), _collector_no(spec.title + spec.subtitle), nf,
+             (220, 220, 220), 0.14)
+
+    # Badge chip, top-right, on a speed slash.
+    if spec.badge:
+        bf = _face("label_italic", int(width * 0.03))
+        bw = _tracked_len(d, spec.badge.upper(), bf, 0.06) + int(bf.size * 1.4)
+        bh = int(bf.size * 1.55)
+        bx = width - pad - bw
+        _slash(d, bx - int(bh * 0.3), ky - 4, bw, bh, accent)
+        _tracked(d, (bx + int(bf.size * 0.45), ky - 4 + int(bh * 0.12)), spec.badge.upper(), bf,
+                 INK if sum(accent) > 380 else WHITE, 0.06)
+
+    # Headline: slanted, stacked, sitting on the fade.
+    y = art_h - overlap + int(width * 0.01)
+    for ln in head_lines:
+        layer = _slanted_text(ln, head_f, WHITE)
+        card.alpha_composite(layer, (pad - 10, y - 10))
+        y += head_lh
+    y += int(width * 0.012)
+    d = ImageDraw.Draw(card)
+
+    if spec.subtitle:
+        _slash(d, pad, y + int(sub_f.size * 0.18), int(width * 0.05), int(sub_f.size * 0.7), accent)
+        _tracked(d, (pad + int(width * 0.075), y), _fit(d, spec.subtitle.upper(), sub_f,
+                 int(text_w * 0.86) - int(width * 0.075)), sub_f, accent, 0.07)
+        y += int(sub_f.size * 1.9)
+    for ln in body_lines:
+        d.text((pad, y), ln, font=body_f, fill=(232, 232, 232))
+        y += line_h
+
+    if spec.stats:
+        y += int(width * 0.03)
+        n = len(spec.stats)
+        gap = int(width * 0.018)
+        cw = (text_w - gap * (n - 1)) // n
+        num_f = _face("display", int(stat_h * 0.5))
+        lab_f = _face("label", int(stat_h * 0.17))
+        for i, (label, value) in enumerate(spec.stats):
+            v = max(1, min(99, int(value)))
+            x = pad + i * (cw + gap)
+            d.rectangle((x, y, x + cw, y + stat_h), fill=(28, 28, 32))
+            d.rectangle((x, y, x + int(cw * v / 99), y + int(stat_h * 0.06)), fill=accent)
+            d.text((x + int(cw * 0.1), y + int(stat_h * 0.64)), str(v), font=num_f, fill=WHITE,
+                   anchor="ls")
+            _tracked(d, (x + int(cw * 0.1), y + int(stat_h * 0.72)),
+                     _fit(d, label.upper(), lab_f, int(cw * 0.8)), lab_f, (190, 190, 196), 0.06)
+        y += stat_h
+
+    # Footer rule: fictional label left, footer right (or under it when long).
+    ff = _face("label", int(width * 0.019))
+    fy = height - int(width * 0.055)
+    d.rectangle((pad, fy - int(width * 0.018), width - pad, fy - int(width * 0.018) + 2), fill=(60, 60, 66))
+    lw = _tracked(d, (pad, fy), FICTIONAL_LABEL, ff, (150, 150, 156), 0.12)
+    if spec.footer:
+        room = text_w - lw - int(width * 0.04)
+        foot = _fit_tracked(d, spec.footer.upper(), ff, room, 0.06)
+        _tracked(d, (width - pad - _tracked_len(d, foot, ff, 0.06), fy), foot, ff, accent, 0.06)
+
+    # Thin accent keyline around the card; rarer cards get a double line.
+    d.rectangle((0, 0, width - 1, height - 1), outline=accent, width=max(3, width // 220))
+    if accent in (RARITY_COLOURS["Legendary"], RARITY_COLOURS["Mythic"], RARITY_COLOURS["Epic"]):
+        o = max(10, width // 70)
+        d.rectangle((o, o, width - 1 - o, height - 1 - o), outline=accent + (140,), width=2)
+    return _png(card)
+
+
 def placeholder_art(seed: str, size: int = 768) -> bytes:
-    """Locally drawn fallback art (no model call): festive gradient, snowflakes, monogram."""
-    import hashlib
+    """Locally drawn fallback art (no model call): bold speed-slash graphic with initials."""
     import random
 
     rnd = random.Random(hashlib.sha256(seed.encode()).digest())
-    img = Image.new("RGB", (size, size))
+    h = int(size * 1.25)
+    img = Image.new("RGB", (size, h), INK)
     d = ImageDraw.Draw(img)
-    for y in range(size):  # red to charcoal vertical gradient
-        t = y / size
-        d.line([(0, y), (size, y)], fill=tuple(int(RED[i] * (1 - t) + CHARCOAL[i] * t) for i in range(3)))
-    for _ in range(60):
-        x, y, r = rnd.randrange(size), rnd.randrange(size), rnd.randrange(2, 7)
-        d.ellipse((x - r, y - r, x + r, y + r), fill=IVORY)
-    c = size // 2
-    d.ellipse((c - 170, c - 170, c + 170, c + 170), outline=GOLD, width=10)
+    for i in range(7):
+        x = rnd.randrange(-size // 2, size)
+        _slash(d, x, rnd.randrange(h), rnd.randrange(size // 3, size), rnd.randrange(12, 60),
+               (RED, GOLD, WHITE, (40, 40, 46))[i % 4])
+    for _ in range(80):
+        x, y, r = rnd.randrange(size), rnd.randrange(h), rnd.randrange(2, 6)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=WHITE)
     initials = "".join(w[0] for w in seed.split()[:2]).upper() or "?"
-    f = _font(160, True)
-    d.text((c, c), initials, font=f, fill=GOLD, anchor="mm")
+    layer = _slanted_text(initials, _face("display", int(size * 0.42)), WHITE)
+    img.paste(layer, ((size - layer.width) // 2, int(h * 0.38) - layer.height // 2), layer)
     out = io.BytesIO()
     img.save(out, format="PNG")
     return out.getvalue()
 
 
-def _cover(img: Image.Image, w: int, h: int) -> Image.Image:
-    """Scale and centre-crop to exactly w x h."""
-    scale = max(w / img.width, h / img.height)
-    img = img.resize((max(1, int(img.width * scale)), max(1, int(img.height * scale))))
-    left, top = (img.width - w) // 2, (img.height - h) // 2
-    return img.crop((left, top, left + w, top + h))
-
-
 def render_poster(hero: bytes, thumbs: list[tuple[str, bytes]], *, title: str, tagline: str,
                   body: str, kicker: str = "", width: int = 1080) -> bytes:
-    """Campaign poster: kicker, big title, hero image, colorway strip, tagline and copy."""
+    """Campaign poster: full-bleed hero, giant slanted name, colorway tiles, tagline and copy."""
     title, tagline, body, kicker = map(safe_text, (title, tagline, body, kicker))
     thumbs = [(safe_text(n), b) for n, b in thumbs]
-    pad = 48
-    hero_img = _cover(Image.open(io.BytesIO(hero)).convert("RGB"), width - 2 * pad, int((width - 2 * pad) * 0.75))
-    thumb_w = (width - 2 * pad - 24 * (max(len(thumbs), 1) - 1)) // max(len(thumbs), 1)
-    thumb_h = int(thumb_w * 0.62) if thumbs else 0
-    body_f, small_f, kick_f = _font(26), _font(20, True), _font(22, True)
-    body_lines = textwrap.wrap(body, width=64)[:5]
-    height = pad + 40 + 90 + hero_img.height + 24 + (thumb_h + 40 if thumbs else 0) + 60 + 34 * len(body_lines) + 70 + pad
-
-    poster = Image.new("RGB", (width, height), CHARCOAL)
-    d = ImageDraw.Draw(poster)
-    d.rectangle((10, 10, width - 11, height - 11), outline=GOLD, width=4)
-    y = pad
-    if kicker:
-        d.text((pad, y), kicker, font=kick_f, fill=GOLD)
-    y += 40
+    pad = int(width * 0.06)
     text_w = width - 2 * pad
-    big = title.upper()
-    for size in range(84, 39, -4):
-        title_f = _font(size, True)
-        if d.textlength(big, font=title_f) <= text_w:
-            break
-    d.text((pad, y), _fit(d, big, title_f, text_w), font=title_f, fill=IVORY)
-    y += 90
-    poster.paste(hero_img, (pad, y))
-    y += hero_img.height + 24
-    if thumbs:
-        x = pad
-        for name, data in thumbs:
-            t = _cover(Image.open(io.BytesIO(data)).convert("RGB"), thumb_w, thumb_h)
-            poster.paste(t, (x, y))
-            d.text((x, y + thumb_h + 8), _fit(d, name.upper(), small_f, thumb_w), font=small_f, fill=GOLD)
-            x += thumb_w + 24
-        y += thumb_h + 40
-    d.rectangle((pad, y, pad + 120, y + 6), fill=RED)
-    y += 18
-    d.text((pad, y), _fit(d, tagline, _font(34, True), text_w), font=_font(34, True), fill=GOLD)
-    y += 50
-    for line in body_lines:
-        d.text((pad, y), line, font=body_f, fill=IVORY)
-        y += 34
-    d.text((pad, height - pad - 24), FICTIONAL_LABEL, font=_font(18), fill=IVORY)
-    out = io.BytesIO()
-    poster.save(out, format="PNG")
-    return out.getvalue()
+    hero_h = int(width * 1.25)
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    head_f, head_lines = _headline(probe, title.upper(), text_w, int(width * 0.17), int(width * 0.08))
+    tag_f = _face("label_italic", int(width * 0.046))
+    body_f = _face("body", int(width * 0.03))
+    body_lines = _wrap(probe, body, body_f, text_w, 4)
+    line_h = int(body_f.size * 1.4)
+    gap = int(width * 0.03)
+    n = max(len(thumbs), 1)
+    thumb_w = (text_w - gap * (n - 1)) // n
+    thumb_h = int(thumb_w * 0.62)
+    tag_lines = _wrap(probe, tagline.upper(), tag_f, text_w - int(width * 0.085), 2)
+    copy_h = int(tag_f.size * 1.15) * len(tag_lines) + int(tag_f.size * 0.55) + line_h * len(body_lines)
+    tiles_h = thumb_h + int(width * 0.06) if thumbs else 0
+    panel_h = copy_h + tiles_h + int(width * 0.11)
+    height = hero_h + panel_h
+
+    poster = Image.new("RGBA", (width, height), INK + (255,))
+    poster.paste(_cover(Image.open(io.BytesIO(hero)).convert("RGB"), width, hero_h), (0, 0))
+    poster.alpha_composite(_fade((width, hero_h), 0.55, INK, 1.0), (0, 0))
+    poster.alpha_composite(_fade((width, int(hero_h * 0.2)), 0.0, INK, 0.6).transpose(Image.FLIP_TOP_BOTTOM), (0, 0))
+    d = ImageDraw.Draw(poster)
+
+    kf = _face("label", int(width * 0.026))
+    kw = _tracked(d, (pad, pad), CAMPAIGN, kf, WHITE, 0.16)
+    if kicker:
+        sx = pad + kw + int(kf.size * 0.6)
+        _slash(d, sx, pad + int(kf.size * 0.2), int(kf.size * 0.9), int(kf.size * 0.75), RED)
+        _tracked(d, (sx + int(kf.size * 1.5), pad), kicker.upper(), kf, WHITE, 0.16)
+    lim = "LIMITED HOLIDAY DROP"
+    _tracked(d, (width - pad - _tracked_len(d, lim, kf, 0.16), pad), lim, kf, WHITE, 0.16)
+
+    head_lh = int(head_f.size * 0.98)
+    y = hero_h - head_lh * len(head_lines) - int(width * 0.03)
+    for ln in head_lines:
+        poster.alpha_composite(_slanted_text(ln, head_f, WHITE), (pad - 12, y - 12))
+        y += head_lh
+    d = ImageDraw.Draw(poster)
+
+    y = hero_h + int(width * 0.02)
+    _slash(d, pad, y + int(tag_f.size * 0.25), int(width * 0.06), int(tag_f.size * 0.75), RED)
+    for ln in tag_lines:
+        d.text((pad + int(width * 0.085), y), ln, font=tag_f, fill=WHITE)
+        y += int(tag_f.size * 1.15)
+    y += int(tag_f.size * 0.55)
+    for ln in body_lines:
+        d.text((pad, y), ln, font=body_f, fill=(225, 225, 225))
+        y += line_h
+
+    if thumbs:  # colorway tiles in a row under the copy
+        y += int(width * 0.045)
+        lf = _face("label_italic", int(width * 0.028))
+        for i, (name, data) in enumerate(thumbs):
+            tx = pad + i * (thumb_w + gap)
+            poster.paste(_cover(Image.open(io.BytesIO(data)).convert("RGB"), thumb_w, thumb_h, 0.5), (tx, y))
+            label = _fit(d, name.upper() + " COLORWAY", lf, thumb_w - 30)
+            lw = _tracked_len(d, label, lf, 0.05) + 28
+            lh = int(lf.size * 1.45)
+            _slash(d, tx - 6, y + thumb_h - lh // 2, lw, lh, RED)
+            _tracked(d, (tx + 8, y + thumb_h - lh // 2 + int(lh * 0.1)), label, lf, WHITE, 0.05)
+
+    ff = _face("label", int(width * 0.018))
+    _tracked(d, (pad, height - int(width * 0.05)), FICTIONAL_LABEL + " - NOT FOR SALE", ff,
+             (150, 150, 156), 0.12)
+    d.rectangle((0, 0, width - 1, height - 1), outline=RED, width=6)
+    return _png(poster)

@@ -23,6 +23,8 @@ from ..render import RARITY_COLOURS, CardSpec, placeholder_art, render_card
 from ..styles import ART_STYLES, SEASONS, SURPRISE, pick, rng_for, style_prompt
 from ..schemas.contracts import (ArtifactReference, CharacterBrief, CreationResult,
                                  CreativeBrief, Lore, PortraitResult, Stats)
+from ..art_direction import CARD_FRAMING
+from ..motion import holo_gif
 from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
                      make_agent, parse_form)
 
@@ -101,9 +103,12 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "You are Jingle, creative director of the Holiday Legends workshop. From the form "
             "(JSON in the user message) design a playful fictional winter-sports legend: keep "
             "display_name exactly as given, keep the archetype, up to five traits, a vivid "
-            "appearance description (outfit, silhouette, colours, pose, setting that fits the "
-            "season, hints of their department if given) and a signature move that riffs on the "
-            "archetype's special ability. If has_photo_star is true, the star is the person, pet or "
+            "appearance description and a signature move that riffs on the archetype's special "
+            "ability. Think elite athlete meets holiday elf: a sleek winter sports kit in two or "
+            "three bold colours plus one festive detail (knitted hat, ear muffs, scarf), caught "
+            "MID-ACTION (sprinting, leaping, sliding, spinning), with one prop that jokes about "
+            "their department if given. Name concrete garments, colours and materials, and the "
+            "setting: a stadium, track, slope or rooftop that fits the season. If has_photo_star is true, the star is the person, pet or "
             "toy in an attached photo: describe their outfit and pose, never their body, age or "
             "other personal traits."
         ),
@@ -120,14 +125,16 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             title=brief.display_name,
             description=brief.archetype,
             image_prompt=(
-                f"{star}Collectible trading card character art, full body, dynamic action pose, "
-                f"fictional winter sports legend: {brief.appearance}. Signature move: "
-                f"{brief.signature_move}. Setting: {SEASONS.get(form['season'], form['season'])}. "
-                f"Art style: {style_prompt(form['art_style'])}."
+                f"A collectible trading-card image for a playful PUMA holiday sports game. {star}"
+                f"The legend: {brief.appearance} Captured mid-move, performing their signature "
+                f"move: {brief.signature_move}. Seasonal setting: "
+                f"{SEASONS.get(form['season'], form['season'])}. Rendered as "
+                f"{style_prompt(form['art_style'])}. Full body visible, dynamic diagonal pose, room "
+                f"above the head. {CARD_FRAMING}"
             )[:2000],
             color_palette=["festive"],
             visual_style=form["art_style"][:120],
-            aspect_ratio="1:1",
+            aspect_ratio="4:5",
         )
         upload = ctx.state.get("legends_upload")
         refs = None
@@ -183,15 +190,16 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             stats=[("Festive spirit", stats_r.festive_spirit), ("Sleigh speed", stats_r.sleigh_speed),
                    ("Gift wrapping", stats_r.gift_wrapping), ("Snowball aim", stats_r.snowball_accuracy)],
             footer=f"Special: {stats_r.special_ability}",
-            frame=RARITY_COLOURS[rarity], badge=rarity.upper(),
+            frame=RARITY_COLOURS[rarity], badge=rarity.upper(), kicker="Holiday Legends",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
+        holo = await save_output(ctx, CHALLENGE, "card-holo.gif", holo_gif(png), "image/gif")  # free
         version = card.version
         result = CreationResult(
             creation_id=ctx.session.id, challenge_id=CHALLENGE, title=display_name,
             description=lore_r.origin_story,
             artwork=ArtifactReference(filename="card.png", version=version, mime_type="image/png"),
-            extra_artifacts=[portrait_r.artwork], image_operations_used=1,
+            extra_artifacts=[holo, portrait_r.artwork], image_operations_used=1,
         )
         yield Event(message=f"Your {rarity} Holiday Legends card for {display_name} is ready.\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
         yield Event(output=result.model_dump())

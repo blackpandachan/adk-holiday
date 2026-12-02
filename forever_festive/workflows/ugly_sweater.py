@@ -23,6 +23,7 @@ from ..schemas.contracts import (ArtifactReference, LlmOutput, Concept, ConceptS
                                  CreationResult, CreativeBrief)
 from ..styles import SEASONS, SURPRISE, rng_for
 from ..styles import pick as pick_option
+from ..art_direction import CARD_FRAMING, director_rules
 from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
 
 CHALLENGE = "ugly_sweater"
@@ -225,9 +226,14 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         output_schema=CreativeBrief, output_key="sweater_brief",
         instruction=(
             "You are Stitch, the art director. Turn the chosen sweater concept in the user message "
-            "into an image brief: a fun, well-lit photo of the sweater being worn by "
-            "{sweater_wearer_text}, made of {sweater_knit_text}, in a festive setting, visible "
-            "texture and every silly detail. aspect_ratio 3:4. No text, letters or logos."
+            "into an image brief for a PUMA holiday fashion-campaign photo: the sweater worn by "
+            "{sweater_wearer_text}, made of {sweater_knit_text}, every silly detail described as a "
+            "real knitted or sewn object (yarn colours, stitches, pom-poms, loose ends). Shoot it "
+            "like a 1990s fashion-magazine cover: the wearer posing proudly with attitude on a "
+            "seamless backdrop of one saturated colour that clashes with the sweater, hard direct "
+            "flash, a crisp graphic shadow, 50mm lens at eye level, the whole sweater visible. "
+            "Funny and bold, not cosy: no fireplace, tree or bokeh. aspect_ratio 4:5."
+            + director_rules(CARD_FRAMING)
         ),
     )
 
@@ -245,6 +251,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             title=chosen.title, subtitle=f"Ugly Sweater Championship - worn by {ctx.state['sweater_form']['wearer']}",
             body=chosen.description,
             badge=f"UGLINESS {ctx.state['sweater_score']}/10" if ctx.state.get("sweater_score") else "",
+            kicker="Ugly Sweater",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         version = card.version

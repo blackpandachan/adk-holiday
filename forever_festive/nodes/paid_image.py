@@ -13,6 +13,7 @@ import logging
 from google.adk import Context
 from google.genai import types
 
+from ..art_direction import UNBRANDED
 from ..images import AmbiguousImageOutcome, ImagePolicyBlock, ImageProviderError
 from ..ledger import QuotaExceeded
 from ..schemas.contracts import ArtifactReference, CreativeBrief
@@ -23,9 +24,9 @@ from ..settings import IMAGE_PRICE_USD
 log = logging.getLogger(__name__)
 
 # Live runs showed stray captions, product lettering and Olympic-style rings. Text and approved
-# marks are drawn later by the renderer, so every image prompt ends with this guard.
-NO_MARKS = ("Do not include any text, letters, numbers, captions, watermarks, logos, brand marks, "
-            "trademarks or emblems (no sports-federation rings, no team crests) anywhere in the image.")
+# marks are drawn later by the renderer, so every image prompt ends with this guard, phrased
+# positively first as Google's prompting guide recommends (see art_direction.py).
+NO_MARKS = UNBRANDED
 
 _EXT_BY_MIME = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 _MIME_BY_EXT = {v: k for k, v in _EXT_BY_MIME.items()}

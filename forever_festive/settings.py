@@ -27,12 +27,15 @@ IMAGE_PRICE_USD = {
 # Kelby's choice (2026-12-02, budget thread option "2.1 plus Lite, 8 credits"):
 # product-reference challenges use 2.1; the rest use Lite. Override per challenge with
 # FESTIVE_IMAGE_MODEL_<CHALLENGE_ID upper> (e.g. FESTIVE_IMAGE_MODEL_SNEAKER_LAB).
+# Brand refresh (2026-12-02): a side-by-side of 2 vs 2.1 on the new prompts showed 2.1 matching
+# 2 in quality, following "plain, unbranded" better, at Lite's price. So every challenge
+# now defaults to 2.1 (docs/art-direction.md, docs/gallery/v2/nb2-vs-nb21.jpg).
 DEFAULT_IMAGE_MODEL_BY_CHALLENGE = {
     "sneaker_lab": NANO_BANANA_2_1,
     "multiverse": NANO_BANANA_2_1,
-    "holiday_legends": NANO_BANANA_2_LITE,
-    "ugly_sweater": NANO_BANANA_2_LITE,
-    "snow_globe": NANO_BANANA_2_LITE,
+    "holiday_legends": NANO_BANANA_2_1,
+    "ugly_sweater": NANO_BANANA_2_1,
+    "snow_globe": NANO_BANANA_2_1,
 }
 
 
