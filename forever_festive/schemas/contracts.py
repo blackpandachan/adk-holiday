@@ -1,7 +1,8 @@
-"""Typed data contracts for every challenge workflow.
+"""Typed data contracts for the four in-scope challenges.
 
-Covers all contracts named in the workflow specs (workflows/01-09). The original
-planning kit's examples/contracts.py defined only the shared subset.
+Scope (Kelby, 2026-12-02): Santa's Sneaker Lab, PUMA Legends: Holiday Edition,
+The PUMA Multiverse and The Ugly Sweater Championship. Contracts for the other
+kit challenges were dropped; add them back only if those come into scope.
 
 Rules:
 - Images never travel through these models as bytes; use ArtifactReference.
@@ -12,22 +13,12 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-ChallengeId = Literal[
-    "sneaker_lab",
-    "ugly_sweater",
-    "holiday_legends",
-    "mascot_factory",
-    "north_pole_games",
-    "multiverse",
-    "north_pole_pictures",
-    "time_machine",
-]
-AdminChallengeId = Literal["holiday_catalog"]
+ChallengeId = Literal["sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater"]
 AspectRatio = Literal["1:1", "3:4", "4:3", "16:9", "9:16", "2:3", "3:2", "4:5", "5:4"]
+# fantasy = medieval winter festival, space = alien planet.
 Universe = Literal["gingerbread", "cyberpunk", "fantasy", "space", "arctic_expedition"]
-Era = Literal["1970s", "1980s", "1990s", "2000s", "2150"]
 
 Short = Field(max_length=80)
 Desc = Field(max_length=500)
@@ -77,10 +68,18 @@ class ProductReview(_Strict):
     issues: list[str] = Field(default_factory=list, max_length=10)
     revision_prompt: str = Field(default="", max_length=1000)
 
+    @model_validator(mode="after")
+    def _revise_needs_prompt(self) -> ProductReview:
+        # The router decides whether a revision is allowed; this only guarantees
+        # that a "revise" verdict is actionable if it is.
+        if self.status == "revise" and not self.revision_prompt.strip():
+            raise ValueError("a 'revise' review needs a revision_prompt")
+        return self
+
 
 class CreationResult(_Strict):
     creation_id: str
-    challenge_id: ChallengeId | AdminChallengeId
+    challenge_id: ChallengeId
     title: str = Short
     description: str = Field(max_length=500)
     artwork: ArtifactReference
@@ -90,7 +89,7 @@ class CreationResult(_Strict):
     fictional_label: str = "Fictional internal AI concept. Not a PUMA product."
 
 
-# ---------------------------------------------------------------- 02 ugly sweater
+# ---------------------------------------------------------------- 04 ugly sweater
 
 
 class Concept(_Strict):
@@ -104,17 +103,29 @@ class ConceptSet(_Strict):
 
 
 class ConceptSelection(_Strict):
+    """RequestInput reply. Membership in the persisted ConceptSet is checked by the
+    resume handler, which owns the pending approval record."""
+
     concept_id: str | None = None
     cancel: bool = False
 
+    @model_validator(mode="after")
+    def _exactly_one(self) -> ConceptSelection:
+        if self.cancel == (self.concept_id is not None):
+            raise ValueError("reply must either select a concept_id or cancel, not both or neither")
+        return self
 
-# ---------------------------------------------------------------- 03 holiday legends
+    def is_allowed(self, options: ConceptSet) -> bool:
+        return self.cancel or self.concept_id in {c.concept_id for c in options.concepts}
+
+
+# ---------------------------------------------------------------- 02 holiday legends
 
 
 class CharacterBrief(_Strict):
     display_name: str = Field(max_length=40)
     archetype: str = Short
-    traits: list[str] = Field(max_length=5)
+    traits: list[str] = Field(min_length=1, max_length=5)
     appearance: str = Field(max_length=400)
     signature_move: str = Short
 
@@ -122,6 +133,16 @@ class CharacterBrief(_Strict):
 class PortraitResult(_Strict):
     artwork: ArtifactReference
     used_portrait_upload: bool = False  # off until privacy approval (D09)
+    # "fallback" = controlled synthetic/placeholder art after a branch failure.
+    # A failed branch never silently regenerates (workflows/03).
+    status: Literal["generated", "fallback"] = "generated"
+    fallback_reason: str | None = Field(default=None, max_length=200)
+
+    @model_validator(mode="after")
+    def _fallback_explained(self) -> PortraitResult:
+        if (self.status == "fallback") != bool(self.fallback_reason):
+            raise ValueError("fallback_reason is required for, and only for, a fallback portrait")
+        return self
 
 
 class Stats(_Strict):
@@ -140,53 +161,17 @@ class Lore(_Strict):
     catchphrase: str = Short
 
 
-# ---------------------------------------------------------------- 04 mascot factory
+class TradingCardContent(_Strict):
+    """Output of the deterministic normalize node after the JoinNode; the Pillow
+    renderer consumes this, so the join's raw SDK shape never reaches it."""
+
+    character: CharacterBrief
+    portrait: PortraitResult
+    stats: Stats
+    lore: Lore
 
 
-class MascotBrief(_Strict):
-    name: str = Field(max_length=40)
-    species: str = Short
-    personality: str = Field(max_length=200)
-    outfit: str = Field(max_length=200)
-    ability: str = Short
-    image_prompt: str = Field(max_length=2000)
-
-
-class EditSelection(_Strict):
-    action: Literal["keep", "edit"]
-    edit_instruction: str = Field(default="", max_length=300)
-    confirm_extra_credit: bool = False
-
-
-# ---------------------------------------------------------------- 05 north pole games
-
-
-class SportBrief(_Strict):
-    category: str = Short
-    absurdity: int = Field(ge=1, le=5)
-    setting: str = Short
-    equipment_hint: str | None = Field(default=None, max_length=80)
-
-
-class SportConcept(_Strict):
-    name: str = Short
-    summary: str = Field(max_length=300)
-    requires_equipment: bool
-
-
-class EquipmentConcept(_Strict):
-    name: str = Short
-    description: str = Field(max_length=300)
-
-
-class EventBrief(_Strict):
-    sport: SportConcept
-    equipment: EquipmentConcept | None = None
-    rules: list[str] = Field(min_length=1, max_length=6)
-    poster: CreativeBrief
-
-
-# ---------------------------------------------------------------- 06 multiverse
+# ---------------------------------------------------------------- 03 multiverse
 
 
 class MultiverseBrief(_Strict):
@@ -194,65 +179,3 @@ class MultiverseBrief(_Strict):
     universe: Universe
     style: str = Short
     brief: str = Desc
-
-
-# ---------------------------------------------------------------- 07 north pole pictures
-
-
-class MovieConcept(_Strict):
-    title: str = Short
-    tagline: str = Short
-    genre: str = Short
-    synopsis: str = Field(max_length=500)
-    protagonist: str = Short
-
-
-# ---------------------------------------------------------------- 08 time machine
-
-
-class EraBrief(_Strict):
-    product_id: str
-    era: Era
-    theme: str = Short
-
-
-class ProductReference(_Strict):
-    product_id: str
-    name: str
-    category: str
-    silhouette_notes: str
-    reference_artifact: str | None = None  # approved catalog file, never a URL
-
-
-class StyleGuide(_Strict):
-    era: Era
-    palette: list[str]
-    typography_notes: str
-    photography_notes: str
-
-
-# ---------------------------------------------------------------- 09 catalog (admin)
-
-
-class CatalogSelection(_Strict):
-    entry_ids: list[str] = Field(min_length=1, max_length=50)
-    editorial_theme: str = Short
-
-
-class EditorialBrief(_Strict):
-    headline: str = Short
-    sections: list[str] = Field(max_length=10)
-    intro_copy: str = Field(max_length=800)
-    cover_prompt: str = Field(max_length=2000)
-
-
-class CoverArtifact(_Strict):
-    artwork: ArtifactReference
-
-
-class CatalogResult(_Strict):
-    catalog_id: str
-    headline: str
-    entries: list[ArtifactReference]
-    cover: ArtifactReference | None = None
-    approved_by_admin: bool = False
