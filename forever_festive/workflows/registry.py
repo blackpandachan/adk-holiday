@@ -9,7 +9,7 @@ from ..review import catalog, catalog_image
 from ..styles import ART_STYLES, PALETTES, SEASONS
 from ..cards.bosses import BOSSES
 from ..photos import public as photo_slots
-from . import (action_figure, card_pack, holiday_comic, holiday_legends, multiverse, photo_booth,
+from . import (action_figure, card_pack, holiday_comic, holiday_legends, multiverse, nice_list, photo_booth,
                snow_globe, sneaker_lab, snowball_showdown, ugly_sweater)
 
 
@@ -209,6 +209,34 @@ WORKFLOWS = [
             {"name": "style", "label": "Comic style", "type": "select", "options": _opts(holiday_comic.STYLES)},
             {"name": "cast", "label": "Cast", "type": "text", "placeholder": "a sleepy designer, a very organised PM"},
             {"name": "season", "label": "Holiday", "type": "select", "options": _opts(SEASONS)},
+        ],
+    },
+    {
+        "id": "nice_list", "module": nice_list,
+        "title": "Naughty or Nice Tribunal",
+        "tagline": "Checked twice. Calibrated once.",
+        "blurb": "Confess your year and Santa's court rules on it with the Gemini Decisions API: "
+                 "calibrated odds you are nice, your reindeer twin, your North Pole job and your "
+                 "gift shoe. Too close to call goes to Mrs. Claus on appeal. Then a gift (or "
+                 "coal) picture, Santa's letter, a certificate and a Nice-o-Meter GIF.",
+        "cost": "about 3 cents (1 image; judging is a fraction of a cent)",
+        "upload": "Optional: the defendant (you, a pet or a toy) and Exhibit A (your desk, your wrapping, the crumbs).",
+        "photos": photo_slots(nice_list.PHOTO_SLOTS),
+        "patterns": ["Gemini Decisions API: yes/no, choice and score with calibrated probabilities",
+                     "Probabilities route the graph (nice / naughty / appeal)",
+                     "Multimodal judging: photos and the generated image",
+                     "Elf QA loop: one redraw if lettering is spotted", "Generative models only for words and pictures"],
+        "steps": ["The tribunal asks gemini-decision-1 seven questions in one call",
+                  "Too close to call? Mrs. Claus hears the appeal (one more call)",
+                  "Stitch draws the gift or the coal with your gift shoe",
+                  "Frost checks the picture with the Decisions API (one redraw allowed)",
+                  "Tinsel writes Santa's letter", "Bow prints the certificate, readout and Nice-o-Meter GIF"],
+        "fields": [
+            {"name": "defendant", "label": "Defendant", "type": "text", "placeholder": "Your name, your pet's, or your team's"},
+            {"name": "department", "label": "Department", "type": "text", "placeholder": "Footwear design"},
+            {"name": "confession", "label": "Your confession", "type": "textarea",
+             "placeholder": "I ate the last gingerbread cookie, but I refilled the coffee machine and wrapped my teammate's gift."},
+            {"name": "judge", "label": "Presiding judge", "type": "select", "options": _opts(nice_list.JUDGES)},
         ],
     },
     {

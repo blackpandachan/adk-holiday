@@ -50,7 +50,7 @@ def test_adk_web_discovers_and_loads_every_app():
     apps = json.loads(res.stdout.strip().splitlines()[-1])
     expected = {"north_pole", "sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater",
                 "snow_globe", "holiday_comic", "action_figure", "card_pack", "snowball_showdown",
-                "photo_booth"}
+                "photo_booth", "nice_list"}
     assert set(apps) == expected
     # Each folder exports an App whose name matches the folder, so sessions line up in adk web.
     assert all(apps[n] == n for n in apps), apps

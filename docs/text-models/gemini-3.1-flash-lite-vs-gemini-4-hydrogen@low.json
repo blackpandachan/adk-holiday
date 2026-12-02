@@ -1,0 +1,308 @@
+[
+ {
+  "workflow": "holiday_comic",
+  "agent": "holiday_comic_writer",
+  "writes": "comic script (4 panels, lettered words)",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "title": "The Holiday Swap Mix-up",
+    "characters": "Designer: messy hair, navy blue knit sweater, holding a coffee mug. Manager: neat bob hair, bright red turtleneck, holding a clipboard.",
+    "panels": [
+     {
+      "scene": "Wide shot of the design lab decorated with twinkling lights; Designer and Manager stand by a basket of slips.",
+      "speaker": "Manager",
+      "line": "Everyone draw a name for Secret Santa!"
+     },
+     {
+      "scene": "Close-up of the Manager looking panicked as they pull a slip from the basket while the Designer looks sleepy.",
+      "speaker": "Manager",
+      "line": "Wait, I drew my own name again!"
+     },
+     {
+      "scene": "Over the shoulder shot showing the Designer pulling a stack of slips out of the basket all at once.",
+      "speaker": "Designer",
+      "line": "I think I drew the whole department."
+     },
+     {
+      "scene": "Wide shot of the pair laughing near an evergreen tree surrounded by a mountain of presents.",
+      "speaker": "Manager",
+      "line": "Well, we have plenty of wrapping paper."
+     }
+    ]
+   },
+   "seconds": 1.9,
+   "in": 542,
+   "out": 278,
+   "thinking": 0,
+   "usd": 0.00055
+  },
+  "gemini-4-hydrogen@low": {
+   "output": {
+    "title": "Secret Santa Slip-Up",
+    "characters": "Sleepy Sneaker Designer: messy dark hair, oversized green sporty knit sweater, red sneakers, giant coffee mug. Organised Product Manager: neat blonde bun, navy sporty cardigan, white sneakers, colour-coded clipboard.",
+    "panels": [
+     {
+      "scene": "Wide shot of the Footwear design studio with twinkling lights and an evergreen tree, where the Organised Product Manager holds a bowl of slips for the Sleepy Sneaker Designer.",
+      "speaker": "Organised Product Manager",
+      "line": "Everyone draw one name for Secret Santa."
+     },
+     {
+      "scene": "Close-up of the Sleepy Sneaker Designer squinting at a paper slip while clutching a giant coffee mug.",
+      "speaker": "Sleepy Sneaker Designer",
+      "line": "I drew my own name three times."
+     },
+     {
+      "scene": "Over the shoulder of the Organised Product Manager checking her clipboard as she peeks into the bowl of identical slips.",
+      "speaker": "Organised Product Manager",
+      "line": "Oops, I printed my own test sheet."
+     },
+     {
+      "scene": "Wide shot by the evergreen tree as both colleagues laugh and trade identical wrapped shoeboxes.",
+      "speaker": "Sleepy Sneaker Designer",
+      "line": "Best surprise ever: I know my size!"
+     }
+    ]
+   },
+   "seconds": 5.4,
+   "in": 923,
+   "out": 269,
+   "thinking": 598,
+   "usd": 0.00789
+  }
+ },
+ {
+  "workflow": "holiday_legends",
+  "agent": "holiday_legends_stats",
+  "writes": "card stats and ability",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "festive_spirit": 72,
+    "sleigh_speed": 98,
+    "gift_wrapping": 65,
+    "snowball_accuracy": 88,
+    "special_ability": "The Reboot Rush: Recalibrates atmospheric lights while sliding at top speed."
+   },
+   "seconds": 1.1,
+   "in": 345,
+   "out": 74,
+   "thinking": 0,
+   "usd": 0.0002
+  },
+  "gemini-4-hydrogen@low": {
+   "output": {
+    "festive_spirit": 82,
+    "sleigh_speed": 94,
+    "gift_wrapping": 78,
+    "snowball_accuracy": 88,
+    "special_ability": "Reboot Rush: Instantly clears glitches and boosts team speed for one turn."
+   },
+   "seconds": 2.9,
+   "in": 734,
+   "out": 63,
+   "thinking": 250,
+   "usd": 0.00345
+  }
+ },
+ {
+  "workflow": "holiday_legends",
+  "agent": "holiday_legends_lore",
+  "writes": "card lore",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "card_title": "The Northern Lights Reboot",
+    "origin_story": "When a cosmic glitch threatened to darken the winter skies, Comet Kowalski sprinted across the atmosphere to manually patch the celestial light show. With a single precise connection, he restored the brilliant display just in time for the New Year celebration.",
+    "catchphrase": "One quick connection, infinite light."
+   },
+   "seconds": 1.1,
+   "in": 338,
+   "out": 85,
+   "thinking": 0,
+   "usd": 0.00021
+  },
+  "gemini-4-hydrogen@low": {
+   "output": {
+    "card_title": "Comet Kowalski: The Winter Grid Guardian",
+    "origin_story": "Born during a historic winter solstice power surge, Comet Kowalski mastered the art of high-speed troubleshooting to keep seasonal celebrations online. Armed with a golden ethernet cable and a hand-knitted scarf, they sprint across icy rooftops to recalibrate the Northern Lights at a moment's notice.",
+    "catchphrase": "Have you tried turning the winter sky off and on again?"
+   },
+   "seconds": 3.7,
+   "in": 603,
+   "out": 111,
+   "thinking": 596,
+   "usd": 0.00621
+  }
+ },
+ {
+  "workflow": "ugly_sweater",
+  "agent": "ugly_sweater_judge",
+  "writes": "judge's critique and scores",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "verdicts": [
+     {
+      "concept_id": "a",
+      "ugliness": 9,
+      "comment": "The dangling coffee cups combined with glowing LED spreadsheet cells make for a beautifully chaotic office-themed eyesore."
+     },
+     {
+      "concept_id": "b",
+      "ugliness": 7,
+      "comment": "It manages to balance athletic winter spirit with total grid-based fashion confusion perfectly."
+     },
+     {
+      "concept_id": "c",
+      "ugliness": 8,
+      "comment": "The clashing teal and orange color-blocking is a bold, nostalgic disaster that I absolutely adore."
+     }
+    ],
+    "favourite": "a"
+   },
+   "seconds": 1.6,
+   "in": 396,
+   "out": 172,
+   "thinking": 0,
+   "usd": 0.00036
+  },
+  "gemini-4-hydrogen@low": {
+   "output": {
+    "verdicts": [
+     {
+      "concept_id": "a",
+      "ugliness": 9,
+      "comment": "Dangling felt coffee cups and glowing LED cells turn a Monday morning nightmare into pure holiday magic."
+     },
+     {
+      "concept_id": "b",
+      "ugliness": 8,
+      "comment": "Pixelated bobsleds racing through tangled pom-pom ribbons is a thrillingly chaotic winter sports mashup."
+     },
+     {
+      "concept_id": "c",
+      "ugliness": 8,
+      "comment": "Neon orange and teal geometric snowflakes with oversized clashing sleeves bring bold retro energy to the blizzard."
+     }
+    ],
+    "favourite": "a"
+   },
+   "seconds": 3.7,
+   "in": 742,
+   "out": 187,
+   "thinking": 299,
+   "usd": 0.00476
+  }
+ },
+ {
+  "workflow": "snow_globe",
+  "agent": "snow_globe_plaque_poet",
+  "writes": "rhyming plaque",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "title": "For the Football Team",
+    "rhyme": "We trade the turf for snow and ice,\nTo huddle up and play is nice.\nIn wooly scarves we stand so tall,\nIgnoring rules to chase the ball."
+   },
+   "seconds": 1.3,
+   "in": 380,
+   "out": 58,
+   "thinking": 0,
+   "usd": 0.00018
+  },
+  "gemini-4-hydrogen@low": {
+   "output": {
+    "title": "Snow Day Stadium",
+    "rhyme": "For the Football team, our scarves are tied,\nIn Palermo kicks we slip and slide.\nUnder floodlights bright, we sled and cheer,\nWith hot cocoa warm for all right here!"
+   },
+   "seconds": 3.6,
+   "in": 606,
+   "out": 74,
+   "thinking": 349,
+   "usd": 0.00408
+  }
+ },
+ {
+  "workflow": "action_figure",
+  "agent": "action_figure_box_copywriter",
+  "writes": "toy box copy and slogan",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "series": "Holiday Heroes Series 1",
+    "slogan": "Have you tried a belly rub?",
+    "blurb": "This tech genius fixes seasonal glitches with expert snuggles and wagging enthusiasm. No server crash can withstand a well-timed reward treat."
+   },
+   "seconds": 1.3,
+   "in": 475,
+   "out": 56,
+   "thinking": 0,
+   "usd": 0.0002
+  },
+  "gemini-4-hydrogen@low": {
+   "output": {
+    "series": "Winter Tech Heroes",
+    "slogan": "Have you tried a belly rub?",
+    "blurb": "Biscuit Blitz resets frozen sleigh systems and fetches lost passwords before the cocoa cools. When holiday servers crash, one heroic reboot saves the whole season!"
+   },
+   "seconds": 2.0,
+   "in": 728,
+   "out": 76,
+   "thinking": 207,
+   "usd": 0.00321
+  }
+ },
+ {
+  "workflow": "sneaker_lab",
+  "agent": "sneaker_lab_copywriter",
+  "writes": "launch copy",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "tagline": "Shift into gear for a festive finish.",
+    "launch_copy": "Engineered for rapid chimney descents and high-speed gift distribution. These peppermint-infused treads ensure you drift through the snow with maximum peppermint-scented precision.",
+    "drop_date": "December 24"
+   },
+   "seconds": 1.2,
+   "in": 505,
+   "out": 72,
+   "thinking": 0,
+   "usd": 0.00023
+  },
+  "gemini-4-hydrogen@low": {
+   "output": {
+    "tagline": "Sleigh the winter commute in record time.",
+    "launch_copy": "Engineered for icy rooftops and last-minute gift runs, the Frozen Shift Speedcat pairs a peppermint red felt upper with a frosted translucent mint rubber sole. This fictional concept is strictly for daydreaming, so keep your sleigh parked for now.",
+    "drop_date": "21 December"
+   },
+   "seconds": 2.9,
+   "in": 764,
+   "out": 99,
+   "thinking": 321,
+   "usd": 0.0043
+  }
+ },
+ {
+  "workflow": "nice_list",
+  "agent": "nice_list_letter",
+  "writes": "Santa's letter",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "title": "A Jolly Verdict for Biscuit",
+    "letter": "Dear Biscuit, my Nice-o-Meter read 59 percent, but after your kind acts, you scored 76 percent on appeal! As our Sleigh Mechanic, you remind me of Vixen. Since you are officially Nice, your Suede Classic gift shoes are ready. Thank you for fixing the printers and keeping the coffee flowing for the team. You are a treasure to our North Pole workshop!",
+    "ps": "Keep those gears turning and spirits bright!"
+   },
+   "seconds": 1.4,
+   "in": 523,
+   "out": 118,
+   "thinking": 0,
+   "usd": 0.00031
+  },
+  "gemini-4-hydrogen@low": {
+   "output": {
+    "title": "Official Verdict: Nice on Appeal!",
+    "letter": "Dear Biscuit, you are officially Nice on Appeal! My Nice-o-Meter read 59 percent, and your appeal hit 76 percent thanks to your coffee-making and printer-fixing kindness. You are most like Vixen—cheeky and clever! Your North Pole job is Sleigh mechanic, fixing anything with a wrench and a song. Enjoy your Suede Classic gift shoe this winter season!",
+    "ps": "P.S. The printer forgives you, and so do I!"
+   },
+   "seconds": 5.8,
+   "in": 778,
+   "out": 138,
+   "thinking": 940,
+   "usd": 0.00925
+  }
+ }
+]

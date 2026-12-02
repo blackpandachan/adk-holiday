@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
+from .decisions import Decider, FakeDecider, default_decider
 from .images import FakeImageProvider, GeminiImageProvider, ImageProvider
 from .ledger import Ledger
 from .review import FakeReviewer, GeminiReviewer, Reviewer
@@ -21,6 +22,7 @@ class Services:
     ledger: Ledger
     images: ImageProvider
     reviewer: Reviewer = field(default_factory=FakeReviewer)
+    decider: Decider = field(default_factory=FakeDecider)  # Gemini Decisions API (decisions.py)
     # Images per employee per event; the wallet is created lazily on first reserve.
     default_image_limit: int = field(default=8)
 
@@ -50,7 +52,8 @@ def default_services() -> Services:
         ledger.configure_event(max(settings.event_budget_usd, 5.0), enabled=not settings.kill_switch)
         images = FakeImageProvider()
         reviewer = FakeReviewer()
-    return Services(settings=settings, ledger=ledger, images=images, reviewer=reviewer,
+    decider = default_decider(status.mode, settings.text_model, live)
+    return Services(settings=settings, ledger=ledger, images=images, reviewer=reviewer, decider=decider,
                     default_image_limit=settings.image_credits_per_employee)
 
 

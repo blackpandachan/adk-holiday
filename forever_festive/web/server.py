@@ -63,6 +63,12 @@ def adk_web_command() -> str:
 ROLES = [
     *CARD_ROLES,
     ("intake", "Workshop desk", "Reads your order and rolls any surprises"),
+    ("tribunal", "Santa", "Verdict (Decisions API)"),
+    ("appeal", "Mrs. Claus", "Appeals court (Decisions API)"),
+    ("elf_qa", "Frost", "Image check (Decisions API)"),
+    ("gift_art", "Stitch", "Gift artist"),
+    ("coal_art", "Stitch", "Coal artist"),
+    ("_letter", "Tinsel", "Santa's letter"),
     ("look_director", "Jingle", "Look director"),
     ("stylist", "Jingle", "Edit planner"),
     ("_edit", "Stitch", "Photo editor"),
@@ -153,6 +159,8 @@ def graph_of(workflow_id: str) -> dict:
 
 
 def _short(value: Any, limit: int = 1200) -> Any:
+    if isinstance(value, dict) and "decisions" in value:  # probability bars in the web app
+        return value
     text = value if isinstance(value, str) else json.dumps(value, default=str, indent=1)
     return text if len(text) <= limit else text[:limit] + " …"
 

@@ -16,7 +16,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FAST = new URLSearchParams(location.search).has("fast"); // ?fast: quick replays (screenshots)
 
 const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮", action_figure: "🦸", holiday_comic: "💬", card_pack: "🎴", snowball_showdown: "☃️", photo_booth: "📸" };
-const ELVES = { "Workshop desk": "📋", Jingle: "🎨", Stitch: "🖌️", Tinsel: "✍️", Frost: "🧊", Bow: "🎁", You: "🙋", Join: "🔗", Elf: "🧝", Spin: "🌀" };
+const ELVES = { "Workshop desk": "📋", Jingle: "🎨", Stitch: "🖌️", Tinsel: "✍️", Frost: "🧊", Bow: "🎁", You: "🙋", Join: "🔗", Elf: "🧝", Spin: "🌀", Santa: "🎅", "Mrs. Claus": "🤶" };
 let INFO = null;
 let current = null; // { wf, runId, source, replay }
 let replayToken = 0;
@@ -355,6 +355,7 @@ function addEvent(ev) {
       progress();
       lightGraph(ev.node);
       tl.append(row(ev.who, ev.what, "", `${(ev.ms / 1000).toFixed(1)}s`));
+      if (ev.output && typeof ev.output === "object" && ev.output.decisions) tl.append(decisionBars(ev.output));
       $("#trace").append(h("details", {}, h("summary", {}, h("span", {}, `${ELVES[ev.who] || ""} ${ev.who}`), h("code", {}, ev.node), h("span", { class: "ms" }, `${(ev.ms / 1000).toFixed(1)}s`)),
         h("pre", {}, typeof ev.output === "string" ? ev.output : JSON.stringify(ev.output, null, 1))));
       break;
@@ -388,6 +389,28 @@ function addEvent(ev) {
   }
   if (!["done", "error", "ask", "result"].includes(ev.kind)) tl.append(working(current.replay ? "Replaying" : "The elves are working"));
   if (TOUR.on && current.replay) (ev.kind === "result" ? $("#result") : tl.lastElementChild)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// Gemini Decisions API answers (nice_list): every judgment with its calibrated probabilities.
+const DECISION_LABELS = { nice: "Nice list?", naughtiness: "Naughtiness", spirit: "Holiday spirit", kind_act: "A kind act?",
+  reindeer: "Reindeer twin", elf_job: "North Pole job", gift: "Gift shoe", exhibit: "Exhibit A shows", festive_look: "Dressed festive?",
+  nice_on_appeal: "Nice on appeal?", mercy: "Grounds for mercy", lettering: "Lettering in the picture?", on_brief: "On brief?", festive: "Festive?" };
+function decisionBars(out) {
+  const d = out.decisions;
+  const pct = p => `${Math.round(p * 100)}%`;
+  const label = k => (out.labels || {})[k] || k.replaceAll("_", " ");
+  const bar = (name, p, top) => h("div", { class: `dbar${top ? " dtop" : ""}` }, h("span", { class: "dname" }, name),
+    h("span", { class: "dtrack" }, h("span", { class: "dfill", style: `width:${Math.max(2, p * 100)}%` })), h("span", { class: "dpct" }, pct(p)));
+  const order = Object.keys(DECISION_LABELS);
+  const rows = Object.entries(d.answers || {}).sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([k, a]) => {
+    const probs = a.type === "noul" ? [["yes", a.p_yes], ["no", 1 - a.p_yes]] : Object.entries(a.probabilities || {}).slice(0, 3);
+    const answer = a.type === "noul" ? (a.p_yes >= 0.5 ? "yes" : "no") : a.type === "choice" ? label(a.choice) : a.level;
+    return h("div", { class: "drow" }, h("div", { class: "dq" }, h("b", {}, DECISION_LABELS[k] || k), h("span", { class: "dtype" }, a.type), h("span", { class: "dans" }, answer)),
+      probs.map(([n, p], i) => bar(label(n), p, a.type === "noul" ? (n === "yes") === (a.p_yes >= 0.5) : i === 0)));
+  });
+  return h("div", { class: "decisions" },
+    h("div", { class: "dhead" }, h("span", {}, `⚖️ ${d.model}`), h("span", {}, `${d.input_tokens} input tokens · 0 output · $${(d.usd || 0).toFixed(5)}`)),
+    rows, out.route ? h("div", { class: "droute" }, `Route → ${out.route}`, out.why ? h("small", {}, ` (${out.why})`) : "") : "");
 }
 
 function showAdkHint() {

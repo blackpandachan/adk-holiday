@@ -424,3 +424,21 @@ body[data-tour="on"] .form { opacity: .55; pointer-events: none; }
 .faq details[open] summary::after { content: "–"; }
 .faq details p { margin: 0; padding: 0 16px 16px; color: var(--muted); line-height: 1.6; }
 .faq code { color: var(--text); }
+
+/* Gemini Decisions API probability bars (Naughty or Nice Tribunal) */
+.decisions { margin: 4px 0 6px 48px; padding: 12px 14px; background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: var(--radius); display: grid; gap: 10px; animation: pop .3s ease-out; }
+.decisions .dhead { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-family: var(--label); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
+.decisions .drow { display: grid; gap: 3px; }
+.decisions .dq { display: flex; gap: 8px; align-items: baseline; font-size: 14px; }
+.decisions .dtype { font-family: var(--label); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border: 1px solid var(--line); padding: 0 5px; border-radius: 3px; }
+.decisions .dans { margin-left: auto; color: var(--red2); font-weight: 700; text-align: right; }
+.dbar { display: grid; grid-template-columns: minmax(70px, 150px) 1fr 42px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.dbar .dname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dbar .dtrack { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.dbar .dfill { display: block; height: 100%; background: #55555d; border-radius: 4px; transition: width .6s ease-out; }
+.dbar.dtop { color: var(--text); }
+.dbar.dtop .dfill { background: linear-gradient(90deg, var(--red), var(--gold)); }
+.dbar .dpct { text-align: right; font-variant-numeric: tabular-nums; }
+.decisions .droute { font-family: var(--label); font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--text); }
+.decisions .droute small { text-transform: none; color: var(--muted); letter-spacing: 0; }
+@media (max-width: 600px) { .decisions { margin-left: 0; } }

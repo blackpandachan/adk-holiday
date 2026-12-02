@@ -46,5 +46,11 @@
   "cover": "demos/photo_booth/before-after-1.jpg",
   "art": "demos/photo_booth/edit-1.jpg",
   "title": "Sleigh Ride Desk"
+ },
+ "nice_list": {
+  "run": "demos/nice_list/run.json",
+  "cover": "demos/nice_list/certificate.jpg",
+  "art": "demos/nice_list/verdict.jpg",
+  "title": "A Very Biscuit Verdict"
  }
 }
