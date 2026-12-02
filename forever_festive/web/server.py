@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from google.adk.agents.run_config import RunConfig
@@ -63,6 +63,8 @@ ROLES = [
     *CARD_ROLES,
     ("intake", "Workshop desk", "Reads your order and rolls any surprises"),
     ("look_director", "Jingle", "Look director"),
+    ("stylist", "Jingle", "Edit planner"),
+    ("_edit", "Stitch", "Photo editor"),
     ("figure_designer", "Jingle", "Toy designer"),
     ("director", "Jingle", "Creative director"),
     ("designer", "Jingle", "Designer"),
@@ -219,14 +221,17 @@ class Workshop:
                                             artifact_service=self.artifacts)
         return self.runners[workflow]
 
-    async def start(self, workflow: str, form: dict, upload: tuple[bytes, str] | None) -> Run:
+    async def start(self, workflow: str, form: dict,
+                    uploads: "list[tuple[bytes, str]] | tuple[bytes, str] | None" = None) -> Run:
         runner = self.runner(workflow)
         session = await self.sessions.create_session(app_name=workflow, user_id=USER)
         run = Run(id=session.id, workflow=workflow, session_id=session.id, form=form)
         self.runs[run.id] = run
         parts = [types.Part(text=json.dumps(form))]
-        if upload:
-            parts.append(types.Part.from_bytes(data=upload[0], mime_type=upload[1]))
+        if isinstance(uploads, tuple):
+            uploads = [uploads]
+        for data, mime in uploads or []:
+            parts.append(types.Part.from_bytes(data=data, mime_type=mime))
         msg = types.Content(role="user", parts=parts)
         run.task = asyncio.create_task(self._drive(run, runner, msg))
         return run
@@ -382,25 +387,39 @@ def create_app(model_for=None, persist: bool | None = None) -> FastAPI:
         return json.loads(f.read_text())
 
     @app.post("/api/runs")
-    async def start(workflow: str = Form(...), form: str = Form("{}"),
-                    photo: UploadFile | None = File(None)):
-        if workflow not in {w["id"] for w in WORKFLOWS}:
+    async def start(request: Request):
+        # Multipart: workflow, form (JSON) and photos. Each photo field is photo_<slot>, e.g.
+        # photo_star, photo_place (forever_festive/photos.py); a plain "photo" is the first slot.
+        fields = await request.form()
+        workflow = str(fields.get("workflow") or "")
+        wf = next((w for w in WORKFLOWS if w["id"] == workflow), None)
+        if wf is None:
             raise HTTPException(404, "Unknown workflow")
         try:
-            data = json.loads(form)
+            data = json.loads(str(fields.get("form") or "{}"))
             assert isinstance(data, dict)
         except (ValueError, AssertionError):
             raise HTTPException(400, "form must be a JSON object")
-        data = {k: v for k, v in data.items() if v not in ("", None, [])}
-        upload = None
-        if photo is not None and photo.filename:
-            body = await photo.read()
+        data = {k: v for k, v in data.items() if v not in ("", None, []) and k != "photos"}
+        slots = [s["role"] for s in wf.get("photos") or []]
+        uploads: list[tuple[str, bytes, str]] = []
+        for key, value in fields.multi_items():
+            if not (key == "photo" or key.startswith("photo_")) or not getattr(value, "filename", None):
+                continue
+            role = key[len("photo_"):] if key.startswith("photo_") else (slots[0] if slots else "")
+            if slots and role not in slots:
+                raise HTTPException(400, f"Unknown photo slot {role!r}")
+            body = await value.read()
             if len(body) > 7 * 1024 * 1024:
                 raise HTTPException(413, "Photo is larger than 7 MB")
-            if photo.content_type not in ("image/png", "image/jpeg", "image/webp"):
+            if value.content_type not in ("image/png", "image/jpeg", "image/webp"):
                 raise HTTPException(415, "Use a PNG, JPEG or WebP photo")
-            upload = (body, photo.content_type)
-        run = await shop.start(workflow, data, upload)
+            uploads.append((role, body, value.content_type))
+        if len({r for r, _, _ in uploads}) != len(uploads):
+            raise HTTPException(400, "One photo per slot")
+        if slots and uploads:
+            data["photos"] = [r for r, _, _ in uploads]  # tells the workflow which slot is which
+        run = await shop.start(workflow, data, [(b, m) for _, b, m in uploads])
         return {"run_id": run.id}
 
     def get_run(run_id: str) -> Run:

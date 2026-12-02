@@ -8,9 +8,9 @@ from __future__ import annotations
 from ..review import catalog
 from ..styles import ART_STYLES, PALETTES, SEASONS
 from ..cards.bosses import BOSSES
-from . import (action_figure, card_pack, holiday_comic, holiday_legends, multiverse, snow_globe,
-               sneaker_lab, snowball_showdown,
-               ugly_sweater)
+from ..photos import public as photo_slots
+from . import (action_figure, card_pack, holiday_comic, holiday_legends, multiverse, photo_booth,
+               snow_globe, sneaker_lab, snowball_showdown, ugly_sweater)
 
 
 def _opts(d) -> list[str]:
@@ -29,7 +29,8 @@ WORKFLOWS = [
         "blurb": "Design a limited-edition holiday sneaker on a real silhouette, then get a mini "
                  "campaign: hero shot, two more colorways, a product name, launch copy and a poster.",
         "cost": "about 10 to 14 cents (3 to 4 images)",
-        "upload": "Attach a photo of any shoe to design on it instead.",
+        "upload": "Optional: any shoe to design on, and an inspiration photo to borrow colours from.",
+        "photos": photo_slots(sneaker_lab.PHOTO_SLOTS),
         "patterns": ["Reference-image conditioning", "Multimodal review loop (max one revision)",
                      "Parallel fan-out: 2 colorways + copywriter", "JoinNode", "Deterministic poster"],
         "steps": ["Jingle writes the creative brief", "Stitch renders the hero shoe on the reference",
@@ -46,13 +47,36 @@ WORKFLOWS = [
         ],
     },
     {
+        "id": "photo_booth", "module": photo_booth,
+        "title": "Elf Photo Booth",
+        "tagline": "Your photo. Our elves. One festive edit.",
+        "blurb": "Upload any photo (your pet, your desk, a team picture, or something you made "
+                 "here) and give it a festive edit: Santa hats, snow, gingerbread, a North Pole "
+                 "backdrop, or your own words. Add up to two more photos to blend them in.",
+        "cost": "about 3 cents per edit (1 image)",
+        "upload": "Start with the photo to edit. Add up to two more to blend in (a pet, a person, a hat).",
+        "photos": photo_slots(photo_booth.PHOTO_SLOTS),
+        "patterns": ["Image editing with Nano Banana", "Multi-image composition",
+                     "Labelled reference images", "Keeps the input's aspect ratio",
+                     "Multi-turn edits (adk web: send another message)"],
+        "steps": ["Jingle turns your request into a precise edit instruction",
+                  "Stitch edits the photo, blending in any extra photos",
+                  "Bow lays out the before / after page and the wipe GIF"],
+        "fields": [
+            {"name": "edit", "label": "Festive edit", "type": "select", "options": _opts(photo_booth.EDITS)},
+            {"name": "instruction", "label": "Or say it yourself", "type": "textarea",
+             "placeholder": "Put my dog in a tiny sleigh on my desk, pulled by staplers"},
+        ],
+    },
+    {
         "id": "holiday_legends", "module": holiday_legends,
         "title": "Holiday Trading Cards",
         "tagline": "Every employee is a limited edition.",
         "blurb": "Become a collectible holiday legend: archetype, fantasy stats, special ability, "
                  "backstory and a card with a random rarity from Common to Mythic.",
         "cost": "about 3 cents (1 image)",
-        "upload": "Attach a selfie, your pet or a toy to star on the card (stays on your machine).",
+        "upload": "Optional: you, your pet or a toy as the star, a sidekick, and a place as the setting. Photos stay on your machine.",
+        "photos": photo_slots(holiday_legends.PHOTO_SLOTS),
         "patterns": ["Parallel fan-out: portrait | stats | lore", "JoinNode", "Artifact assembly",
                      "Optional multimodal input"],
         "steps": ["Jingle designs your character", "In parallel: Stitch paints the portrait, Tinsel "
@@ -73,7 +97,8 @@ WORKFLOWS = [
         "blurb": "Send a product into a gingerbread kingdom, a cyberpunk Christmas, an underwater "
                  "reef or a 16-bit video game, keeping it recognisable.",
         "cost": "about 3 cents (1 image)",
-        "upload": "Attach a photo of any product to send it through the portal.",
+        "upload": "Optional: any product to send through the portal, and a place to rebuild in that universe.",
+        "photos": photo_slots(multiverse.PHOTO_SLOTS),
         "patterns": ["Deterministic routing to one of 12 universe directors", "Reference image edit",
                      "Product-fidelity review"],
         "steps": ["The router picks exactly one universe director", "Stitch edits the product into "
@@ -91,7 +116,8 @@ WORKFLOWS = [
         "blurb": "Three designers pitch outrageous sweaters at once, Frost scores the ugliness, "
                  "you pick the winner, and it gets knitted onto a corgi, a yeti or a mannequin.",
         "cost": "about 3 cents (1 image, only after you pick)",
-        "upload": None,
+        "upload": "Optional: you, your pet or a toy to model the winning sweater.",
+        "photos": photo_slots(ugly_sweater.PHOTO_SLOTS),
         "patterns": ["Parallel concept generation", "JoinNode", "LLM judge",
                      "Human-in-the-loop RequestInput", "Nothing spent before you choose"],
         "steps": ["Three designers sketch in parallel", "Frost scores each for ugliness",
@@ -111,7 +137,8 @@ WORKFLOWS = [
         "blurb": "Put your favorite product (or anything you photograph) in a snow globe with a "
                  "tiny scene, figurines and an engraved rhyme on the base.",
         "cost": "about 3 cents (1 image)",
-        "upload": "Attach a photo of a product, a pet or a toy to put in the globe.",
+        "upload": "Optional: a product for the centre, people or pets as figurines, and a place for the diorama.",
+        "photos": photo_slots(snow_globe.PHOTO_SLOTS),
         "patterns": ["Parallel agents feeding one image", "JoinNode", "Reference image"],
         "steps": ["In parallel: Stitch designs the miniature set, Tinsel writes the plaque rhyme",
                   "Stitch makes the globe", "Bow engraves the card"],
@@ -130,7 +157,8 @@ WORKFLOWS = [
         "blurb": "Turn yourself, a teammate or your dog into a boxed collectible figure with three "
                  "accessories about the job, a slogan starburst and a back-of-box story.",
         "cost": "about 3 cents (1 image)",
-        "upload": "Attach a selfie, a pet or a toy to be the figure (stays on your machine).",
+        "upload": "Optional: you, a pet or a toy as the figure, and a real object to shrink into an accessory.",
+        "photos": photo_slots(action_figure.PHOTO_SLOTS),
         "patterns": ["Parallel fan-out: toy designer | box copywriter", "JoinNode",
                      "Structured outputs into one prompt", "Text in image", "Optional multimodal input"],
         "steps": ["In parallel: Jingle designs the figure and accessories, Tinsel writes the box",
@@ -150,7 +178,8 @@ WORKFLOWS = [
         "blurb": "A four-panel comic about your team's holidays: a cartoonist writes the script, "
                  "an art director sets the look, and the model draws and letters the whole page.",
         "cost": "about 3 cents (1 image)",
-        "upload": None,
+        "upload": "Optional: up to three photos (colleagues with their OK, pets, toys) drawn as the same characters in every panel.",
+        "photos": photo_slots(holiday_comic.PHOTO_SLOTS),
         "patterns": ["Parallel fan-out: writer | look director", "JoinNode",
                      "Structured script into one deterministic prompt", "Text rendering",
                      "Panel-by-panel GIF from one image"],
@@ -229,7 +258,7 @@ ADVENT = [
     (15, "Boxed action figure", "action_figure", {"packaging": "80s retro"}),
     (16, "Underwater holidays", "multiverse", {"universe": "underwater"}),
     (17, "Open a pixel-art card pack", "card_pack", {"pack": "booster", "art_style": "pixel art"}),
-    (18, "A shoe in a snow globe", "sneaker_lab", {"scene": "snow globe", "palette": "frosted"}),
+    (18, "Santa hat for your pet", "photo_booth", {"edit": "santa hat"}),
     (19, "16-bit holiday level", "multiverse", {"universe": "retro_game"}),
     (20, "Snowball fight with Krampus", "snowball_showdown", {"opponent": "krampus"}),
     (21, "Winter solstice globe", "snow_globe", {"season": "winter solstice", "scene": "forest"}),

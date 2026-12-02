@@ -18,6 +18,7 @@ from ..images import AmbiguousImageOutcome, ImagePolicyBlock, ImageProviderError
 from ..ledger import QuotaExceeded
 from ..schemas.contracts import ArtifactReference, CreativeBrief
 from ..outputs import save_output
+from ..photos import References
 from ..services import get_services
 from ..settings import IMAGE_PRICE_USD
 
@@ -62,12 +63,21 @@ async def generate_artwork(
     slot: str = "artwork",
     attempt: int = 1,
     challenge_id: str,
-    references: list[types.Part] | None = None,
+    references: "list[types.Part] | References | None" = None,
+    reference_labels: list[str] | None = None,
     marks: str = NO_MARKS,
+    keep_aspect: bool = False,
 ) -> ArtifactReference:
     """One paid image, settled in the ledger. `marks` is the brand guard appended to the
     prompt; workflows that print their own words in the image (comics, toy boxes) pass
-    TEXT_ONLY_MARKS so the quoted words are allowed but logos still are not."""
+    TEXT_ONLY_MARKS so the quoted words are allowed but logos still are not.
+
+    `references` is a list of image parts (labelled as approved product references) or a
+    photos.References with its own labels. `keep_aspect` sends no aspect ratio, so an edit
+    keeps the shape of the input photo."""
+    if isinstance(references, References):
+        reference_labels = references.labels
+        references = references.parts or None
     svc = get_services()
     model = svc.settings.image_model_for(challenge_id)
     key = operation_key(ctx, slot, attempt)
@@ -94,8 +104,9 @@ async def generate_artwork(
     svc.ledger.mark_dispatched(key)
     try:
         result = await svc.images.generate(
-            prompt=f"{brief.image_prompt.strip()} {marks}", aspect_ratio=brief.aspect_ratio, model=model,
-            operation_key=key, references=references,
+            prompt=f"{brief.image_prompt.strip()} {marks}",
+            aspect_ratio=None if keep_aspect else brief.aspect_ratio, model=model,
+            operation_key=key, references=references, reference_labels=reference_labels,
         )
     except ImagePolicyBlock as e:
         svc.ledger.billed_failure(key, f"policy_block: {e}")

@@ -40,5 +40,11 @@
   "cover": "demos/multiverse/card.jpg",
   "title": "Iced Speed Circuit",
   "art": "demos/multiverse/hero.jpg"
+ },
+ "photo_booth": {
+  "run": "demos/photo_booth/run.json",
+  "cover": "demos/photo_booth/before-after-1.jpg",
+  "art": "demos/photo_booth/edit-1.jpg",
+  "title": "Sleigh Ride Desk"
  }
 }

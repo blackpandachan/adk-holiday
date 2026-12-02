@@ -8,9 +8,9 @@ const FIELD_HINTS = {
   art_style: "The look of the picture, from sports campaign photo to claymation or comic book.",
   department: "Your team. It shows up on the card and gives the writers something to riff on.",
   description: "Optional. A sentence in your own words. Jingle folds it into the creative brief.",
-  product_id: "A real PUMA silhouette from the catalog. Attach a photo below to use any product instead.",
+  product_id: "A real PUMA silhouette from the catalog. Leave it empty and add a product photo below to use any product instead.",
   // Design Studio
-  "sneaker_lab.product_id": "The real silhouette Stitch designs on. Attach your own shoe photo below to use that instead.",
+  "sneaker_lab.product_id": "The real silhouette Stitch designs on. Leave it empty and add your own shoe photo below to use that instead.",
   "sneaker_lab.scene": "Where the hero shot is staged: a stadium, a rooftop, a sled track and more.",
   "sneaker_lab.campaign": "Adds two colorway edits, Tinsel's launch copy, a poster and a 360 spin (3 more images, about 9 cents).",
   // Trading Cards
@@ -44,12 +44,15 @@ const FIELD_HINTS = {
   collector: "Your name in the binder and on cards you trade.",
   opponent: "A North Pole Boss, or a card file a coworker sent you.",
   card_id: "Which of your cards fights. Empty picks your strongest.",
+  // Photo Booth
+  edit: "A ready-made festive edit: Santa hats, snow, gingerbread, a North Pole backdrop and more. Ignored if you write your own below.",
+  instruction: "Your own edit in plain words, like 'put my dog in a sleigh on my desk'. Jingle turns it into a precise instruction that keeps everything else the same.",
 };
 
 const UI_HINTS = {
   make: "Runs the workflow for real with your key: makes the images and saves everything to your output folder.",
   demo: "Replays a recorded real run. No key needed and nothing is billed.",
-  photo: "Optional. Sent to the model as the reference image and saved only in your local output folder.",
+  photo: "Optional. Each tile is one image the model sees, labelled with its job (the star, the place, a sidekick) and what to keep. Saved only in your local output folder.",
   behind: "The ADK pattern, the steps, and the structured output of every node in this run.",
   graph: "The workflow's real ADK graph. Red: finished. Gold: running next. Dashed: a loop back.",
 };

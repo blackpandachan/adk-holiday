@@ -1,0 +1,26 @@
+/* Photo slots (photos.js): one tile per image the workflow can take as context. */
+.photo-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.photo-slots[hidden] { display: none; }
+.ph-tile {
+  position: relative; display: grid; align-content: end; gap: 2px; min-height: 132px; padding: 10px;
+  border: 1px dashed var(--line); background: #0b0b0c; cursor: pointer; overflow: hidden;
+  transition: border-color .15s, background .15s;
+}
+.ph-tile:hover, .ph-tile.drag, .ph-tile:focus-within { border-color: var(--red); background: #e4002b10; }
+.ph-tile.filled { border-style: solid; border-color: var(--red); }
+.ph-tile[data-error]::after {
+  content: attr(data-error); position: absolute; inset: auto 0 0 0; background: var(--red); color: #fff;
+  font-size: 12px; padding: 4px 8px;
+}
+.ph-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph-tile.filled .ph-label, .ph-tile.filled .ph-hint { position: relative; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.ph-tile.filled .ph-plus, .ph-tile.filled .ph-hint { display: none; }
+.ph-plus { position: absolute; top: 6px; left: 10px; font-family: var(--display); font-size: 28px; color: var(--red); }
+.ph-label { font-family: var(--label); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--white); }
+.ph-hint { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.ph-clear {
+  position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; padding: 0; border-radius: 50%;
+  border: 0; background: #000c; color: #fff; cursor: pointer; font-size: 13px;
+}
+.ph-clear[hidden] { display: none; }
+.edit-booth { margin-top: 4px; }

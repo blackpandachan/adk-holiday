@@ -25,9 +25,12 @@ from ..schemas.contracts import (ArtifactReference, LlmOutput, Concept, ConceptS
 from ..styles import SEASONS, SURPRISE, rng_for
 from ..styles import pick as pick_option
 from ..art_direction import CARD_FRAMING, director_rules
+from ..photos import WEARER, extract_photos, load_references, save_photos, state_key
 from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
 
 CHALLENGE = "ugly_sweater"
+PHOTO_SLOTS = [WEARER]  # you, your pet or a toy models the winning sweater (an image edit)
+PHOTO_WEARER = "the person, pet or toy in the attached photo (keep them recognisable)"
 SLOTS = ("a", "b", "c")
 # Each run deals three of these to the designers, so the options really differ.
 ANGLE_DECK = [
@@ -112,9 +115,10 @@ def _parse_reply(raw: Any) -> ConceptSelection | None:
 def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Workflow:
     p = name
 
-    def intake(ctx: Context, node_input: Any):
+    async def intake(ctx: Context, node_input: Any):
         try:
             form = parse_form(node_input, SweaterForm)
+            photos = extract_photos(node_input, PHOTO_SLOTS)
         except ValueError as e:
             yield Event(message=f"{e} Nothing was generated or spent.", route="invalid")
             return
@@ -125,7 +129,11 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "wearer": pick_option(form.wearer, WEARERS, rnd),
         })
         angles = rnd.sample(ANGLE_DECK, 3)
+        if photos:
+            form = form.model_copy(update={"wearer": "your star"})
         state = {"sweater_form": form.model_dump()}
+        if photos:
+            state[state_key(CHALLENGE)] = await save_photos(ctx, CHALLENGE, photos)
         state.update({f"sweater_angle_{slot}": a for slot, a in zip(SLOTS, angles)})
         yield Event(message=f"Three designers are sketching {form.style} sweaters for {form.wearer}, "
                             f"theme: {form.theme}.", state=state)
@@ -217,7 +225,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         form = ctx.state["sweater_form"]
         yield Event(output=chosen.model_dump_json(), route="selected", state={
             "sweater_choice": chosen.model_dump(),
-            "sweater_wearer_text": WEARERS.get(form["wearer"], form["wearer"]),
+            "sweater_wearer_text": (PHOTO_WEARER if form["wearer"] == "your star"
+                                    else WEARERS.get(form["wearer"], form["wearer"])),
             "sweater_knit_text": KNITS.get(form["style"], form["style"]),
             "sweater_score": verdicts[chosen.concept_id].ugliness if chosen.concept_id in verdicts else None,
         })
@@ -243,7 +252,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         brief = as_model(node_input, CreativeBrief)
         chosen = Concept.model_validate(ctx.state["sweater_choice"])
         try:
-            ref = await generate_artwork(ctx, brief, slot="sweater", challenge_id=CHALLENGE)
+            ref = await generate_artwork(ctx, brief, slot="sweater", challenge_id=CHALLENGE,
+                                         references=await load_references(ctx, CHALLENGE, PHOTO_SLOTS))
         except FriendlyStop as e:
             yield Event(message=str(e))
             return

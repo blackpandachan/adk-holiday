@@ -27,10 +27,11 @@ from ..art_direction import CARD_FRAMING
 from ..cards import binder
 from ..cards.fx import holo_for, render_record, reveal_gif
 from ..cards.game import balance_stats, house_for
-from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
-                     make_agent, parse_form)
+from ..photos import PLACE, SIDEKICK, STAR, extract_photos, has, load_references, save_photos, state_key
+from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
 
 CHALLENGE = "holiday_legends"
+PHOTO_SLOTS = [STAR, SIDEKICK, PLACE]  # star of the card, a pet riding along, the setting
 
 
 ARCHETYPES = {
@@ -71,7 +72,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     async def intake(ctx: Context, node_input: Any):
         try:
             form = parse_form(node_input, LegendsForm)
-            upload = extract_upload(node_input)
+            photos = extract_photos(node_input, PHOTO_SLOTS)
         except ValueError as e:
             yield Event(message=f"{e} Nothing was generated or spent.", route="invalid")
             return
@@ -85,17 +86,18 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         })
         rarity = rnd.choices([r for r, _ in RARITIES], weights=[w for _, w in RARITIES])[0]
         state = {"legends_form": form.model_dump(), "legends_rarity": rarity}
-        if upload is not None:
-            blob = upload.inline_data
-            ref = await save_output(ctx, CHALLENGE, f"your-star.{UPLOAD_MIME[blob.mime_type]}",
-                                    blob.data, blob.mime_type)
-            state["legends_upload"] = ref.model_dump()
+        if photos:
+            state[state_key(CHALLENGE)] = await save_photos(ctx, CHALLENGE, photos)
+        used = {"star": "starring your photo", "sidekick": "with your sidekick",
+                "place": "set in your place"}
+        extra = ", ".join(used[r] for r in used if r in photos)
         yield Event(message=(f"Drawing a {rarity} card: {form.archetype}, {form.art_style} style, "
-                             f"{form.season}." + (" Starring your photo." if upload else "")),
+                             f"{form.season}." + (f" Composing your photos: {extra}." if extra else "")),
                     state=state)
         brief_in = {**form.model_dump(), "archetype_flavour": ARCHETYPES.get(form.archetype, ""),
                     "season_flavour": SEASONS.get(form.season, form.season),
-                    "has_photo_star": upload is not None}
+                    "has_photo_star": "star" in photos, "has_photo_sidekick": "sidekick" in photos,
+                    "has_photo_place": "place" in photos}
         yield Event(output=json.dumps(brief_in), route="ok")
 
     director = make_agent(
@@ -112,7 +114,10 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "their department if given. Name concrete garments, colours and materials, and the "
             "setting: a stadium, track, slope or rooftop that fits the season. If has_photo_star is true, the star is the person, pet or "
             "toy in an attached photo: describe their outfit and pose, never their body, age or "
-            "other personal traits."
+            "other personal traits. If has_photo_sidekick is true, a pet, toy or mascot from "
+            "another photo appears beside them: give it a matching festive accessory and a pose. "
+            "If has_photo_place is true, the setting is the photographed place (an office, a "
+            "street, a home) dressed for the season instead of a stadium."
         ),
     )
 
@@ -120,9 +125,18 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     async def portrait(ctx: Context, node_input: Any) -> dict:
         brief = as_model(node_input, CharacterBrief)
         form = ctx.state["legends_form"]
-        star = ("The star is the subject of the reference photo (Image 1): keep their face and "
-                "likeness clearly recognisable, stylised in the art style, dressed and posed as "
-                "described. " if ctx.state.get("legends_upload") else "")
+        refs = await load_references(ctx, CHALLENGE, PHOTO_SLOTS)
+        star = ""
+        if has(ctx.state, CHALLENGE, "star"):
+            star += (f"The star is the subject of Image {refs.index_of('The STAR')}: keep their face "
+                     "and likeness clearly recognisable, stylised in the art style, dressed and "
+                     "posed as described. ")
+        if has(ctx.state, CHALLENGE, "sidekick"):
+            star += (f"The sidekick from Image {refs.index_of('The SIDEKICK')} is in the shot "
+                     "beside the legend, in the same art style. ")
+        if has(ctx.state, CHALLENGE, "place"):
+            star += (f"The setting is the place in Image {refs.index_of('The PLACE')}, "
+                     "recognisable but dressed for the holiday. ")
         art = CreativeBrief(
             title=brief.display_name,
             description=brief.archetype,
@@ -138,11 +152,6 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             visual_style=form["art_style"][:120],
             aspect_ratio="4:5",
         )
-        upload = ctx.state.get("legends_upload")
-        refs = None
-        if upload:
-            part = await ctx.load_artifact(upload["filename"], version=upload["version"])
-            refs = [part] if part is not None else None
         try:
             ref = await generate_artwork(ctx, art, slot="portrait", challenge_id=CHALLENGE,
                                          references=refs)

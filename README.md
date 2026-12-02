@@ -21,6 +21,21 @@ These are the recorded demos: one real run of each workflow on Nano Banana 2.1 (
 about 37 cents), made by `scripts/record_demos.py`. More in [docs/gallery](docs/gallery/README.md);
 the art direction is in [docs/art-direction.md](docs/art-direction.md).
 
+## New: your photos, image edits and multi-image composition
+
+| Elf Photo Booth: edit any photo | Your corgi, your office, one trading card | Edit it again |
+|---|---|---|
+| ![Before and after](docs/gallery/photos/booth-santa-hat-before-after-1.jpg) | ![Corgi card](docs/gallery/photos/legends-corgi-office-card.jpg) | ![Edited again](docs/gallery/photos/booth-santa-hat-again-edit-1.jpg) |
+
+Nano Banana 2 and 2.1 take images as context, so the workshop does too. Every workflow that
+makes a picture has photo tiles (the star, a sidekick, a place, a product, an inspiration),
+and each photo reaches the model labelled with its job and what to keep, the pattern from
+Google's consistent-imagery notebook. The new **Elf Photo Booth** (`photo_booth`) edits your
+own photo (Santa hats, snow, gingerbread, a North Pole backdrop, or your own words), blends in
+up to two more photos, keeps the photo's shape, and can edit its own result again. Every
+result in the workshop has an **Edit in Photo Booth** button. More in
+[docs/gallery/photos](docs/gallery/README.md#your-photos-edits-and-composition).
+
 ## New: Holiday Legends, the card game
 
 ![Pack opening](docs/gallery/cards/pack-opening.gif)
@@ -39,13 +54,14 @@ replay GIFs, all local. Open **🃏 Holiday Legends card game** in the workshop
 
 | Workflow | What you get | ADK pattern shown | Images | Image model |
 |---|---|---|---|---|
-| North Pole Design Studio (`sneaker_lab`) | holiday sneaker on a real silhouette, two more colorways, launch copy, a campaign poster | reference image, multimodal review loop (max one revision), parallel fan-out, `JoinNode` | 3-4 | Nano Banana 2.1 |
-| Holiday Trading Cards (`holiday_legends`) | you (or your pet) as a collectible card: archetype like Spreadsheet Elf, stats, lore, random rarity | parallel portrait / stats / lore + `JoinNode`, optional photo | 1 | Nano Banana 2.1 |
-| The PUMA Multiverse (`multiverse`) | a product in one of 12 universes (gingerbread, cyberpunk, underwater, 16-bit game...) | deterministic routing to one of 12 directors, image edit, fidelity review | 1 | Nano Banana 2.1 |
-| Ugly Sweater Championship (`ugly_sweater`) | three designers pitch, Frost judges, you pick, it gets knitted onto a corgi, yeti or robot | parallel concepts, LLM judge, human-in-the-loop `RequestInput` | 1 | Nano Banana 2.1 |
-| Snow Globe Maker (`snow_globe`) | a product (or your photo) in a snow globe with figurines and an engraved rhyme, plus a shake GIF | parallel agents feeding one image, reference image | 1 | Nano Banana 2.1 |
-| Holiday Action Figure (`action_figure`) | you, a teammate or your dog as a boxed 1:12 collectible with three job accessories, plus an unboxing GIF | parallel toy designer and box copywriter, structured outputs into one prompt, text in the image, optional photo | 1 | Nano Banana 2.1 |
-| Office Holiday Comic (`holiday_comic`) | a four-panel comic about your team, lettered by the model, plus a panel-by-panel GIF | parallel writer and look director, structured script into one deterministic prompt, text rendering | 1 | Nano Banana 2.1 |
+| North Pole Design Studio (`sneaker_lab`) | holiday sneaker on a real silhouette, two more colorways, launch copy, a campaign poster | reference image, multimodal review loop (max one revision), parallel fan-out, `JoinNode`, photos: shoe, inspiration | 3-4 | Nano Banana 2.1 |
+| Holiday Trading Cards (`holiday_legends`) | you (or your pet) as a collectible card: archetype like Spreadsheet Elf, stats, lore, random rarity | parallel portrait / stats / lore + `JoinNode`, photos: star, sidekick, place | 1 | Nano Banana 2.1 |
+| The PUMA Multiverse (`multiverse`) | a product in one of 12 universes (gingerbread, cyberpunk, underwater, 16-bit game...) | deterministic routing to one of 12 directors, image edit, fidelity review, photos: product, place | 1 | Nano Banana 2.1 |
+| Ugly Sweater Championship (`ugly_sweater`) | three designers pitch, Frost judges, you pick, it gets knitted onto a corgi, yeti or robot | parallel concepts, LLM judge, human-in-the-loop `RequestInput`, photo: who wears it | 1 | Nano Banana 2.1 |
+| Snow Globe Maker (`snow_globe`) | a product (or your photo) in a snow globe with figurines and an engraved rhyme, plus a shake GIF | parallel agents feeding one image, photos: product, figurines, place | 1 | Nano Banana 2.1 |
+| Holiday Action Figure (`action_figure`) | you, a teammate or your dog as a boxed 1:12 collectible with three job accessories, plus an unboxing GIF | parallel toy designer and box copywriter, structured outputs into one prompt, text in the image, photos: star, accessory | 1 | Nano Banana 2.1 |
+| Office Holiday Comic (`holiday_comic`) | a four-panel comic about your team, lettered by the model, plus a panel-by-panel GIF | parallel writer and look director, structured script into one deterministic prompt, text rendering, photos: up to 3 cast members | 1 | Nano Banana 2.1 |
+| Elf Photo Booth (`photo_booth`) | your photo with a festive edit (preset or your words), other photos blended in, a before/after page and a wipe GIF; edit again as often as you like | image editing, multi-image composition, labelled references, multi-turn edits in `adk web` | 1 per edit | Nano Banana 2.1 |
 | Card Pack (`card_pack`) | three Holiday Legends cards into your binder, flip-reveal and pack GIFs | rolls before any model call, one structured call writes 3 cards, parallel image fan-out, `JoinNode` | 3 | Nano Banana 2.1 |
 | Snowball Showdown (`snowball_showdown`) | a best-of-three card battle with commentary and a replay GIF | graph loop (routed back-edge), `RequestInput` each round, agent opponent, seeded rules | 0 | none |
 
@@ -92,9 +108,10 @@ Using Google Cloud instead of an API key: `gcloud auth application-default login
   a real ADK session: the page shows the `adk web` command that opens the same sessions in ADK's
   dev UI (events, state, graph and artifacts), and each saved run links straight to its session
   there (`/dev-ui/?app=…&session=…`).
-- **Your photo**: Design Studio, Trading Cards, Action Figure, Multiverse and Snow Globe accept an
-  optional photo (a shoe, a product, your pet or a selfie). It is sent to the model as the
-  reference image and saved only in your local output folder.
+- **Your photos**: one optional tile per image the workflow can use (the star, a sidekick, a
+  place, a product, figurines, cast members...). Each is sent to the model labelled with its job
+  and saved only in your local output folder. **Elf Photo Booth** edits a photo, and every result
+  has an **Edit in Photo Booth** button to keep refining it.
 - **Gallery**: everything you have made on this computer.
 - **Card game**: the Holiday Legends binder, packs and Snowball Showdown (`/cards.html`).
 - Deep links: `#w/holiday_comic` opens a workflow, `#demo/action_figure` plays its demo,
@@ -125,9 +142,12 @@ Type a description in plain words, or paste a JSON form for more control:
 | `holiday_comic` | `{"department": "Finance", "premise": "secret santa chaos", "style": "manga"}` |
 | `card_pack` | `{"pack": "booster"}` |
 | `snowball_showdown` | `{"opponent": "krampus"}`, then reply `aim`, `speed special`... each round |
-| `north_pole` | any of the above plus `"challenge_id"` |
+| `photo_booth` | attach a photo and type `give everyone a santa hat`; then send `now make it snow` to edit the result again |
+| `north_pole` | any of the above plus `"challenge_id"` (text only: open a workflow's own app to attach photos) |
 
-Attach a photo (paperclip icon) to use your own product or pet as the reference.
+Attach photos with the paperclip. They fill the workflow's photo slots in order (for
+`holiday_legends`: star, sidekick, place). To pick slots, name them in the JSON:
+`{"archetype": "spreadsheet elf", "photos": ["star", "place"]}` with two images attached.
 
 ### What it costs
 
@@ -148,7 +168,8 @@ avatar. `uv run festive-doctor --ping` makes one tiny text call to prove everyth
 ```bash
 uv run pytest                                   # offline, free (includes the web app)
 uv run python scripts/live_demo.py              # the original five live, about $0.25
-uv run python scripts/record_demos.py           # re-record every demo replay, about $0.40
+uv run python scripts/record_demos.py           # re-record every demo replay, about $0.45
+uv run python scripts/photo_samples.py          # photo edits and compositions, about $0.20
 uv sync --group screenshots                     # Playwright, only for screenshots
 uv run python scripts/screenshots.py            # replays the demos, writes docs/gallery/ui (free)
 ```
@@ -159,7 +180,8 @@ uv run python scripts/screenshots.py            # replays the demos, writes docs
 - `forever_festive/web/` the local web app (FastAPI + Server-Sent Events, no build step); `static/demos/` holds the recorded demo runs
 - `forever_festive/nodes/paid_image.py` the only code that spends image credits
 - `forever_festive/ledger.py` transactional spending ledger (SQLite)
-- `forever_festive/images.py` image provider boundary (Gemini, fake)
+- `forever_festive/images.py` image provider boundary (Gemini, fake); labels each input image by position
+- `forever_festive/photos.py` photo slots (star, place, product...), upload parsing and labelled references
 - `forever_festive/review.py` Frost multimodal reviewer + product catalog
 - `forever_festive/render.py` deterministic card, poster and page rendering; `motion.py` the free GIFs
 - `forever_festive/art_direction.py` the house look every prompt follows; `fonts/` and `brand/` the bundled type and PUMA wordmark
@@ -180,6 +202,7 @@ uv run python scripts/screenshots.py            # replays the demos, writes docs
   prompts still ask for unbranded products so the model never invents garbled marks.
 - **Local only**: people run this on their own machine with their own key or project. There is
   no hosting, SSO, shared gallery or shared ledger.
-- **Photos of people**: Trading Cards accepts a selfie as the portrait reference. It never leaves
-  the person's machine except as the model request. Switch this off if your privacy team prefers.
+- **Photos of people**: Trading Cards, Action Figure, Ugly Sweater, Comic and Photo Booth accept
+  selfies or colleagues' photos (with their OK). They never leave the person's machine except as
+  the model request. Remove the slots in `PHOTO_SLOTS` if your privacy team prefers.
 - Everything generated is labelled a fictional AI holiday creation; nothing claims to be for sale.

@@ -25,7 +25,8 @@ from ..services import get_services
 from ..styles import PALETTES, SEASONS, SURPRISE, pick, rng_for
 from ..motion import SHEET_ASPECT, TURNTABLE_PROMPT, cycle_gif, slice_grid, spin_gif
 from ..art_direction import CARD_FRAMING, culture_for, director_rules
-from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
+from ..photos import INSPIRATION, PRODUCT, extract_photos, load_references, save_photos, state_key
+from .common import (ModelFor, as_model, default_model_for,
                      make_agent, parse_form, uploaded_product)
 
 DEFAULT_PRODUCT = "suede-classic"
@@ -53,6 +54,7 @@ def _product(state) -> Product:
     return uploaded_product() if pid == "upload" else catalog()[pid]
 
 CHALLENGE = "sneaker_lab"
+PHOTO_SLOTS = [PRODUCT, INSPIRATION]  # any shoe to design on; a pattern or photo to borrow colours from
 MAX_ATTEMPTS = 2
 
 
@@ -89,7 +91,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     async def intake(ctx: Context, node_input: Any):
         try:
             form = parse_form(node_input, SneakerForm)
-            upload = extract_upload(node_input)
+            photos = extract_photos(node_input, PHOTO_SLOTS)
         except ValueError as e:
             yield Event(message=f"{e} Choose one of: {', '.join(catalog())}. Nothing was spent.",
                         route="invalid")
@@ -103,11 +105,10 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             return
         max_attempts = min(MAX_ATTEMPTS, remaining)
         state = {}
-        if upload is not None and form.product_id is None:
-            blob = upload.inline_data
-            ref = await save_output(ctx, CHALLENGE, f"your-reference.{UPLOAD_MIME[blob.mime_type]}",
-                                    blob.data, blob.mime_type)
-            state["sneaker_upload"] = ref.model_dump()
+        if photos:
+            state[state_key(CHALLENGE)] = saved = await save_photos(ctx, CHALLENGE, photos)
+        if "product" in photos and form.product_id is None:
+            state["sneaker_upload"] = saved["product"]
             form = form.model_copy(update={"product_id": "upload"})
         elif form.product_id is None:
             form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
@@ -124,7 +125,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         })
         product = _product({"sneaker_form": form.model_dump()})
         yield Event(
-            message=(f"Designing on the {product.name} silhouette: {form.theme}, "
+            message=(("Borrowing colours from your inspiration photo. " if "inspiration" in photos else "")
+                     + f"Designing on the {product.name} silhouette: {form.theme}, "
                      f"{', '.join(form.palette)}, {' and '.join(form.materials)}, {form.scene} scene. "
                      "Making 1 image, and "
                      f"{'1 more if Frost asks for one revision' if max_attempts > 1 else 'no revision (image limit nearly reached)'}."),
@@ -134,7 +136,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         yield Event(output={"form": form.model_dump(), "product": product.model_dump(),
                             "season_flavour": SEASONS.get(form.theme, form.theme),
                             "scene_direction": SCENES.get(form.scene, form.scene),
-                            "culture_direction": culture_for(product.product_id)}, route="ok")
+                            "culture_direction": culture_for(product.product_id),
+                            "has_inspiration_photo": "inspiration" in photos}, route="ok")
 
     director = make_agent(
         f"{p}_creative_director", role="creative_director", model_for=model_for,
@@ -147,7 +150,9 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "panels (toe, quarter, heel, side stripe, sole), and give it a short, punchy name (two or "
             "three words, no product name). The shot follows scene_direction; draw its energy from "
             "culture_direction, the silhouette's own sport culture. image_prompt: one single shoe, "
-            "matching the reference silhouette exactly, no people. aspect_ratio 4:5."
+            "matching the reference silhouette exactly, no people. If has_inspiration_photo is true, "
+            "an inspiration image is attached: say which of its colours, patterns or textures go "
+            "on which panels. aspect_ratio 4:5."
             + director_rules(CARD_FRAMING)
         ),
     )
@@ -160,10 +165,14 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         revision = ctx.state.get("sneaker_revision") or ""
         prompt = brief.image_prompt + (f" Revision: {revision}" if revision else "")
         ref_part = await resolve_reference(ctx, "sneaker_upload", product)
+        refs = await load_references(ctx, CHALLENGE, [INSPIRATION])
+        if ref_part is not None:  # the shoe always comes first, with the "keep its shape" label
+            refs.parts.insert(0, ref_part)
+            refs.labels.insert(0, PRODUCT.prompt_label)
         try:
             art = await generate_artwork(
                 ctx, brief.model_copy(update={"image_prompt": prompt[:2000]}), slot="sneaker",
-                attempt=attempt, challenge_id=CHALLENGE, references=[ref_part] if ref_part else None,
+                attempt=attempt, challenge_id=CHALLENGE, references=refs,
             )
         except FriendlyStop as e:
             if ctx.state.get("sneaker_artwork"):  # a revision failed: keep the first design

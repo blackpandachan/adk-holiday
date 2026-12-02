@@ -15,7 +15,7 @@ const h = (tag, attrs = {}, ...kids) => {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FAST = new URLSearchParams(location.search).has("fast"); // ?fast: quick replays (screenshots)
 
-const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮", action_figure: "🦸", holiday_comic: "💬", card_pack: "🎴", snowball_showdown: "☃️" };
+const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮", action_figure: "🦸", holiday_comic: "💬", card_pack: "🎴", snowball_showdown: "☃️", photo_booth: "📸" };
 const ELVES = { "Workshop desk": "📋", Jingle: "🎨", Stitch: "🖌️", Tinsel: "✍️", Frost: "🧊", Bow: "🎁", You: "🙋", Join: "🔗", Elf: "🧝", Spin: "🌀" };
 let INFO = null;
 let current = null; // { wf, runId, source, replay }
@@ -213,9 +213,9 @@ function openWorkflow(id, preset = {}, heading = null, push = true) {
   $("#cost").textContent = wf.cost;
   $("#fields").replaceChildren(...wf.fields.map(f => fieldInput(f, preset[f.name])));
   $("#upload-wrap").hidden = !wf.upload;
-  $("#upload-label").replaceChildren("Your photo (optional)", tip(uiHint("photo")));
   $("#upload-hint").textContent = wf.upload || "";
   $("#photo").value = "";
+  renderPhotoSlots(wf);  // photos.js
   $("#patterns").replaceChildren(...wf.patterns.map(p => h("li", {}, p)));
   $("#plan").replaceChildren(...wf.steps.map(s => h("li", {}, s)));
   $("#demo").hidden = !demoFor(wf.id);
@@ -267,8 +267,7 @@ $("#form").addEventListener("submit", async e => {
   const body = new FormData();
   body.append("workflow", current.wf.id);
   body.append("form", JSON.stringify(readForm()));
-  const photo = $("#photo").files[0];
-  if (photo) body.append("photo", photo);
+  appendPhotos(body);  // photos.js: photo_<slot> fields
   const res = await fetch("api/runs", { method: "POST", body });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
@@ -432,8 +431,17 @@ function showResult(ev) {
     h("div", { class: "downloads" },
       h("a", { href: withDownload(main), download: nameOf(main, r.artwork) }, `⬇ ${nameOf(main, r.artwork)}`),
       extras.map(a => { const u = fileUrl(a, files); return h("a", { href: withDownload(u), download: nameOf(u, a) }, `⬇ ${nameOf(u, a)}`); })),
+    editButton(r, stills.length ? fileUrl(stills[stills.length - 1], files) : main),
   );
   if (!current.replay) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// Any result can go back into the Photo Booth for another edit (photos.js editInBooth).
+// The raw image (not the framed card) is the last still: every workflow lists it last.
+function editButton(r, url) {
+  if (!wfById("photo_booth")) return "";
+  return h("button", { type: "button", class: "ghost edit-booth", onclick: () => editInBooth(url) },
+    r.challenge_id === "photo_booth" ? "✏️ Edit this again" : "✏️ Edit in Photo Booth");
 }
 
 // ---------- replays: demos and saved runs ----------

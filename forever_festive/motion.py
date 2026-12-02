@@ -327,3 +327,27 @@ def unbox_gif(image: bytes, width: int = 420) -> bytes:
     seq.append(_zoom(base, 1.03))
     dur.append(2200)
     return _gif(seq, dur)
+
+
+def wipe_gif(before: bytes, after: bytes, width: int = 420, steps: int = 14) -> bytes:
+    """Photo Booth: a slanted red wipe from the original photo to the edit, and back."""
+    from .render import RED
+
+    b = _fit_width(Image.open(io.BytesIO(after)), width)
+    a = _fit_width(Image.open(io.BytesIO(before)), width).resize(b.size, Image.LANCZOS)
+    w, h = b.size
+    slant = int(h * 0.18)
+
+    def frame(t: float) -> Image.Image:
+        x = int(-slant + (w + 2 * slant) * t)  # wipe edge at the top; the bottom leads by slant
+        mask = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(mask).polygon([(0, 0), (x, 0), (x - slant, h), (0, h)], fill=255)
+        img = Image.composite(b, a, mask)
+        d = ImageDraw.Draw(img)
+        d.line([(x, 0), (x - slant, h)], fill=RED, width=max(4, w // 70))
+        return img
+
+    seq = [a] + [frame((i + 1) / steps) for i in range(steps)] + [b]
+    dur = [900] + [60] * steps + [1400]
+    back = [frame(1 - (i + 1) / steps) for i in range(steps)]
+    return _gif(seq + back, dur + [45] * steps)

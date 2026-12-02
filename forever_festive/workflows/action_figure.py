@@ -21,10 +21,11 @@ from ..outputs import describe_saved, save_motion, save_output
 from ..render import GOLD, render_page
 from ..schemas.contracts import CreationResult, CreativeBrief, LlmOutput
 from ..styles import SEASONS, SURPRISE, pick, rng_for
-from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
-                     make_agent, parse_form)
+from ..photos import ACCESSORY, STAR, extract_photos, has, load_references, save_photos, state_key
+from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
 
 CHALLENGE = "action_figure"
+PHOTO_SLOTS = [STAR, ACCESSORY]  # you as the figure; a real object as a tray accessory
 
 PACKAGING = {
     "blister card": "a classic hanging blister card: a tall printed backing card with a clear moulded "
@@ -66,10 +67,14 @@ class BoxCopy(LlmOutput):
 
 
 def figure_prompt(name: str, spec: FigureSpec, copy: BoxCopy, packaging: str, backdrop: str,
-                  season: str, has_photo: bool) -> str:
-    star = ("The figure is a toy version of the person, pet or toy in the reference photo "
-            "(Image 1): keep their face and likeness clearly recognisable as a sculpted, "
-            "painted figure. " if has_photo else "")
+                  season: str, has_photo: bool, star_image: int = 1,
+                  accessory_image: int | None = None) -> str:
+    star = (f"The figure is a toy version of the person, pet or toy in Image {star_image}: keep "
+            "their face and likeness clearly recognisable as a sculpted, painted figure. "
+            if has_photo else "")
+    if accessory_image:
+        star += (f"One of the tray accessories is a tiny moulded toy version of the object in "
+                 f"Image {accessory_image}. ")
     return (
         "A product photo for a sports brand's limited holiday collectible: a 1:12 scale "
         f"articulated action figure sealed in {PACKAGING.get(packaging, packaging)}. {star}"
@@ -90,7 +95,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     async def intake(ctx: Context, node_input: Any):
         try:
             form = parse_form(node_input, FigureForm)
-            upload = extract_upload(node_input)
+            photos = extract_photos(node_input, PHOTO_SLOTS)
         except ValueError as e:
             yield Event(message=f"{e} Nothing was spent.", route="invalid")
             return
@@ -100,15 +105,14 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "packaging": pick(form.packaging, PACKAGING, rnd),
             "season": pick(form.season, SEASONS, rnd)})
         state: dict[str, Any] = {"figure_form": form.model_dump(), "figure_backdrop": rnd.choice(BACKDROPS)}
-        if upload is not None:
-            blob = upload.inline_data
-            ref = await save_output(ctx, CHALLENGE, f"your-star.{UPLOAD_MIME[blob.mime_type]}",
-                                    blob.data, blob.mime_type)
-            state["figure_upload"] = ref.model_dump()
+        if photos:
+            state[state_key(CHALLENGE)] = await save_photos(ctx, CHALLENGE, photos)
         yield Event(message=f"Sculpting '{form.figure_name}' in a {form.packaging}"
-                            + (", modelled on your photo" if upload else "")
+                            + (", modelled on your photo" if "star" in photos else "")
+                            + (", with your object as an accessory" if "accessory" in photos else "")
                             + ". Making 1 image (about 3 cents).", state=state)
-        yield Event(route="ok", output=json.dumps({**form.model_dump(), "has_photo_star": upload is not None,
+        yield Event(route="ok", output=json.dumps({**form.model_dump(), "has_photo_star": "star" in photos,
+                                                    "has_photo_accessory": "accessory" in photos,
                                                     "season_detail": SEASONS.get(form.season, form.season)}))
 
     designer = make_agent(
@@ -122,7 +126,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "an attached photo: describe outfit and pose only, never body, age or other personal "
             "traits. 'accessories' are exactly three small props for the tray: use the user's "
             "accessories if given, otherwise invent ones that joke kindly about the job plus one "
-            "sporty one (a tiny sneaker, a mini trophy, a whistle). 'box_colours': two or three "
+            "sporty one (a tiny sneaker, a mini trophy, a whistle). If has_photo_accessory is "
+            "true, the first accessory is 'the object from the photo, as a tiny toy'. 'box_colours': two or three "
             "bold colour names. No brand names anywhere."
         ),
     )
@@ -143,15 +148,14 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         spec = as_model(node_input[f"{p}_figure_designer"], FigureSpec)
         copy = as_model(node_input[f"{p}_box_copywriter"], BoxCopy)
         form = ctx.state["figure_form"]
-        upload = ctx.state.get("figure_upload")
-        refs = None
-        if upload:
-            part = await ctx.load_artifact(upload["filename"], version=upload["version"])
-            refs = [part] if part is not None else None
+        refs = await load_references(ctx, CHALLENGE, PHOTO_SLOTS)
         brief = CreativeBrief(
             title=form["figure_name"], description=copy.blurb[:350],
             image_prompt=figure_prompt(form["figure_name"], spec, copy, form["packaging"],
-                                       ctx.state["figure_backdrop"], form["season"], bool(refs)),
+                                       ctx.state["figure_backdrop"], form["season"],
+                                       has(ctx.state, CHALLENGE, "star"),
+                                       refs.index_of("The STAR") or 1,
+                                       refs.index_of("The ACCESSORY")),
             color_palette=spec.box_colours[:8], visual_style="toy photography", aspect_ratio="4:5")
         try:
             art = await generate_artwork(ctx, brief, slot="figure", challenge_id=CHALLENGE,

@@ -23,8 +23,8 @@ from ..review import Product, catalog, resolve_reference
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief
 from ..styles import SURPRISE, rng_for
 from ..art_direction import WIDE_FRAMING, culture_for, director_rules
-from .common import (UPLOAD_MIME, ModelFor, default_model_for, extract_upload, make_agent,
-                     parse_form, uploaded_product)
+from ..photos import PLACE, PRODUCT, extract_photos, load_references, save_photos, state_key
+from .common import ModelFor, default_model_for, make_agent, parse_form, uploaded_product
 
 DEFAULT_PRODUCT = "rs-x"
 
@@ -34,6 +34,8 @@ def _product(state) -> Product:
     return uploaded_product() if pid == "upload" else catalog()[pid]
 
 CHALLENGE = "multiverse"
+# Your product, and optionally your own place rebuilt in the chosen universe.
+PHOTO_SLOTS = [PRODUCT, PLACE]
 
 UNIVERSES: dict[str, str] = {
     "gingerbread": "a gingerbread kingdom: frosted cookie architecture, candy-cane lamps, icing snow",
@@ -82,17 +84,16 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         # Validate BEFORE routing: an unmatched route would end the run silently (spike finding).
         try:
             form = parse_form(node_input, MultiverseForm, text_field="brief")
-            upload = extract_upload(node_input)
+            photos = extract_photos(node_input, PHOTO_SLOTS)
         except ValueError as e:
             yield Event(message=(f"{e} Products: {', '.join(catalog())}. Universes: "
                                  f"{', '.join(UNIVERSES)}. Nothing was spent."), route="invalid")
             return
         state = {}
-        if upload is not None and form.product_id is None:
-            blob = upload.inline_data
-            ref = await save_output(ctx, CHALLENGE, f"your-reference.{UPLOAD_MIME[blob.mime_type]}",
-                                    blob.data, blob.mime_type)
-            state["multiverse_upload"] = ref.model_dump()
+        if photos:
+            state[state_key(CHALLENGE)] = saved = await save_photos(ctx, CHALLENGE, photos)
+        if "product" in photos and form.product_id is None:
+            state["multiverse_upload"] = saved["product"]
             form = form.model_copy(update={"product_id": "upload"})
         elif form.product_id is None:
             form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
@@ -101,11 +102,14 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                 "universe": rng_for(ctx.session.id, "multiverse").choice(sorted(UNIVERSES))})
         product = _product({"multiverse_form": form.model_dump()})
         yield Event(
-            message=f"Sending {product.name} to {form.universe.replace('_', ' ')}. Making 1 image (about 3 cents).",
+            message=(f"Sending {product.name} to {form.universe.replace('_', ' ')}"
+                     + (", built over your place" if "place" in photos else "")
+                     + ". Making 1 image (about 3 cents)."),
             state={**state, "multiverse_form": form.model_dump()},
         )
         yield Event(output={"form": form.model_dump(), "product": product.model_dump(),
-                            "culture_direction": culture_for(product.product_id)},
+                            "culture_direction": culture_for(product.product_id),
+                            "has_photo_place": "place" in photos},
                     route=form.universe)
 
     directors = {
@@ -120,7 +124,10 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                 "sport culture (culture_direction). Restyle the shoe's materials to belong to the "
                 "universe while its shape, proportions and construction stay exactly as in the "
                 "reference (silhouette_notes). Title: two to four punchy words. image_prompt: "
-                "the shoe is the hero, large in frame, no people. aspect_ratio 16:9."
+                "the shoe is the hero, large in frame, no people. If has_photo_place is true, a "
+                "photo of a real place is attached: rebuild that place (its layout and landmarks "
+                "stay recognisable) in this universe's materials, with the product in it. "
+                "aspect_ratio 16:9."
                 + director_rules(WIDE_FRAMING)
             ),
         )
@@ -132,9 +139,13 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         brief = CreativeBrief.model_validate(ctx.state["multiverse_brief"])
         product = _product(ctx.state)
         ref = await resolve_reference(ctx, "multiverse_upload", product)
+        refs = await load_references(ctx, CHALLENGE, [PLACE])
+        if ref is not None:
+            refs.parts.insert(0, ref)
+            refs.labels.insert(0, PRODUCT.prompt_label)
         try:
             art = await generate_artwork(ctx, brief, slot="hero", challenge_id=CHALLENGE,
-                                         references=[ref] if ref else None)
+                                         references=refs)
         except FriendlyStop as e:
             yield Event(message=str(e))
             return
