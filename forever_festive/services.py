@@ -22,7 +22,7 @@ class Services:
     images: ImageProvider
     reviewer: Reviewer = field(default_factory=FakeReviewer)
     # Images per employee per event; the wallet is created lazily on first reserve.
-    default_image_limit: int = field(default=10)
+    default_image_limit: int = field(default=8)
 
 
 _services: Services | None = None

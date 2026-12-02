@@ -1,25 +1,27 @@
 """Runtime configuration. Everything cost-relevant comes from the environment.
 
 Model policy (from the project owner): use the Nano Banana *lite* image model for
-testing, and Nano Banana 2 only when a challenge genuinely needs it.
+testing. Steps that need reference images or editing (Sneaker Lab, Multiverse) use
+Nano Banana 2.1, approved by Kelby on 2026-12-02 because it costs the same as Lite.
+Nano Banana 2 stays available as a fallback. See docs/budget-and-models.md.
 """
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
 
-# Model IDs as listed on ai.google.dev (models + image-generation pages, 2026-12-02).
-NANO_BANANA_2_LITE = "gemini-3.1-flash-lite-image"  # testing default, 1K only
-NANO_BANANA_2 = "gemini-3.1-flash-image"  # previous generation, kept for comparison
-NANO_BANANA_2_1 = "gemini-nano-banana-2.1"  # product-fidelity challenges
+# Model IDs as listed on Google's models + pricing pages (checked 2026-12-02).
+NANO_BANANA_2_LITE = "gemini-3.1-flash-lite-image"  # default: text-to-image, 1K only
+NANO_BANANA_2_1 = "gemini-nano-banana-2.1"  # reference images + editing, same 1K price as Lite
+NANO_BANANA_2 = "gemini-3.1-flash-image"  # fallback only, 2x the 1K price of 2.1
 FLASH_LITE_TEXT = "gemini-3.1-flash-lite"
 
-# Public Developer API output-image prices (USD per 1K image, docs/04). Not a PUMA contract rate.
+# Public Developer API Standard-tier output-image prices, USD per 1K image (2026-12-02).
+# Not a PUMA contract rate. Input tokens are billed separately.
 IMAGE_PRICE_USD = {
-    NANO_BANANA_2_LITE: 0.034,
+    NANO_BANANA_2_LITE: 0.0336,
+    NANO_BANANA_2_1: 0.0336,
     NANO_BANANA_2: 0.067,
-    # ASSUMPTION: 2.1 priced like Nano Banana 2 until the pricing page/contract confirms.
-    NANO_BANANA_2_1: 0.067,
 }
 
 # Kelby's choice (2026-12-02, budget thread option "2.1 plus Lite, 8 credits"):
@@ -46,6 +48,7 @@ class Settings:
     max_llm_calls_per_invocation: int = field(
         default_factory=lambda: int(_env("FESTIVE_MAX_LLM_CALLS", "10"))
     )
+    # 5 planned images across challenges 01-04 + 3 retries (docs/budget-and-models.md).
     image_credits_per_employee: int = field(
         default_factory=lambda: int(_env("FESTIVE_IMAGE_CREDITS", "8"))
     )
@@ -57,7 +60,6 @@ class Settings:
         default_factory=lambda: float(_env("FESTIVE_EVENT_BUDGET_USD", "0"))
     )
     kill_switch: bool = field(default_factory=lambda: _env("FESTIVE_KILL_SWITCH", "0") == "1")
-
 
     def image_model_for(self, challenge_id: str) -> str:
         override = os.environ.get(f"FESTIVE_IMAGE_MODEL_{challenge_id.upper()}")
