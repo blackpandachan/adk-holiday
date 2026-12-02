@@ -1,12 +1,15 @@
-"""03 Holiday Legends: parallel fan-out + JoinNode.
+"""PUMA Legends: Holiday Edition. Parallel fan-out + JoinNode.
 
 profile -> character director -> (portrait | stats | lore) -> join -> render card
 
-One image credit. Stats are fantasy attributes, never an assessment of the employee.
-Portrait upload is off (D09); the portrait is a synthetic avatar from the brief.
+One image. Pick an archetype like the Spreadsheet Elf or Supply Chain Sorcerer (or let it
+surprise you). Every card gets a random rarity (Common to Mythic) with its own frame, an art
+style and a season, so no two cards look alike. Attach a photo of yourself, a pet or a toy
+and they become the star of the card. Stats are fantasy attributes only, never a review.
 """
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from google.adk import Context, Event, Workflow
@@ -16,63 +19,124 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..nodes.paid_image import FriendlyStop, generate_artwork
 from ..outputs import describe_saved, save_output
-from ..render import CardSpec, placeholder_art, render_card
+from ..render import RARITY_COLOURS, CardSpec, placeholder_art, render_card
+from ..styles import ART_STYLES, SEASONS, SURPRISE, pick, rng_for, style_prompt
 from ..schemas.contracts import (ArtifactReference, CharacterBrief, CreationResult,
                                  CreativeBrief, Lore, PortraitResult, Stats)
-from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
+from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
+                     make_agent, parse_form)
 
 CHALLENGE = "holiday_legends"
 
 
+ARCHETYPES = {
+    "spreadsheet elf": "+100 financial forecasting, pivots tables at sleigh speed",
+    "supply chain sorcerer": "teleports shipments across continents with a flick of a scarf",
+    "ai architect": "summons autonomous agents from a glowing laptop",
+    "marketing menace": "turns anything, even a snowflake, into a campaign",
+    "retail reindeer": "infinite customer-service stamina, never drops a gift box",
+    "design wizard": "sketches sneakers in mid-air with a light pen",
+    "it help-desk hero": "turns things off and on again, including the northern lights",
+    "hr snow angel": "spreads good vibes and remembers every birthday",
+    "sales sleigh-driver": "closes deals at 300 km/h across the night sky",
+    "ice sprinter": "a blur on frozen tracks, frost trailing from their spikes",
+    "sleigh goalkeeper": "guards a goal made of candy canes, gloves like oven mitts",
+    "snowboard wizard": "rides a glowing board, casts aurora spells mid-air",
+}
+RARITIES = [("Common", 40), ("Rare", 30), ("Epic", 17), ("Legendary", 10), ("Mythic", 3)]
+
+
+LEGEND_NAMES = ["Aurora Dash", "Tinsel Turbo", "Comet Kowalski", "Holly Sprint", "Blitzen Byte",
+                "Juniper Jet", "Nova Noel", "Ember Evergreen", "Pixel Prancer", "Sterling Snow"]
+
+
 class LegendsForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    display_name: str = Field(default="Guest Legend", min_length=1, max_length=40)
-    archetype: str = Field(default="Snowfield Sprinter", max_length=80)
+    display_name: str = Field(default="", max_length=40)  # empty: a surprise legend name
+    archetype: str = Field(default=SURPRISE, max_length=80)
+    department: str = Field(default="", max_length=60)  # for team collections
     traits: list[str] = Field(default_factory=lambda: ["cheerful", "fast"], max_length=5)
+    art_style: str = Field(default=SURPRISE, max_length=80)
+    season: str = Field(default=SURPRISE, max_length=80)
     description: str = Field(default="", max_length=500)
 
 
 def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Workflow:
     p = name  # node-name prefix keeps names unique when nested under the root router
 
-    def intake(node_input: Any):
+    async def intake(ctx: Context, node_input: Any):
         try:
             form = parse_form(node_input, LegendsForm)
+            upload = extract_upload(node_input)
         except ValueError as e:
-            yield Event(message=f"{e} Nothing was generated and no credits were used.", route="invalid")
+            yield Event(message=f"{e} Nothing was generated or spent.", route="invalid")
             return
-        yield Event(output=form.model_dump_json(), state={"legends_form": form.model_dump()}, route="ok")
+        rnd = rng_for(ctx.session.id, "legends")
+        display_name = form.display_name.strip() or rng_for(ctx.session.id, "name").choice(LEGEND_NAMES)
+        form = form.model_copy(update={
+            "display_name": display_name,
+            "archetype": pick(form.archetype, ARCHETYPES, rnd),
+            "art_style": pick(form.art_style, ART_STYLES, rnd),
+            "season": pick(form.season, SEASONS, rnd),
+        })
+        rarity = rnd.choices([r for r, _ in RARITIES], weights=[w for _, w in RARITIES])[0]
+        state = {"legends_form": form.model_dump(), "legends_rarity": rarity}
+        if upload is not None:
+            blob = upload.inline_data
+            ref = await save_output(ctx, CHALLENGE, f"your-star.{UPLOAD_MIME[blob.mime_type]}",
+                                    blob.data, blob.mime_type)
+            state["legends_upload"] = ref.model_dump()
+        yield Event(message=(f"Drawing a {rarity} card: {form.archetype}, {form.art_style} style, "
+                             f"{form.season}." + (" Starring your photo." if upload else "")),
+                    state=state)
+        brief_in = {**form.model_dump(), "archetype_flavour": ARCHETYPES.get(form.archetype, ""),
+                    "season_flavour": SEASONS.get(form.season, form.season),
+                    "has_photo_star": upload is not None}
+        yield Event(output=json.dumps(brief_in), route="ok")
 
     director = make_agent(
         f"{p}_character_director", role="character_designer", model_for=model_for,
         output_schema=CharacterBrief, output_key="character_brief",
         instruction=(
-            "You are Jingle, creative director of the Holiday Legends workshop. From the employee's "
-            "form (JSON in the user message) design a playful fictional winter-sports legend: keep "
+            "You are Jingle, creative director of the Holiday Legends workshop. From the form "
+            "(JSON in the user message) design a playful fictional winter-sports legend: keep "
             "display_name exactly as given, keep the archetype, up to five traits, a vivid "
-            "appearance description (outfit, silhouette, colours, pose) and a signature move."
+            "appearance description (outfit, silhouette, colours, pose, setting that fits the "
+            "season, hints of their department if given) and a signature move that riffs on the "
+            "archetype's special ability. If has_photo_star is true, the star is the person, pet or "
+            "toy in an attached photo: describe their outfit and pose, never their body, age or "
+            "other personal traits."
         ),
     )
 
     @node(name=f"{p}_portrait")
     async def portrait(ctx: Context, node_input: Any) -> dict:
         brief = as_model(node_input, CharacterBrief)
+        form = ctx.state["legends_form"]
+        star = ("The star is the subject of the reference photo (Image 1): keep their face and "
+                "likeness clearly recognisable, stylised in the art style, dressed and posed as "
+                "described. " if ctx.state.get("legends_upload") else "")
         art = CreativeBrief(
             title=brief.display_name,
             description=brief.archetype,
             image_prompt=(
-                "Collectible trading card character art, full body, dynamic action pose, "
-                f"fictional winter sports athlete: {brief.appearance}. Signature move: "
-                f"{brief.signature_move}. Festive editorial sports photography style, deep red, "
-                "charcoal, ivory and gold palette, snowy stadium background, dramatic rim light. "
-                "No text, no letters, no logos, no watermarks."
-            ),
-            color_palette=["deep red", "charcoal", "ivory", "gold"],
-            visual_style="sports editorial",
+                f"{star}Collectible trading card character art, full body, dynamic action pose, "
+                f"fictional winter sports legend: {brief.appearance}. Signature move: "
+                f"{brief.signature_move}. Setting: {SEASONS.get(form['season'], form['season'])}. "
+                f"Art style: {style_prompt(form['art_style'])}."
+            )[:2000],
+            color_palette=["festive"],
+            visual_style=form["art_style"][:120],
             aspect_ratio="1:1",
         )
+        upload = ctx.state.get("legends_upload")
+        refs = None
+        if upload:
+            part = await ctx.load_artifact(upload["filename"], version=upload["version"])
+            refs = [part] if part is not None else None
         try:
-            ref = await generate_artwork(ctx, art, slot="portrait", challenge_id=CHALLENGE)
+            ref = await generate_artwork(ctx, art, slot="portrait", challenge_id=CHALLENGE,
+                                         references=refs)
         except FriendlyStop as e:
             # Controlled fallback (workflows/03): a locally drawn avatar, never a silent retry.
             png = placeholder_art(brief.display_name)
@@ -106,17 +170,20 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         brief = as_model(ctx.state["character_brief"], CharacterBrief)
         # The employee's chosen name is authoritative, whatever the model wrote.
         display_name = ctx.state["legends_form"]["display_name"]
+        rarity = ctx.state.get("legends_rarity", "Rare")
 
         art = await ctx.load_artifact(portrait_r.artwork.filename, version=portrait_r.artwork.version)
         if art is None or art.inline_data is None:
             raise RuntimeError("portrait artifact missing")
         png = render_card(art.inline_data.data, CardSpec(
             title=display_name,
-            subtitle=f"{lore_r.card_title} - {brief.archetype}",
+            subtitle=f"{lore_r.card_title} - {brief.archetype.title()}"
+                     + (f" - {ctx.state['legends_form']['department']}" if ctx.state['legends_form'].get('department') else ""),
             body=f"{lore_r.origin_story} \"{lore_r.catchphrase}\"",
             stats=[("Festive spirit", stats_r.festive_spirit), ("Sleigh speed", stats_r.sleigh_speed),
                    ("Gift wrapping", stats_r.gift_wrapping), ("Snowball aim", stats_r.snowball_accuracy)],
             footer=f"Special: {stats_r.special_ability}",
+            frame=RARITY_COLOURS[rarity], badge=rarity.upper(),
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         version = card.version
@@ -126,7 +193,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             artwork=ArtifactReference(filename="card.png", version=version, mime_type="image/png"),
             extra_artifacts=[portrait_r.artwork], image_operations_used=1,
         )
-        yield Event(message=f"Your Holiday Legends card for {display_name} is ready.\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
+        yield Event(message=f"Your {rarity} Holiday Legends card for {display_name} is ready.\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
         yield Event(output=result.model_dump())
 
     return Workflow(

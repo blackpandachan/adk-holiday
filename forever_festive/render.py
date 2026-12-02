@@ -9,7 +9,8 @@ from __future__ import annotations
 import io
 import os
 import textwrap
-from dataclasses import dataclass, field
+import unicodedata
+from dataclasses import dataclass, field, replace
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -19,7 +20,15 @@ CHARCOAL = (34, 34, 38)
 IVORY = (250, 244, 230)
 GOLD = (212, 168, 67)
 
-FICTIONAL_LABEL = "FICTIONAL INTERNAL AI CONCEPT - NOT A PUMA PRODUCT"
+FICTIONAL_LABEL = "FICTIONAL AI HOLIDAY CREATION - FOREVER FESTIVE"
+
+RARITY_COLOURS = {
+    "Common": (190, 190, 196),
+    "Rare": (90, 160, 230),
+    "Epic": (170, 110, 230),
+    "Legendary": GOLD,
+    "Mythic": (235, 90, 120),
+}
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -57,10 +66,28 @@ class CardSpec:
     body: str = ""
     stats: list[tuple[str, int]] = field(default_factory=list)  # label, 1-99
     footer: str = ""
+    frame: tuple[int, int, int] = GOLD  # border colour, e.g. by rarity
+    badge: str = ""  # small label drawn on the artwork's top-right corner
+
+
+_ASCII = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+                        "\u2013": "-", "\u2014": " - ", "\u2026": "...", "\u00a0": " "})
+
+
+def safe_text(text: str) -> str:
+    """Text the font can draw. Pillow's built-in font has no accents (appliqu\u00e9 drew a box),
+    so without bundled fonts accented letters fall back to their plain form."""
+    if os.environ.get("FESTIVE_FONT_DIR") or not text:
+        return text
+    text = unicodedata.normalize("NFKD", text.translate(_ASCII))
+    return text.encode("ascii", "ignore").decode()
 
 
 def render_card(artwork: bytes, spec: CardSpec, width: int = 768) -> bytes:
     """Portrait trading-card layout: art on top, text panel below."""
+    spec = replace(spec, title=safe_text(spec.title), subtitle=safe_text(spec.subtitle),
+                   body=safe_text(spec.body), footer=safe_text(spec.footer),
+                   stats=[(safe_text(k), v) for k, v in spec.stats])
     art = Image.open(io.BytesIO(artwork)).convert("RGB")
     pad = 24
     art_w = width - 2 * pad
@@ -75,8 +102,14 @@ def render_card(artwork: bytes, spec: CardSpec, width: int = 768) -> bytes:
 
     card = Image.new("RGB", (width, height), CHARCOAL)
     d = ImageDraw.Draw(card)
-    d.rectangle((6, 6, width - 7, height - 7), outline=GOLD, width=4)
+    d.rectangle((6, 6, width - 7, height - 7), outline=spec.frame, width=8 if spec.frame != GOLD else 4)
     card.paste(art, (pad, pad))
+    if spec.badge:
+        bf = _font(20, True)
+        bw = int(d.textlength(spec.badge, font=bf)) + 24
+        d.rounded_rectangle((width - pad - bw - 10, pad + 10, width - pad - 10, pad + 44), radius=10,
+                            fill=spec.frame)
+        d.text((width - pad - bw - 10 + 12, pad + 17), spec.badge, font=bf, fill=CHARCOAL)
     y = pad + art_h + 16
     d.rectangle((pad, y - 8, width - pad, y - 4), fill=RED)
     text_w = width - 2 * pad
@@ -129,4 +162,63 @@ def placeholder_art(seed: str, size: int = 768) -> bytes:
     d.text((c, c), initials, font=f, fill=GOLD, anchor="mm")
     out = io.BytesIO()
     img.save(out, format="PNG")
+    return out.getvalue()
+
+
+def _cover(img: Image.Image, w: int, h: int) -> Image.Image:
+    """Scale and centre-crop to exactly w x h."""
+    scale = max(w / img.width, h / img.height)
+    img = img.resize((max(1, int(img.width * scale)), max(1, int(img.height * scale))))
+    left, top = (img.width - w) // 2, (img.height - h) // 2
+    return img.crop((left, top, left + w, top + h))
+
+
+def render_poster(hero: bytes, thumbs: list[tuple[str, bytes]], *, title: str, tagline: str,
+                  body: str, kicker: str = "", width: int = 1080) -> bytes:
+    """Campaign poster: kicker, big title, hero image, colorway strip, tagline and copy."""
+    title, tagline, body, kicker = map(safe_text, (title, tagline, body, kicker))
+    thumbs = [(safe_text(n), b) for n, b in thumbs]
+    pad = 48
+    hero_img = _cover(Image.open(io.BytesIO(hero)).convert("RGB"), width - 2 * pad, int((width - 2 * pad) * 0.75))
+    thumb_w = (width - 2 * pad - 24 * (max(len(thumbs), 1) - 1)) // max(len(thumbs), 1)
+    thumb_h = int(thumb_w * 0.62) if thumbs else 0
+    body_f, small_f, kick_f = _font(26), _font(20, True), _font(22, True)
+    body_lines = textwrap.wrap(body, width=64)[:5]
+    height = pad + 40 + 90 + hero_img.height + 24 + (thumb_h + 40 if thumbs else 0) + 60 + 34 * len(body_lines) + 70 + pad
+
+    poster = Image.new("RGB", (width, height), CHARCOAL)
+    d = ImageDraw.Draw(poster)
+    d.rectangle((10, 10, width - 11, height - 11), outline=GOLD, width=4)
+    y = pad
+    if kicker:
+        d.text((pad, y), kicker, font=kick_f, fill=GOLD)
+    y += 40
+    text_w = width - 2 * pad
+    big = title.upper()
+    for size in range(84, 39, -4):
+        title_f = _font(size, True)
+        if d.textlength(big, font=title_f) <= text_w:
+            break
+    d.text((pad, y), _fit(d, big, title_f, text_w), font=title_f, fill=IVORY)
+    y += 90
+    poster.paste(hero_img, (pad, y))
+    y += hero_img.height + 24
+    if thumbs:
+        x = pad
+        for name, data in thumbs:
+            t = _cover(Image.open(io.BytesIO(data)).convert("RGB"), thumb_w, thumb_h)
+            poster.paste(t, (x, y))
+            d.text((x, y + thumb_h + 8), _fit(d, name.upper(), small_f, thumb_w), font=small_f, fill=GOLD)
+            x += thumb_w + 24
+        y += thumb_h + 40
+    d.rectangle((pad, y, pad + 120, y + 6), fill=RED)
+    y += 18
+    d.text((pad, y), _fit(d, tagline, _font(34, True), text_w), font=_font(34, True), fill=GOLD)
+    y += 50
+    for line in body_lines:
+        d.text((pad, y), line, font=body_f, fill=IVORY)
+        y += 34
+    d.text((pad, height - pad - 24), FICTIONAL_LABEL, font=_font(18), fill=IVORY)
+    out = io.BytesIO()
+    poster.save(out, format="PNG")
     return out.getvalue()

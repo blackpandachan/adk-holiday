@@ -71,7 +71,7 @@ async def generate_artwork(
             attempt=attempt, model=model, price_usd=IMAGE_PRICE_USD.get(model, 0.067),
         )
     except QuotaExceeded as e:
-        raise ImageNotGenerated(f"No image credit available: {e}.") from e
+        raise ImageNotGenerated("This session hit its spending cap (FESTIVE_BUDGET_USD) or image limit (FESTIVE_MAX_IMAGES). Raise it in .env and restart to keep going.") from e
 
     if op.status == "completed":
         log.info("reusing completed image operation %s", key)

@@ -42,7 +42,7 @@ async def test_unknown_model_gives_actionable_message_and_refunds_credit():
     svc.images.fail_with = ImageProviderError("404 NOT_FOUND model", billed=False)
     llm = SchemaLlm(calls=[], answers={"CreativeBrief": SNEAKER_BRIEF})
     h = Harness(sneaker_lab.build(model_for=lambda r: llm))
-    events = await h.start('{"product_id": "palermo"}')
+    events = await h.start('{"product_id": "palermo", "campaign": false}')
     assert final_output(events) is None
     assert any("isn't available with your credentials" in m for m in messages(events))
     assert svc.ledger.wallet("emp-1")["used"] == 0
@@ -65,7 +65,7 @@ async def test_uploaded_photo_becomes_the_reference():
     s = await h.sessions.create_session(app_name=h.app.name, user_id=h.user_id)
     h.session_id = s.id
     msg = types.Content(role="user", parts=[
-        types.Part(text=json.dumps({"theme": "aurora"})),
+        types.Part(text=json.dumps({"theme": "aurora", "campaign": False})),
         types.Part.from_bytes(data=tiny_png("my-shoe"), mime_type="image/png"),
     ])
     result = final_output(await h._run(msg))

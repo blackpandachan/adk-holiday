@@ -1,4 +1,4 @@
-"""03 The PUMA Multiverse: deterministic routing by universe, product image edit, fidelity review.
+"""The PUMA Multiverse: deterministic routing across 12 universes, product image edit, fidelity review.
 
 form (validated product + universe) -> route -> that universe's director (exactly one)
      -> make (edit of the approved product reference) -> Frost fidelity review -> card
@@ -19,7 +19,8 @@ from ..outputs import describe_saved, save_output
 from ..nodes.product_review import review_artwork
 from ..render import CardSpec, render_card
 from ..review import Product, catalog, resolve_reference
-from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief, Universe
+from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief
+from ..styles import SURPRISE, rng_for
 from .common import (UPLOAD_MIME, ModelFor, default_model_for, extract_upload, make_agent,
                      parse_form, uploaded_product)
 
@@ -38,14 +39,29 @@ UNIVERSES: dict[str, str] = {
     "fantasy": "a medieval winter festival: torch-lit market square, banners, snowy castle walls",
     "space": "an alien planet holiday: twin moons, crystal ice flora, a glowing nebula sky",
     "arctic_expedition": "an arctic expedition: polar base camp, aurora borealis, sled tracks in deep snow",
+    "toy_workshop": "inside Santa's toy workshop at toy scale: wooden trains, ribbon spools, giant elf hands",
+    "snow_globe": "inside a snow globe village: curved glass, slow swirling flakes, tiny lit cottages",
+    "lunar_new_year": "a Lunar New Year night market: red lanterns, dragon dance, fireworks overhead",
+    "underwater": "an underwater holiday reef: coral decorated like trees, bioluminescent fairy lights",
+    "retro_game": "a 16-bit retro video game level: pixel snow, platform blocks, a boss made of tinsel",
+    "candy_factory": "a candy factory: chocolate rivers, peppermint pipes, conveyor belts of sweets",
+    "art_deco_new_year": "a 1920s art deco New Year's Eve ballroom: gold geometry, champagne towers",
 }
-assert set(UNIVERSES) == set(get_args(Universe)), "universe list must match the contract"
 
 
 class MultiverseForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
     product_id: str | None = None  # None: your attached photo, or the default product
-    universe: Universe = "gingerbread"
+    universe: str = Field(default=SURPRISE, max_length=40)
+
+    @field_validator("universe")
+    @classmethod
+    def _known_universe(cls, v: str) -> str:
+        # Routing needs a known key: an unmatched route would end the run silently.
+        v = v.strip().lower().replace(" ", "_").replace("-", "_")
+        if v != SURPRISE and v not in UNIVERSES:
+            raise ValueError("unknown universe")
+        return v
     style: str = Field(default="cinematic campaign photo", max_length=80)
     brief: str = Field(default="", max_length=500)
 
@@ -67,7 +83,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             upload = extract_upload(node_input)
         except ValueError as e:
             yield Event(message=(f"{e} Products: {', '.join(catalog())}. Universes: "
-                                 f"{', '.join(UNIVERSES)}. No credits were used."), route="invalid")
+                                 f"{', '.join(UNIVERSES)}. Nothing was spent."), route="invalid")
             return
         state = {}
         if upload is not None and form.product_id is None:
@@ -78,9 +94,12 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             form = form.model_copy(update={"product_id": "upload"})
         elif form.product_id is None:
             form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
+        if form.universe == SURPRISE:
+            form = form.model_copy(update={
+                "universe": rng_for(ctx.session.id, "multiverse").choice(sorted(UNIVERSES))})
         product = _product({"multiverse_form": form.model_dump()})
         yield Event(
-            message=f"Sending {product.name} to {form.universe.replace('_', ' ')}. This uses 1 image credit.",
+            message=f"Sending {product.name} to {form.universe.replace('_', ' ')}. Making 1 image (about 3 cents).",
             state={**state, "multiverse_form": form.model_dump()},
         )
         yield Event(output={"form": form.model_dump(), "product": product.model_dump()},
@@ -125,7 +144,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             subtitle=f"{product.name} x {ctx.state['multiverse_form']['universe'].replace('_', ' ')}",
             body=brief.description,
             footer=(f"Fidelity {review.silhouette_fidelity:.0%}" if passed
-                    else "Private draft: " + "; ".join(review.issues)[:55]),
+                    else "Private draft: " + "; ".join(review.issues)),  # the card clips with an ellipsis
         ), width=1024)
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         version = card.version

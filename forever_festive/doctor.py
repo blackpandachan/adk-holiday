@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL outputs: {e}")
 
     print(f"INFO spend cap this session: ${settings.event_budget_usd:.2f} (FESTIVE_BUDGET_USD), "
-          f"{settings.image_credits_per_employee} images (FESTIVE_IMAGE_CREDITS)")
+          f"max {settings.image_credits_per_employee} images (FESTIVE_MAX_IMAGES)")
 
     if args.ping:
         try:

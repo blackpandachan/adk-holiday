@@ -26,7 +26,7 @@ async def test_invalid_universe_rejected_without_llm():
     svc = install_services()
     llm = SchemaLlm(calls=[], answers={})
     h = Harness(multiverse.build(model_for=lambda r: llm))
-    events = await h.start('{"product_id": "rs-x", "universe": "candyland"}')
+    events = await h.start('{"product_id": "rs-x", "universe": "candyland-ish"}')
     assert final_output(events) is None and llm.calls == [] and svc.images.calls == []
 
 

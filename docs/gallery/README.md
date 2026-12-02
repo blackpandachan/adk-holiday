@@ -1,0 +1,32 @@
+# Gallery
+
+## Real outputs
+
+From one live run of all five workflows on 2026-12-02 (8 images, about 24 cents), unedited apart
+from resizing to JPEG.
+
+| | |
+|---|---|
+| ![Design Studio poster](samples/design-studio-poster.jpg) | ![Design Studio card](samples/design-studio-card.jpg) |
+| North Pole Design Studio: the campaign poster (hero + two colorway edits + Tinsel's copy) and the hero card | |
+| ![Trading card](samples/trading-card.jpg) | ![Multiverse card](samples/multiverse-card.jpg) |
+| Holiday Trading Cards: a Spreadsheet Elf from Finance | The PUMA Multiverse: an RS-X at the Gingerbread Kingdom gates |
+| ![Ugly sweater](samples/ugly-sweater-card.jpg) | ![Snow globe](samples/snow-globe-card.jpg) |
+| Ugly Sweater Championship: Frost's 9/10 favourite, worn by a corgi | Snow Globe Maker: the IT help desk party |
+
+## The workshop web app
+
+Captured by `scripts/screenshots.py` driving `festive-web` against the real models (2026-12-02).
+
+| | |
+|---|---|
+| ![Workshop](ui/01-workshop.jpg) | ![Advent calendar](ui/02-advent-calendar.jpg) |
+| Workshop: one card per workflow | 24 Days of AI: each door is a preset |
+| ![Snow globe run](ui/03-snow-globe.jpg) | ![Multiverse run](ui/06-multiverse.jpg) |
+| A Snow Globe run with Behind the AI open | Multiverse: one routed director, then Frost's fidelity check |
+| ![Trading card run](ui/05-trading-card.jpg) | ![Sweater pick](ui/07-ugly-sweater-pick.jpg) |
+| Trading Cards: portrait, stats and lore in parallel | Ugly Sweater: Frost's scores, you pick |
+| ![Sweater result](ui/08-ugly-sweater-result.jpg) | ![Gallery](ui/09-gallery.jpg) |
+| The knitted result | Gallery of everything made locally |
+
+![Phone](ui/10-phone-advent.jpg)

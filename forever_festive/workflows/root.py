@@ -12,7 +12,7 @@ from typing import Any
 from google.adk import Event, Workflow
 from google.genai import types
 
-from . import holiday_legends, multiverse, sneaker_lab, ugly_sweater
+from . import holiday_legends, multiverse, snow_globe, sneaker_lab, ugly_sweater
 from .common import ModelFor, default_model_for
 
 BUILDERS = {
@@ -20,6 +20,7 @@ BUILDERS = {
     "holiday_legends": holiday_legends.build,
     "multiverse": multiverse.build,
     "ugly_sweater": ugly_sweater.build,
+    "snow_globe": snow_globe.build,
 }
 
 

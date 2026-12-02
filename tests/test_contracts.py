@@ -100,11 +100,6 @@ def test_stats_are_bounded():
 
 # ---- multiverse
 
-def test_invalid_universe_rejected():
-    with pytest.raises(ValidationError):
-        c.MultiverseBrief(product_id="p1", universe="underwater", style="s", brief="b")
-
-
 def test_out_of_scope_challenge_rejected():
     with pytest.raises(ValidationError):
         c.ChallengeRequest(creation_id="x", challenge_id="mascot_factory", theme="t", style="s", description="d")

@@ -23,6 +23,6 @@ async def test_unknown_challenge_rejected():
 
 def test_adk_web_agent_modules_import():
     import importlib
-    for name in ["forever_festive", "sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater"]:
+    for name in ["forever_festive", "sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater", "snow_globe"]:
         mod = importlib.import_module(f"agents.{name}.agent")
         assert mod.app.root_agent is not None

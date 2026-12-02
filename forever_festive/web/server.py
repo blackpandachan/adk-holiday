@@ -1,0 +1,340 @@
+"""Local workshop web app: `uv run festive-web` then open http://127.0.0.1:8080.
+
+A thin FastAPI layer over the same ADK workflows `adk web` runs. Each run is one ADK
+session executed by `Runner.run_async`; its events are turned into a friendly timeline
+(and a "Behind the AI" view) and streamed to the page over Server-Sent Events.
+Local use only: it binds to 127.0.0.1 and has no authentication.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import time
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from google.adk.agents.run_config import RunConfig
+from google.adk.apps.app import App, ResumabilityConfig
+from google.adk.artifacts import InMemoryArtifactService
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+from google.adk.utils._function_call_names import REQUEST_INPUT_FUNCTION_CALL_NAME
+from google.genai import types
+
+from ..auth import configure_auth
+from ..outputs import output_root
+from ..services import get_services
+from ..settings import IMAGE_PRICE_USD
+from ..workflows.registry import WORKFLOWS, builder, public_registry
+
+log = logging.getLogger(__name__)
+STATIC = Path(__file__).parent / "static"
+USER = "local"
+
+# Friendly elf names for node roles (matched on the node-name suffix).
+ROLES = [
+    ("intake", "Workshop desk", "Reads your order and rolls any surprises"),
+    ("director", "Jingle", "Creative director"),
+    ("designer", "Jingle", "Designer"),
+    ("character", "Jingle", "Character designer"),
+    ("art_director", "Stitch", "Art director"),
+    ("scene_designer", "Stitch", "Set designer"),
+    ("portrait", "Stitch", "Image artist"),
+    ("make", "Stitch", "Image artist"),
+    ("colorway", "Stitch", "Colorway artist"),
+    ("stats", "Tinsel", "Statistician"),
+    ("lore", "Tinsel", "Storyteller"),
+    ("copywriter", "Tinsel", "Copywriter"),
+    ("poet", "Tinsel", "Plaque poet"),
+    ("judge", "Frost", "Head judge"),
+    ("check", "Frost", "Quality reviewer"),
+    ("pick", "You", "Your decision"),
+    ("join", "Join", "Waits for the parallel steps"),
+    ("collect", "Bow", "Collects the options"),
+    ("assemble", "Bow", "Assembly"),
+    ("finish", "Bow", "Assembly"),
+    ("poster", "Bow", "Poster layout"),
+]
+
+
+def role_for(node: str) -> tuple[str, str]:
+    for key, who, what in ROLES:
+        if key in node:
+            return who, what
+    return "Elf", node
+
+
+def _short(value: Any, limit: int = 1200) -> Any:
+    text = value if isinstance(value, str) else json.dumps(value, default=str, indent=1)
+    return text if len(text) <= limit else text[:limit] + " …"
+
+
+@dataclass
+class Run:
+    id: str
+    workflow: str
+    session_id: str
+    started: float = field(default_factory=time.time)
+    events: list[dict] = field(default_factory=list)
+    cond: asyncio.Condition = field(default_factory=asyncio.Condition)
+    pending: dict | None = None  # {"id", "invocation_id", "message", "payload"}
+    status: str = "running"  # running | waiting | done | failed
+    last_step_at: float = field(default_factory=time.time)
+    seen_paths: set = field(default_factory=set)
+    task: asyncio.Task | None = None
+
+    async def push(self, kind: str, **data):
+        async with self.cond:
+            self.events.append({"seq": len(self.events), "kind": kind,
+                                "t": round(time.time() - self.started, 2), **data})
+            self.cond.notify_all()
+
+
+class Workshop:
+    def __init__(self, model_for=None):
+        self.model_for = model_for  # tests pass a fake model; None uses the configured one
+        self.auth = configure_auth()
+        self.services = get_services()
+        self.sessions = InMemorySessionService()
+        self.artifacts = InMemoryArtifactService()
+        self.runners: dict[str, Runner] = {}
+        self.runs: dict[str, Run] = {}
+
+    def runner(self, workflow: str) -> Runner:
+        if workflow not in self.runners:
+            app = App(name=workflow, root_agent=(builder(workflow)(model_for=self.model_for) if self.model_for
+                                  else builder(workflow)()),
+                      resumability_config=ResumabilityConfig(is_resumable=True))
+            self.runners[workflow] = Runner(app=app, session_service=self.sessions,
+                                            artifact_service=self.artifacts)
+        return self.runners[workflow]
+
+    async def start(self, workflow: str, form: dict, upload: tuple[bytes, str] | None) -> Run:
+        runner = self.runner(workflow)
+        session = await self.sessions.create_session(app_name=workflow, user_id=USER)
+        run = Run(id=session.id, workflow=workflow, session_id=session.id)
+        self.runs[run.id] = run
+        parts = [types.Part(text=json.dumps(form))]
+        if upload:
+            parts.append(types.Part.from_bytes(data=upload[0], mime_type=upload[1]))
+        msg = types.Content(role="user", parts=parts)
+        run.task = asyncio.create_task(self._drive(run, runner, msg))
+        return run
+
+    async def reply(self, run: Run, text: str) -> None:
+        if run.status != "waiting" or not run.pending:
+            raise HTTPException(409, "This run is not waiting for an answer.")
+        pending, run.pending = run.pending, None
+        run.status = "running"
+        await run.push("you", text=text)
+        msg = types.Content(role="user", parts=[types.Part(function_response=types.FunctionResponse(
+            id=pending["id"], name=REQUEST_INPUT_FUNCTION_CALL_NAME, response={"result": text}))])
+        run.task = asyncio.create_task(
+            self._drive(run, self.runner(run.workflow), msg, invocation_id=pending["invocation_id"]))
+
+    async def _drive(self, run: Run, runner: Runner, msg, invocation_id: str | None = None):
+        rc = RunConfig(max_llm_calls=self.services.settings.max_llm_calls_per_invocation * 2)
+        try:
+            async for event in runner.run_async(user_id=USER, session_id=run.session_id,
+                                                new_message=msg, invocation_id=invocation_id,
+                                                run_config=rc):
+                await self._translate(run, event)
+            if run.status == "running":
+                run.status = "done"
+                await run.push("done", spend=self.spend(run))
+        except Exception as e:  # noqa: BLE001 - show the person something useful
+            log.exception("run %s failed", run.id)
+            run.status = "failed"
+            await run.push("error", text=_friendly_error(e))
+
+    async def _translate(self, run: Run, event) -> None:
+        path = event.node_info.path if getattr(event, "node_info", None) else ""
+        node = path.split("/")[-1].split("@")[0] if path else ""
+        if event.content and event.content.parts:
+            for part in event.content.parts:
+                fc = part.function_call
+                if fc and fc.name == REQUEST_INPUT_FUNCTION_CALL_NAME:
+                    args = dict(fc.args or {})
+                    run.pending = {"id": fc.id, "invocation_id": event.invocation_id,
+                                   "message": args.get("message"), "payload": args.get("payload")}
+                    run.status = "waiting"
+                    await run.push("ask", node=node, text=args.get("message") or "",
+                                   payload=args.get("payload"))
+                elif part.text and event.author != "user" and not event.partial:
+                    if node and "@" in path and event.output is None and (event.author or "") == run.workflow:
+                        await run.push("message", node=node, text=part.text)
+        if event.actions and event.actions.artifact_delta:
+            for filename, version in event.actions.artifact_delta.items():
+                await run.push("artifact", node=node, filename=filename, version=version,
+                               url=f"/api/runs/{run.id}/files/{filename}?version={version}")
+        if event.output is not None and node:
+            key = (path, json.dumps(event.output, default=str)[:200])
+            if key in run.seen_paths:  # a resumed run replays earlier outputs
+                return
+            run.seen_paths.add(key)
+            who, what = role_for(node)
+            now = time.time()
+            await run.push("step", node=node, who=who, what=what,
+                           ms=int((now - run.last_step_at) * 1000), output=_short(event.output))
+            run.last_step_at = now
+            if isinstance(event.output, dict) and "creation_id" in event.output:
+                await run.push("result", result=event.output,
+                               url=f"/api/runs/{run.id}/files/{event.output['artwork']['filename']}"
+                                   f"?version={event.output['artwork']['version']}")
+
+    def spend(self, run: Run) -> dict:
+        ops = self.services.ledger.operations(run.session_id)
+        images = [o for o in ops if o.status in ("completed", "failed_billable")]
+        cost = sum(IMAGE_PRICE_USD.get(o.model, 0.067) for o in images)
+        return {"images": len(images), "models": sorted({o.model for o in images}),
+                "usd": round(cost, 3), "session_cap": self.services.ledger.budget()}
+
+
+def _friendly_error(e: Exception) -> str:
+    text = str(e)
+    low = text.lower()
+    if "api key" in low or "permission" in low or "401" in low or "403" in low:
+        return "Your credentials were refused. Run `uv run festive-doctor` to check them."
+    if "429" in low or "resource exhausted" in low or "quota" in low:
+        return "The model is rate-limited right now. Wait a minute and try again."
+    if "llmcallslimitexceeded" in type(e).__name__.lower():
+        return "This run hit its model-call limit and stopped safely."
+    return f"Something went wrong in the workshop: {text[:300]}"
+
+
+def create_app(model_for=None) -> FastAPI:
+    app = FastAPI(title="PUMA North Pole Workshop")
+    shop = Workshop(model_for)
+    app.state.shop = shop
+
+    @app.get("/api/info")
+    async def info():
+        s = shop.services.settings
+        return {**public_registry(), "auth": shop.auth.detail, "auth_ok": shop.auth.ok,
+                "fake_images": type(shop.services.images).__name__ == "FakeImageProvider",
+                "budget": shop.services.ledger.budget(), "cap_usd": s.event_budget_usd,
+                "output_dir": str(output_root())}
+
+    @app.post("/api/runs")
+    async def start(workflow: str = Form(...), form: str = Form("{}"),
+                    photo: UploadFile | None = File(None)):
+        if workflow not in {w["id"] for w in WORKFLOWS}:
+            raise HTTPException(404, "Unknown workflow")
+        try:
+            data = json.loads(form)
+            assert isinstance(data, dict)
+        except (ValueError, AssertionError):
+            raise HTTPException(400, "form must be a JSON object")
+        data = {k: v for k, v in data.items() if v not in ("", None, [])}
+        upload = None
+        if photo is not None and photo.filename:
+            body = await photo.read()
+            if len(body) > 7 * 1024 * 1024:
+                raise HTTPException(413, "Photo is larger than 7 MB")
+            if photo.content_type not in ("image/png", "image/jpeg", "image/webp"):
+                raise HTTPException(415, "Use a PNG, JPEG or WebP photo")
+            upload = (body, photo.content_type)
+        run = await shop.start(workflow, data, upload)
+        return {"run_id": run.id}
+
+    def get_run(run_id: str) -> Run:
+        run = shop.runs.get(run_id)
+        if not run:
+            raise HTTPException(404, "Unknown run")
+        return run
+
+    @app.get("/api/runs/{run_id}/events")
+    async def events(run_id: str, after: int = -1):
+        run = get_run(run_id)
+
+        async def stream():
+            seq = after
+            while True:
+                async with run.cond:
+                    while len(run.events) <= seq + 1 and run.status in ("running",):
+                        try:
+                            await asyncio.wait_for(run.cond.wait(), timeout=15)
+                        except asyncio.TimeoutError:
+                            break
+                    new = run.events[seq + 1:]
+                for ev in new:
+                    seq = ev["seq"]
+                    yield f"id: {seq}\ndata: {json.dumps(ev, default=str)}\n\n"
+                if not new:
+                    yield ": keep-alive\n\n"
+                if run.status in ("done", "failed", "waiting") and seq >= len(run.events) - 1:
+                    yield f"event: status\ndata: {json.dumps({'status': run.status})}\n\n"
+                    return
+
+        return StreamingResponse(stream(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache"})
+
+    @app.post("/api/runs/{run_id}/reply")
+    async def reply(run_id: str, body: dict):
+        await shop.reply(get_run(run_id), str(body.get("text", ""))[:200])
+        return {"ok": True}
+
+    @app.get("/api/runs/{run_id}/files/{filename}")
+    async def file(run_id: str, filename: str, version: int | None = None, download: int = 0):
+        run = get_run(run_id)
+        part = await shop.artifacts.load_artifact(app_name=run.workflow, user_id=USER,
+                                                  session_id=run.session_id, filename=filename,
+                                                  version=version)
+        if part is None or part.inline_data is None:
+            raise HTTPException(404, "No such file")
+        headers = {"Content-Disposition": f'attachment; filename="{run.workflow}-{filename}"'} if download else {}
+        return Response(part.inline_data.data, media_type=part.inline_data.mime_type, headers=headers)
+
+    @app.get("/api/gallery")
+    async def gallery():
+        root = output_root()
+        items = []
+        if root.exists():
+            for f in root.glob("*/*/*.*"):
+                if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") and not f.name.startswith("your-"):
+                    items.append({"workflow": f.parts[-3], "session": f.parts[-2], "name": f.name,
+                                  "url": f"/out/{f.relative_to(root).as_posix()}",
+                                  "mtime": f.stat().st_mtime,
+                                  "final": f.name.startswith(("card", "poster"))})
+        items.sort(key=lambda i: i["mtime"], reverse=True)
+        return {"items": items[:300]}
+
+    @app.get("/out/{path:path}")
+    async def out_file(path: str):
+        root = output_root().resolve()
+        f = (root / path).resolve()
+        if root not in f.parents or not f.is_file():
+            raise HTTPException(404, "No such file")
+        return FileResponse(f)
+
+    app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
+    return app
+
+
+def main() -> None:
+    import argparse
+    import webbrowser
+
+    import uvicorn
+
+    ap = argparse.ArgumentParser(description="PUMA North Pole Workshop (local web app)")
+    ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--no-browser", action="store_true")
+    args = ap.parse_args()
+    status = configure_auth()
+    print(f"Credentials: {status.detail}")
+    url = f"http://127.0.0.1:{args.port}"
+    print(f"Workshop open at {url}  (Ctrl+C to stop)")
+    if not args.no_browser:
+        webbrowser.open(url)
+    uvicorn.run(create_app(), host="127.0.0.1", port=args.port, log_level="warning")
+
+
+if __name__ == "__main__":
+    main()

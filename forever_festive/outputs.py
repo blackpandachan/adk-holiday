@@ -45,4 +45,8 @@ async def save_output(ctx: Context, challenge: str, filename: str, data: bytes, 
 
 
 def describe_saved(challenge: str, session_id: str, ref: ArtifactReference) -> str:
-    return str(local_path(challenge, session_id, ref.filename, ref.version))
+    path = local_path(challenge, session_id, ref.filename, ref.version)
+    try:  # short and relative when it is under the folder you started from
+        return str(path.resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(path)
