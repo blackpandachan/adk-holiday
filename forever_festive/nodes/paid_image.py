@@ -1,0 +1,95 @@
+"""The only code path that spends image credits.
+
+Order of operations (docs/03 "Image generation service"):
+  1. reserve employee credit + event budget in one transaction (idempotent key)
+  2. if that key already completed, return the saved artifact (resume/replay safe)
+  3. mark dispatched, call the provider once, no automatic retry
+  4. save bytes as an ADK artifact, then settle the ledger
+"""
+from __future__ import annotations
+
+import logging
+
+from google.adk import Context
+from google.genai import types
+
+from ..images import AmbiguousImageOutcome, ImagePolicyBlock, ImageProviderError
+from ..ledger import QuotaExceeded
+from ..schemas.contracts import ArtifactReference, CreativeBrief
+from ..services import get_services
+from ..settings import IMAGE_PRICE_USD
+
+log = logging.getLogger(__name__)
+
+
+class NeedsReconciliation(Exception):
+    """A previous attempt with this key may have been billed. An operator must decide."""
+
+
+class ImageNotGenerated(Exception):
+    """Raised with a user-safe message; the run fails without spending a credit."""
+
+
+def operation_key(ctx: Context, slot: str, attempt: int) -> str:
+    return f"{ctx.session.id}/{slot}/{attempt}"
+
+
+def _user_id(ctx: Context) -> str:
+    return ctx.get_invocation_context().user_id
+
+
+async def generate_artwork(
+    ctx: Context,
+    brief: CreativeBrief,
+    *,
+    slot: str = "artwork",
+    attempt: int = 1,
+    references: list[types.Part] | None = None,
+    escalate: bool = False,
+) -> ArtifactReference:
+    svc = get_services()
+    model = svc.settings.image_model_escalation if escalate else svc.settings.image_model
+    key = operation_key(ctx, slot, attempt)
+    user_id = _user_id(ctx)
+    svc.ledger.ensure_wallet(user_id, svc.default_image_limit)
+    try:
+        op = svc.ledger.reserve(
+            operation_key=key, employee_id=user_id, creation_id=ctx.session.id,
+            attempt=attempt, model=model, price_usd=IMAGE_PRICE_USD.get(model, 0.067),
+        )
+    except QuotaExceeded as e:
+        raise ImageNotGenerated(f"No image credit available: {e}.") from e
+
+    filename = f"{slot}.png"
+    if op.status == "completed":
+        log.info("reusing completed image operation %s", key)
+        return ArtifactReference(filename=op.artifact_filename, version=op.artifact_version,
+                                 mime_type="image/png")
+    if op.status in ("dispatched", "uncertain"):
+        raise NeedsReconciliation(f"operation {key} is {op.status}; not re-dispatching")
+    if op.status in ("failed_no_charge", "failed_billable"):
+        raise ImageNotGenerated(f"Image attempt {attempt} already failed ({op.status}).")
+
+    svc.ledger.mark_dispatched(key)
+    try:
+        result = await svc.images.generate(
+            prompt=brief.image_prompt, aspect_ratio=brief.aspect_ratio, model=model,
+            operation_key=key, references=references,
+        )
+    except ImagePolicyBlock as e:
+        svc.ledger.billed_failure(key, f"policy_block: {e}")
+        raise ImageNotGenerated("The image request was blocked by the safety filter.") from e
+    except ImageProviderError as e:
+        (svc.ledger.billed_failure if e.billed else svc.ledger.release)(key, str(e))
+        raise ImageNotGenerated("The image service could not create this image.") from e
+    except AmbiguousImageOutcome as e:
+        svc.ledger.mark_uncertain(key, str(e))
+        raise NeedsReconciliation(str(e)) from e
+
+    part = types.Part.from_bytes(data=result.data, mime_type=result.mime_type)
+    version = await ctx.save_artifact(
+        filename, part, custom_metadata={"operation_key": key, "model": model},
+    )
+    svc.ledger.complete(key, filename=filename, version=version,
+                        provider_request_id=result.provider_request_id)
+    return ArtifactReference(filename=filename, version=version, mime_type=result.mime_type)

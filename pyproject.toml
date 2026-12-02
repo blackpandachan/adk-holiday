@@ -7,6 +7,7 @@ dependencies = [
     # Pinned after the SDK spike (see docs/spike-report.md). Bump only with a re-run of tests/spike.
     "google-adk==2.15.1",
     "google-genai==2.34.0",
+    "pillow==12.*",
     "pydantic>=2.14.4,<3",
 ]
 
