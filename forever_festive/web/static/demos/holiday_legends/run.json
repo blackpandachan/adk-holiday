@@ -1,0 +1,185 @@
+{
+ "id": "63553d7c-777d-41bc-8ecf-6d2c5612c4f5",
+ "workflow": "holiday_legends",
+ "session_id": "63553d7c-777d-41bc-8ecf-6d2c5612c4f5",
+ "form": {
+  "display_name": "Comet Kowalski",
+  "archetype": "it help-desk hero",
+  "department": "IT",
+  "art_style": "sports campaign",
+  "season": "christmas",
+  "traits": [
+   "calm",
+   "lightning fast"
+  ]
+ },
+ "started": 1796196037.7288444,
+ "status": "done",
+ "events": [
+  {
+   "seq": 0,
+   "kind": "message",
+   "t": 0.04,
+   "node": "intake",
+   "text": "Drawing a Epic card: it help-desk hero, sports campaign style, christmas."
+  },
+  {
+   "seq": 1,
+   "kind": "step",
+   "t": 0.04,
+   "node": "intake",
+   "who": "Workshop desk",
+   "what": "Reads your order and rolls any surprises",
+   "ms": 43,
+   "output": "{\"display_name\": \"Comet Kowalski\", \"archetype\": \"it help-desk hero\", \"department\": \"IT\", \"traits\": [\"calm\", \"lightning fast\"], \"art_style\": \"sports campaign\", \"season\": \"christmas\", \"description\": \"\", \"archetype_flavour\": \"turns things off and on again, including the northern lights\", \"season_flavour\": \"Christmas: evergreen trees, twinkling lights, wrapped gifts\", \"has_photo_star\": false}"
+  },
+  {
+   "seq": 2,
+   "kind": "step",
+   "t": 3.07,
+   "node": "holiday_legends_character_director",
+   "who": "Jingle",
+   "what": "Creative director",
+   "ms": 3025,
+   "output": "{\n \"display_name\": \"Comet Kowalski\",\n \"archetype\": \"IT help-desk hero\",\n \"traits\": [\n  \"calm\",\n  \"lightning fast\",\n  \"precise\",\n  \"resilient\",\n  \"troubleshooter\"\n ],\n \"appearance\": \"Wearing a sleek, aerodynamic bodysuit in cobalt blue and neon green, accented by a chunky, hand-knitted fair isle scarf. Comet is caught mid-action sprinting across a frozen rooftop at high speed, clutching a glowing, golden ethernet cable that crackles with static electricity.\",\n \"signature_move\": \"The Reboot Rush: sliding while instantly recalibrating the Northern Lights.\"\n}"
+  },
+  {
+   "seq": 3,
+   "kind": "step",
+   "t": 5.45,
+   "node": "holiday_legends_stats",
+   "who": "Tinsel",
+   "what": "Statistician",
+   "ms": 2378,
+   "output": "{\n \"festive_spirit\": 72,\n \"sleigh_speed\": 98,\n \"gift_wrapping\": 65,\n \"snowball_accuracy\": 89,\n \"special_ability\": \"The Reboot Rush: sliding while instantly recalibrating the Northern Lights.\"\n}"
+  },
+  {
+   "seq": 4,
+   "kind": "step",
+   "t": 5.6,
+   "node": "holiday_legends_lore",
+   "who": "Tinsel",
+   "what": "Storyteller",
+   "ms": 148,
+   "output": "{\n \"card_title\": \"The Northern Lights Reboot\",\n \"origin_story\": \"When a blizzard caused the celestial displays to flicker, Comet Kowalski sprinted across the skyline to recalibrate the atmospheric circuits. Using a golden ethernet cable, he patched the aurora borealis back into peak performance before sunrise.\",\n \"catchphrase\": \"Connecting the world, one reboot at a time.\"\n}"
+  },
+  {
+   "seq": 5,
+   "kind": "artifact",
+   "t": 29.81,
+   "node": "holiday_legends_portrait",
+   "filename": "portrait.jpg",
+   "version": 0,
+   "file": "demos/holiday_legends/portrait.jpg"
+  },
+  {
+   "seq": 6,
+   "kind": "step",
+   "t": 29.81,
+   "node": "holiday_legends_portrait",
+   "who": "Stitch",
+   "what": "Image artist",
+   "ms": 24217,
+   "output": "{\n \"artwork\": {\n  \"filename\": \"portrait.jpg\",\n  \"version\": 0,\n  \"mime_type\": \"image/jpeg\"\n },\n \"used_portrait_upload\": false,\n \"status\": \"generated\",\n \"fallback_reason\": null\n}"
+  },
+  {
+   "seq": 7,
+   "kind": "step",
+   "t": 29.83,
+   "node": "holiday_legends_join",
+   "who": "Join",
+   "what": "Waits for the parallel steps",
+   "ms": 15,
+   "output": "{\n \"holiday_legends_portrait\": {\n  \"artwork\": {\n   \"filename\": \"portrait.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  \"used_portrait_upload\": false,\n  \"status\": \"generated\",\n  \"fallback_reason\": null\n },\n \"holiday_legends_stats\": {\n  \"festive_spirit\": 72,\n  \"sleigh_speed\": 98,\n  \"gift_wrapping\": 65,\n  \"snowball_accuracy\": 89,\n  \"special_ability\": \"The Reboot Rush: sliding while instantly recalibrating the Northern Lights.\"\n },\n \"holiday_legends_lore\": {\n  \"card_title\": \"The Northern Lights Reboot\",\n  \"origin_story\": \"When a blizzard caused the celestial displays to flicker, Comet Kowalski sprinted across the skyline to recalibrate the atmospheric circuits. Using a golden ethernet cable, he patched the aurora borealis back into peak performance before sunrise.\",\n  \"catchphrase\": \"Connecting the world, one reboot at a time.\"\n }\n}"
+  },
+  {
+   "seq": 8,
+   "kind": "message",
+   "t": 32.73,
+   "node": "holiday_legends_assemble",
+   "text": "Your Epic Holiday Legends card for Comet Kowalski is ready."
+  },
+  {
+   "seq": 9,
+   "kind": "artifact",
+   "t": 32.73,
+   "node": "holiday_legends_assemble",
+   "filename": "card.png",
+   "version": 0,
+   "file": "demos/holiday_legends/card.jpg"
+  },
+  {
+   "seq": 10,
+   "kind": "artifact",
+   "t": 32.73,
+   "node": "holiday_legends_assemble",
+   "filename": "card-holo.gif",
+   "version": 0,
+   "file": "demos/holiday_legends/card-holo.gif"
+  },
+  {
+   "seq": 11,
+   "kind": "step",
+   "t": 32.73,
+   "node": "holiday_legends_assemble",
+   "who": "Bow",
+   "what": "Assembly",
+   "ms": 2901,
+   "output": "{\n \"creation_id\": \"63553d7c-777d-41bc-8ecf-6d2c5612c4f5\",\n \"challenge_id\": \"holiday_legends\",\n \"title\": \"Comet Kowalski\",\n \"description\": \"When a blizzard caused the celestial displays to flicker, Comet Kowalski sprinted across the skyline to recalibrate the atmospheric circuits. Using a golden ethernet cable, he patched the aurora borealis back into peak performance before sunrise.\",\n \"artwork\": {\n  \"filename\": \"card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"card-holo.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"portrait.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+  },
+  {
+   "seq": 12,
+   "kind": "result",
+   "t": 32.73,
+   "result": {
+    "creation_id": "63553d7c-777d-41bc-8ecf-6d2c5612c4f5",
+    "challenge_id": "holiday_legends",
+    "title": "Comet Kowalski",
+    "description": "When a blizzard caused the celestial displays to flicker, Comet Kowalski sprinted across the skyline to recalibrate the atmospheric circuits. Using a golden ethernet cable, he patched the aurora borealis back into peak performance before sunrise.",
+    "artwork": {
+     "filename": "card.png",
+     "version": 0,
+     "mime_type": "image/png"
+    },
+    "extra_artifacts": [
+     {
+      "filename": "card-holo.gif",
+      "version": 0,
+      "mime_type": "image/gif"
+     },
+     {
+      "filename": "portrait.jpg",
+      "version": 0,
+      "mime_type": "image/jpeg"
+     }
+    ],
+    "review_status": "not_reviewed",
+    "image_operations_used": 1,
+    "fictional_label": "Fictional internal AI concept. Not a PUMA product."
+   },
+   "files": {
+    "card.png@0": "demos/holiday_legends/card.jpg",
+    "card-holo.gif@0": "demos/holiday_legends/card-holo.gif",
+    "portrait.jpg@0": "demos/holiday_legends/portrait.jpg"
+   }
+  },
+  {
+   "seq": 13,
+   "kind": "done",
+   "t": 32.74,
+   "spend": {
+    "images": 1,
+    "models": [
+     "gemini-nano-banana-2.1"
+    ],
+    "usd": 0.034,
+    "session_cap": {
+     "cap": 1.5,
+     "reserved": 0.0,
+     "spent": 0.0336
+    }
+   }
+  }
+ ],
+ "demo": true
+}

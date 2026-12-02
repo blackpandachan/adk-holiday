@@ -1,4 +1,4 @@
-"""Root workflow: deterministic dispatch to the four challenge workflows.
+"""Root workflow: deterministic dispatch to every workshop workflow.
 
 Input: JSON with "challenge_id" plus that challenge's form fields. No model call
 decides the route; an unknown id is rejected before routing (an unmatched route
@@ -12,7 +12,8 @@ from typing import Any
 from google.adk import Event, Workflow
 from google.genai import types
 
-from . import (card_pack, holiday_legends, multiverse, snow_globe, sneaker_lab, snowball_showdown,
+from . import (action_figure, card_pack, holiday_comic, holiday_legends, multiverse, snow_globe,
+               sneaker_lab, snowball_showdown,
                ugly_sweater)
 from .common import ModelFor, default_model_for
 
@@ -22,6 +23,8 @@ BUILDERS = {
     "multiverse": multiverse.build,
     "ugly_sweater": ugly_sweater.build,
     "snow_globe": snow_globe.build,
+    "holiday_comic": holiday_comic.build,
+    "action_figure": action_figure.build,
     "card_pack": card_pack.build,
     "snowball_showdown": snowball_showdown.build,
 }

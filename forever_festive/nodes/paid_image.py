@@ -27,6 +27,9 @@ log = logging.getLogger(__name__)
 # marks are drawn later by the renderer, so every image prompt ends with this guard, phrased
 # positively first as Google's prompting guide recommends (see art_direction.py).
 NO_MARKS = UNBRANDED
+TEXT_ONLY_MARKS = ("The only lettering in the image is the exact words given in quotes, spelled "
+                   "exactly; clothing, shoes and props are plain and unbranded, with no logos, "
+                   "wordmarks, badges or watermarks.")
 
 _EXT_BY_MIME = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 _MIME_BY_EXT = {v: k for k, v in _EXT_BY_MIME.items()}
@@ -60,7 +63,11 @@ async def generate_artwork(
     attempt: int = 1,
     challenge_id: str,
     references: list[types.Part] | None = None,
+    marks: str = NO_MARKS,
 ) -> ArtifactReference:
+    """One paid image, settled in the ledger. `marks` is the brand guard appended to the
+    prompt; workflows that print their own words in the image (comics, toy boxes) pass
+    TEXT_ONLY_MARKS so the quoted words are allowed but logos still are not."""
     svc = get_services()
     model = svc.settings.image_model_for(challenge_id)
     key = operation_key(ctx, slot, attempt)
@@ -87,7 +94,7 @@ async def generate_artwork(
     svc.ledger.mark_dispatched(key)
     try:
         result = await svc.images.generate(
-            prompt=f"{brief.image_prompt.strip()} {NO_MARKS}", aspect_ratio=brief.aspect_ratio, model=model,
+            prompt=f"{brief.image_prompt.strip()} {marks}", aspect_ratio=brief.aspect_ratio, model=model,
             operation_key=key, references=references,
         )
     except ImagePolicyBlock as e:

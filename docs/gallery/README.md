@@ -1,5 +1,49 @@
 # Gallery
 
+## Recorded demos (2026-12-02, Nano Banana 2.1)
+
+One real run of each workflow, recorded by `scripts/record_demos.py` (11 images, about 37 cents).
+The web app replays these from its **Demo** buttons, so anyone can watch a run without a key.
+
+| | |
+|---|---|
+| ![Office Holiday Comic](../../forever_festive/web/static/demos/holiday_comic/comic-page.jpg) | ![Holiday Action Figure](../../forever_festive/web/static/demos/action_figure/figure-card.jpg) |
+| **New:** Office Holiday Comic. Tinsel writes four panels, Jingle sets the look, and Nano Banana 2.1 draws and letters the page | **New:** Holiday Action Figure. Captain Cocoa of the IT help desk, boxed with three accessories |
+| ![Trading card](../../forever_festive/web/static/demos/holiday_legends/card.jpg) | ![Design Studio poster](../../forever_festive/web/static/demos/sneaker_lab/poster.jpg) |
+| Holiday Trading Cards: an Epic IT help-desk hero | North Pole Design Studio: the Speedcat campaign poster |
+| ![Ugly sweater](../../forever_festive/web/static/demos/ugly_sweater/card.jpg) | ![Snow globe](../../forever_festive/web/static/demos/snow_globe/card.jpg) |
+| Ugly Sweater Championship: Frost's favourite, worn by a corgi | Snow Globe Maker: a Palermo in a floodlit stadium |
+
+![Multiverse](../../forever_festive/web/static/demos/multiverse/card.jpg)
+
+The PUMA Multiverse: an RS-X at the Gingerbread Kingdom's sprint track.
+
+### Motion (all drawn locally from the run's images, except the spin's one contact sheet)
+
+| | | |
+|---|---|---|
+| ![Panels](../../forever_festive/web/static/demos/holiday_comic/panels.gif) | ![Unboxing](../../forever_festive/web/static/demos/action_figure/unboxing.gif) | ![Spin](../../forever_festive/web/static/demos/sneaker_lab/spin.gif) |
+| Comic, panel by panel | Action figure unboxing | 360 spin from one 12-view sheet |
+| ![Holo](../../forever_festive/web/static/demos/holiday_legends/card-holo.gif) | ![Shake](../../forever_festive/web/static/demos/snow_globe/shake.gif) | ![Stamp](../../forever_festive/web/static/demos/ugly_sweater/score-stamp.gif) |
+| Holo card | Snow globe shake | Frost's ugliness stamp |
+
+## The workshop web app
+
+Captured by `scripts/screenshots.py`, which replays the demos above (free, no model calls).
+
+| | |
+|---|---|
+| ![Workshop](ui/01-workshop.jpg) | ![Advent calendar](ui/02-advent-calendar.jpg) |
+| Workshop: every workflow with Make and Demo buttons | 24 Days of AI: each door is a preset |
+| ![Comic run](ui/06-holiday-comic.jpg) | ![Action figure run](ui/04-action-figure.jpg) |
+| A comic run with Behind the AI open | Action figure: designer and copywriter in parallel, one image |
+| ![Trading card run](ui/03-holiday-legends.jpg) | ![Design Studio run](ui/05-sneaker-lab.jpg) |
+| Trading Cards: portrait, stats and lore in parallel | Design Studio: review loop, colorways, poster and spin |
+| ![Sweater pick](ui/09-ugly-sweater-pick.jpg) | ![Runs and traces](ui/11-runs-and-traces.jpg) |
+| Ugly Sweater: Frost's scores, you pick | Runs & traces: replay any run, or open it in `adk web` |
+
+![Phone](ui/12-phone.jpg)
+
 ## Brand refresh (2026-12-02): before and after
 
 New art direction, prompts and card design (see [docs/art-direction.md](../art-direction.md)),
@@ -35,23 +79,6 @@ from resizing to JPEG.
 | Holiday Trading Cards: a Spreadsheet Elf from Finance | The PUMA Multiverse: an RS-X at the Gingerbread Kingdom gates |
 | ![Ugly sweater](samples/ugly-sweater-card.jpg) | ![Snow globe](samples/snow-globe-card.jpg) |
 | Ugly Sweater Championship: Frost's 9/10 favourite, worn by a corgi | Snow Globe Maker: the IT help desk party |
-
-## The workshop web app
-
-Captured by `scripts/screenshots.py` driving `festive-web` against the real models (2026-12-02).
-
-| | |
-|---|---|
-| ![Workshop](ui/01-workshop.jpg) | ![Advent calendar](ui/02-advent-calendar.jpg) |
-| Workshop: one card per workflow | 24 Days of AI: each door is a preset |
-| ![Snow globe run](ui/03-snow-globe.jpg) | ![Multiverse run](ui/06-multiverse.jpg) |
-| A Snow Globe run with Behind the AI open | Multiverse: one routed director, then Frost's fidelity check |
-| ![Trading card run](ui/05-trading-card.jpg) | ![Sweater pick](ui/07-ugly-sweater-pick.jpg) |
-| Trading Cards: portrait, stats and lore in parallel | Ugly Sweater: Frost's scores, you pick |
-| ![Sweater result](ui/08-ugly-sweater-result.jpg) | ![Gallery](ui/09-gallery.jpg) |
-| The knitted result | Gallery of everything made locally |
-
-![Phone](ui/10-phone-advent.jpg)
 
 ## Holiday Legends card game (2026-12-02)
 

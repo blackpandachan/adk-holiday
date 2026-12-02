@@ -22,13 +22,14 @@ from fastapi.staticfiles import StaticFiles
 from google.adk.agents.run_config import RunConfig
 from google.adk.apps.app import App, ResumabilityConfig
 from google.adk.artifacts import InMemoryArtifactService
+from google.adk.artifacts.file_artifact_service import FileArtifactService
 from google.adk.runners import Runner
-from google.adk.sessions import InMemorySessionService
+from google.adk.sessions import DatabaseSessionService, InMemorySessionService
 from google.adk.utils._function_call_names import REQUEST_INPUT_FUNCTION_CALL_NAME
 from google.genai import types
 
 from ..auth import configure_auth
-from ..outputs import output_root
+from ..outputs import local_path, output_root
 from ..services import get_services
 from ..settings import IMAGE_PRICE_USD
 from ..workflows.registry import WORKFLOWS, builder, public_registry
@@ -36,12 +37,29 @@ from .cards_api import CARD_ROLES, router as cards_router
 
 log = logging.getLogger(__name__)
 STATIC = Path(__file__).parent / "static"
-USER = "local"
+USER = "user"  # the user id `adk web` uses, so its dev UI lists these sessions
+DEMOS = STATIC / "demos"
+
+
+def session_db_url() -> str:
+    return f"sqlite+aiosqlite:///{output_root() / 'adk_sessions.db'}"
+
+
+def artifact_dir() -> Path:
+    return output_root() / ".adk_artifacts"
+
+
+def adk_web_command() -> str:
+    """Open the same sessions (events, state, graph, artifacts) in ADK's own dev UI."""
+    return (f'uv run adk web --session_service_uri "{session_db_url()}" '
+            f'--artifact_service_uri "file://{artifact_dir()}" agents')
 
 # Friendly elf names for node roles (matched on the node-name suffix).
 ROLES = [
     *CARD_ROLES,
     ("intake", "Workshop desk", "Reads your order and rolls any surprises"),
+    ("look_director", "Jingle", "Look director"),
+    ("figure_designer", "Jingle", "Toy designer"),
     ("director", "Jingle", "Creative director"),
     ("designer", "Jingle", "Designer"),
     ("character", "Jingle", "Character designer"),
@@ -49,10 +67,12 @@ ROLES = [
     ("scene_designer", "Stitch", "Set designer"),
     ("portrait", "Stitch", "Image artist"),
     ("make", "Stitch", "Image artist"),
+    ("draw", "Stitch", "Comic artist"),
     ("colorway", "Stitch", "Colorway artist"),
     ("stats", "Tinsel", "Statistician"),
     ("lore", "Tinsel", "Storyteller"),
     ("copywriter", "Tinsel", "Copywriter"),
+    ("writer", "Tinsel", "Cartoonist"),
     ("poet", "Tinsel", "Plaque poet"),
     ("judge", "Frost", "Head judge"),
     ("check", "Frost", "Quality reviewer"),
@@ -62,6 +82,7 @@ ROLES = [
     ("assemble", "Bow", "Assembly"),
     ("finish", "Bow", "Assembly"),
     ("poster", "Bow", "Poster layout"),
+    ("spin", "Stitch", "360 turntable"),
 ]
 
 
@@ -82,6 +103,7 @@ class Run:
     id: str
     workflow: str
     session_id: str
+    form: dict = field(default_factory=dict)
     started: float = field(default_factory=time.time)
     events: list[dict] = field(default_factory=list)
     cond: asyncio.Condition = field(default_factory=asyncio.Condition)
@@ -97,14 +119,38 @@ class Run:
                                 "t": round(time.time() - self.started, 2), **data})
             self.cond.notify_all()
 
+    def file_url(self, filename: str, version: int) -> str:
+        """Where the local copy of an artifact lives (served under /out/)."""
+        rel = local_path(self.workflow, self.session_id, filename, version).relative_to(output_root())
+        return f"/out/{rel.as_posix()}"
+
+    def save(self) -> None:
+        """Write run.json beside the outputs: the trace the Runs page and demos replay."""
+        folder = output_root() / self.workflow / self.session_id[:8]
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "run.json").write_text(json.dumps({
+                "id": self.id, "workflow": self.workflow, "session_id": self.session_id,
+                "form": self.form, "started": self.started, "status": self.status,
+                "events": self.events}, default=str, indent=1))
+        except OSError as e:
+            log.warning("could not save run %s: %s", self.id, e)
+
 
 class Workshop:
-    def __init__(self, model_for=None):
+    def __init__(self, model_for=None, persist: bool = True):
         self.model_for = model_for  # tests pass a fake model; None uses the configured one
         self.auth = configure_auth()
         self.services = get_services()
-        self.sessions = InMemorySessionService()
-        self.artifacts = InMemoryArtifactService()
+        if persist:
+            # The same stores `adk web` can open (adk_web_command), so every run can be
+            # inspected in ADK's dev UI too: events, state, graph and artifacts.
+            output_root().mkdir(parents=True, exist_ok=True)
+            self.sessions = DatabaseSessionService(db_url=session_db_url())
+            self.artifacts = FileArtifactService(artifact_dir())
+        else:
+            self.sessions = InMemorySessionService()
+            self.artifacts = InMemoryArtifactService()
         self.runners: dict[str, Runner] = {}
         self.runs: dict[str, Run] = {}
 
@@ -120,7 +166,7 @@ class Workshop:
     async def start(self, workflow: str, form: dict, upload: tuple[bytes, str] | None) -> Run:
         runner = self.runner(workflow)
         session = await self.sessions.create_session(app_name=workflow, user_id=USER)
-        run = Run(id=session.id, workflow=workflow, session_id=session.id)
+        run = Run(id=session.id, workflow=workflow, session_id=session.id, form=form)
         self.runs[run.id] = run
         parts = [types.Part(text=json.dumps(form))]
         if upload:
@@ -154,6 +200,7 @@ class Workshop:
             log.exception("run %s failed", run.id)
             run.status = "failed"
             await run.push("error", text=_friendly_error(e))
+        run.save()
 
     async def _translate(self, run: Run, event) -> None:
         path = event.node_info.path if getattr(event, "node_info", None) else ""
@@ -174,7 +221,8 @@ class Workshop:
         if event.actions and event.actions.artifact_delta:
             for filename, version in event.actions.artifact_delta.items():
                 await run.push("artifact", node=node, filename=filename, version=version,
-                               url=f"/api/runs/{run.id}/files/{filename}?version={version}")
+                               url=f"/api/runs/{run.id}/files/{filename}?version={version}",
+                               file=run.file_url(filename, version))
         if event.output is not None and node:
             key = (path, json.dumps(event.output, default=str)[:200])
             if key in run.seen_paths:  # a resumed run replays earlier outputs
@@ -186,7 +234,10 @@ class Workshop:
                            ms=int((now - run.last_step_at) * 1000), output=_short(event.output))
             run.last_step_at = now
             if isinstance(event.output, dict) and "creation_id" in event.output:
-                await run.push("result", result=event.output,
+                refs = [event.output["artwork"], *(event.output.get("extra_artifacts") or [])]
+                files = {f"{a['filename']}@{a['version']}": run.file_url(a["filename"], a["version"])
+                         for a in refs if a}
+                await run.push("result", result=event.output, files=files,
                                url=f"/api/runs/{run.id}/files/{event.output['artwork']['filename']}"
                                    f"?version={event.output['artwork']['version']}")
 
@@ -210,9 +261,41 @@ def _friendly_error(e: Exception) -> str:
     return f"Something went wrong in the workshop: {text[:300]}"
 
 
-def create_app(model_for=None) -> FastAPI:
+def _summary(data: dict) -> dict:
+    result = next((e for e in reversed(data.get("events", [])) if e.get("kind") == "result"), None)
+    done = next((e for e in reversed(data.get("events", [])) if e.get("kind") == "done"), None)
+    thumb = None
+    if result:
+        art = result["result"]["artwork"]
+        thumb = result.get("files", {}).get(f"{art['filename']}@{art['version']}")
+    return {"workflow": data["workflow"], "session_id": data["session_id"],
+            "started": data.get("started"), "status": data.get("status"),
+            "title": result["result"]["title"] if result else None, "thumb": thumb,
+            "steps": sum(1 for e in data.get("events", []) if e.get("kind") == "step"),
+            "spend": done["spend"] if done else None}
+
+
+def list_history(limit: int = 200) -> list[dict]:
+    items = []
+    for f in output_root().glob("*/*/run.json"):
+        try:
+            items.append(_summary(json.loads(f.read_text())))
+        except (OSError, ValueError, KeyError) as e:
+            log.warning("skipping %s: %s", f, e)
+    items.sort(key=lambda i: i.get("started") or 0, reverse=True)
+    return items[:limit]
+
+
+def list_demos() -> dict:
+    try:
+        return json.loads((DEMOS / "index.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def create_app(model_for=None, persist: bool | None = None) -> FastAPI:
     app = FastAPI(title="PUMA North Pole Workshop")
-    shop = Workshop(model_for)
+    shop = Workshop(model_for, persist=(model_for is None) if persist is None else persist)
     app.state.shop = shop
 
     @app.get("/api/info")
@@ -221,7 +304,19 @@ def create_app(model_for=None) -> FastAPI:
         return {**public_registry(), "auth": shop.auth.detail, "auth_ok": shop.auth.ok,
                 "fake_images": type(shop.services.images).__name__ == "FakeImageProvider",
                 "budget": shop.services.ledger.budget(), "cap_usd": s.event_budget_usd,
-                "output_dir": str(output_root())}
+                "output_dir": str(output_root()), "demos": list_demos(),
+                "adk_web": adk_web_command()}
+
+    @app.get("/api/history")
+    async def history():
+        return {"runs": list_history()}
+
+    @app.get("/api/history/{workflow}/{session}")
+    async def history_run(workflow: str, session: str):
+        f = (output_root() / workflow / session[:8] / "run.json").resolve()
+        if output_root().resolve() not in f.parents or not f.is_file():
+            raise HTTPException(404, "No such run")
+        return json.loads(f.read_text())
 
     @app.post("/api/runs")
     async def start(workflow: str = Form(...), form: str = Form("{}"),
@@ -316,6 +411,8 @@ def create_app(model_for=None) -> FastAPI:
         return FileResponse(f)
 
     app.include_router(cards_router)  # the card game page: binder, card files, bosses
+    app.mount("/fonts", StaticFiles(directory=Path(__file__).parents[1] / "fonts"), name="fonts")
+    app.mount("/brand", StaticFiles(directory=Path(__file__).parents[1] / "brand"), name="brand")
     app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
     return app
 

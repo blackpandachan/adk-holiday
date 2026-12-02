@@ -16,7 +16,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ChallengeId = Literal["sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater", "snow_globe",
-                      "card_pack", "snowball_showdown"]
+                      "holiday_comic", "action_figure", "card_pack", "snowball_showdown"]
 AspectRatio = Literal["1:1", "3:4", "4:3", "16:9", "9:16", "2:3", "3:2", "4:5", "5:4"]
 # fantasy = medieval winter festival, space = alien planet.
 Universe = Literal["gingerbread", "cyberpunk", "fantasy", "space", "arctic_expedition"]

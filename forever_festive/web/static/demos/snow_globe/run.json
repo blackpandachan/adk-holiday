@@ -1,0 +1,161 @@
+{
+ "id": "310278c6-ade0-40a9-88fc-330204d4ab95",
+ "workflow": "snow_globe",
+ "session_id": "310278c6-ade0-40a9-88fc-330204d4ab95",
+ "form": {
+  "product_id": "palermo",
+  "scene": "stadium",
+  "season": "snow day",
+  "who": "our whole team in scarves",
+  "dedication": "For the Football team"
+ },
+ "started": 1796196198.4652953,
+ "status": "done",
+ "events": [
+  {
+   "seq": 0,
+   "kind": "message",
+   "t": 0.04,
+   "node": "intake",
+   "text": "Building a snow day snow globe: Palermo in stadium. Making 1 image (about 3 cents)."
+  },
+  {
+   "seq": 1,
+   "kind": "step",
+   "t": 0.04,
+   "node": "intake",
+   "who": "Workshop desk",
+   "what": "Reads your order and rolls any surprises",
+   "ms": 44,
+   "output": "{\"product_id\": \"palermo\", \"scene\": \"stadium\", \"season\": \"snow day\", \"who\": \"our whole team in scarves\", \"dedication\": \"For the Football team\", \"description\": \"\", \"product\": {\"product_id\": \"palermo\", \"name\": \"Palermo\", \"category\": \"terrace sneaker\", \"silhouette_notes\": \"low-profile terrace shoe, T-toe overlay, side formstrip, gum sole\", \"reference_file\": \"palermo.png\"}, \"scene_detail\": \"a miniature snowy football stadium under floodlights\", \"season_detail\": \"a snow day: sledding hills, snowmen, mittens and hot cocoa\", \"base\": \"polished brass with engraving\"}"
+  },
+  {
+   "seq": 2,
+   "kind": "step",
+   "t": 1.38,
+   "node": "snow_globe_plaque_poet",
+   "who": "Tinsel",
+   "what": "Plaque poet",
+   "ms": 1330,
+   "output": "{\n \"title\": \"The Winter Pitch\",\n \"rhyme\": \"The team is bundled in scarves so bright, beneath the glow of the stadium light. We kick through the snow with a gleam in our eyes, for the football team under wintery skies. For the Football team\"\n}"
+  },
+  {
+   "seq": 3,
+   "kind": "step",
+   "t": 2.28,
+   "node": "snow_globe_scene_designer",
+   "who": "Jingle",
+   "what": "Designer",
+   "ms": 909,
+   "output": "{\n \"title\": \"Palermo Snow Day Hero\",\n \"description\": \"A high-energy, graphic snow globe campaign image featuring the Palermo terrace sneaker as the centerpiece of a miniature, floodlit stadium.\",\n \"image_prompt\": \"A hero image for a bold sports-brand holiday campaign: A glass snow globe with a polished brass base sits on a glossy surface. Inside, an oversized Palermo terrace sneaker with its signature T-toe and gum sole dominates a miniature stadium floor covered in realistic, powdery snow. The team is captured in a mid-celebration moment, small figures wearing winter scarves cheering around the sneaker while thick flakes swirl through the air. The stadium pitch is surrounded by miniature bleachers, with snow-covered sledding hills replacing the usual corner flags. A low-angle wide-lens shot captures the sneaker from a hero perspective, framing the action tightly. Hard stadium floodlights create sharp, crisp shadows and a bright rim of light around the glass, set against a seamless, saturated electric blue backdrop. The final image has a clean, tactile texture with visible stitching on the shoe and fine grain, with a dark, calm area at the bottom for typography.\",\n \"color_palette\": \u2026"
+  },
+  {
+   "seq": 4,
+   "kind": "step",
+   "t": 2.31,
+   "node": "snow_globe_join",
+   "who": "Join",
+   "what": "Waits for the parallel steps",
+   "ms": 28,
+   "output": "{\n \"snow_globe_plaque_poet\": {\n  \"title\": \"The Winter Pitch\",\n  \"rhyme\": \"The team is bundled in scarves so bright, beneath the glow of the stadium light. We kick through the snow with a gleam in our eyes, for the football team under wintery skies. For the Football team\"\n },\n \"snow_globe_scene_designer\": {\n  \"title\": \"Palermo Snow Day Hero\",\n  \"description\": \"A high-energy, graphic snow globe campaign image featuring the Palermo terrace sneaker as the centerpiece of a miniature, floodlit stadium.\",\n  \"image_prompt\": \"A hero image for a bold sports-brand holiday campaign: A glass snow globe with a polished brass base sits on a glossy surface. Inside, an oversized Palermo terrace sneaker with its signature T-toe and gum sole dominates a miniature stadium floor covered in realistic, powdery snow. The team is captured in a mid-celebration moment, small figures wearing winter scarves cheering around the sneaker while thick flakes swirl through the air. The stadium pitch is surrounded by miniature bleachers, with snow-covered sledding hills replacing the usual corner flags. A low-angle wide-lens shot captures the sneaker from a hero perspective, framing the action tightly. Hard stadium f \u2026"
+  },
+  {
+   "seq": 5,
+   "kind": "message",
+   "t": 33.21,
+   "node": "snow_globe_make",
+   "text": "Your snow globe 'The Winter Pitch' is ready."
+  },
+  {
+   "seq": 6,
+   "kind": "artifact",
+   "t": 33.21,
+   "node": "snow_globe_make",
+   "filename": "globe.jpg",
+   "version": 0,
+   "file": "demos/snow_globe/globe.jpg"
+  },
+  {
+   "seq": 7,
+   "kind": "artifact",
+   "t": 33.21,
+   "node": "snow_globe_make",
+   "filename": "card.png",
+   "version": 0,
+   "file": "demos/snow_globe/card.jpg"
+  },
+  {
+   "seq": 8,
+   "kind": "artifact",
+   "t": 33.21,
+   "node": "snow_globe_make",
+   "filename": "shake.gif",
+   "version": 0,
+   "file": "demos/snow_globe/shake.gif"
+  },
+  {
+   "seq": 9,
+   "kind": "step",
+   "t": 33.22,
+   "node": "snow_globe_make",
+   "who": "Stitch",
+   "what": "Image artist",
+   "ms": 30904,
+   "output": "{\n \"creation_id\": \"310278c6-ade0-40a9-88fc-330204d4ab95\",\n \"challenge_id\": \"snow_globe\",\n \"title\": \"The Winter Pitch\",\n \"description\": \"The team is bundled in scarves so bright, beneath the glow of the stadium light. We kick through the snow with a gleam in our eyes, for the football team under wintery skies. For the Football team\",\n \"artwork\": {\n  \"filename\": \"card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"shake.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"globe.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+  },
+  {
+   "seq": 10,
+   "kind": "result",
+   "t": 33.22,
+   "result": {
+    "creation_id": "310278c6-ade0-40a9-88fc-330204d4ab95",
+    "challenge_id": "snow_globe",
+    "title": "The Winter Pitch",
+    "description": "The team is bundled in scarves so bright, beneath the glow of the stadium light. We kick through the snow with a gleam in our eyes, for the football team under wintery skies. For the Football team",
+    "artwork": {
+     "filename": "card.png",
+     "version": 0,
+     "mime_type": "image/png"
+    },
+    "extra_artifacts": [
+     {
+      "filename": "shake.gif",
+      "version": 0,
+      "mime_type": "image/gif"
+     },
+     {
+      "filename": "globe.jpg",
+      "version": 0,
+      "mime_type": "image/jpeg"
+     }
+    ],
+    "review_status": "not_reviewed",
+    "image_operations_used": 1,
+    "fictional_label": "Fictional internal AI concept. Not a PUMA product."
+   },
+   "files": {
+    "card.png@0": "demos/snow_globe/card.jpg",
+    "shake.gif@0": "demos/snow_globe/shake.gif",
+    "globe.jpg@0": "demos/snow_globe/globe.jpg"
+   }
+  },
+  {
+   "seq": 11,
+   "kind": "done",
+   "t": 33.23,
+   "spend": {
+    "images": 1,
+    "models": [
+     "gemini-nano-banana-2.1"
+    ],
+    "usd": 0.034,
+    "session_cap": {
+     "cap": 1.5,
+     "reserved": 0.0,
+     "spent": 0.2688
+    }
+   }
+  }
+ ],
+ "demo": true
+}

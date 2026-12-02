@@ -1,0 +1,161 @@
+{
+ "id": "c82f5076-d5fb-4ffd-b517-cca3587052da",
+ "workflow": "holiday_comic",
+ "session_id": "c82f5076-d5fb-4ffd-b517-cca3587052da",
+ "form": {
+  "department": "Footwear design",
+  "premise": "secret santa chaos",
+  "style": "sunday funnies",
+  "cast": "a sleepy sneaker designer, a very organised product manager",
+  "season": "christmas"
+ },
+ "started": 1796195944.8027766,
+ "status": "done",
+ "events": [
+  {
+   "seq": 0,
+   "kind": "message",
+   "t": 0.03,
+   "node": "intake",
+   "text": "Commissioning a sunday funnies strip: secret santa chaos, starring Footwear design. Making 1 image (about 3 cents)."
+  },
+  {
+   "seq": 1,
+   "kind": "step",
+   "t": 0.04,
+   "node": "intake",
+   "who": "Workshop desk",
+   "what": "Reads your order and rolls any surprises",
+   "ms": 36,
+   "output": "{\"department\": \"Footwear design\", \"premise\": \"secret santa chaos\", \"style\": \"sunday funnies\", \"cast\": \"a sleepy sneaker designer, a very organised product manager\", \"season\": \"christmas\", \"description\": \"\", \"premise_detail\": \"the Secret Santa draw goes wrong in an escalating, very specific way\", \"style_detail\": \"a classic newspaper Sunday comic: clean ink lines, flat bright colours, Ben-Day dots\", \"season_detail\": \"Christmas: evergreen trees, twinkling lights, wrapped gifts\"}"
+  },
+  {
+   "seq": 2,
+   "kind": "step",
+   "t": 1.68,
+   "node": "holiday_comic_look_director",
+   "who": "Jingle",
+   "what": "Look director",
+   "ms": 1648,
+   "output": "{\n \"palette\": [\n  \"Evergreen\",\n  \"Crimson\",\n  \"Warm White\",\n  \"Goldenrod\",\n  \"Midnight Blue\"\n ],\n \"setting\": \"A cluttered sneaker design studio featuring drafting tables, sketches pinned to corkboards, and a single festive evergreen tree draped in glowing fairy lights.\",\n \"sports_twist\": \"A vibrant yellow running track pattern taped onto the grey carpet that winds through every workspace.\"\n}"
+  },
+  {
+   "seq": 3,
+   "kind": "step",
+   "t": 2.14,
+   "node": "holiday_comic_writer",
+   "who": "Tinsel",
+   "what": "Cartoonist",
+   "ms": 457,
+   "output": "{\n \"title\": \"Secret Sneaker Exchange\",\n \"characters\": \"Leo the sneaker designer has messy brown hair, a grey oversized cable-knit sweater, and worn-in high-top sneakers. Mia the product manager has a sleek high ponytail, a crisp red wool cardigan, and bright white running shoes, always holding a clipboard.\",\n \"panels\": [\n  {\n   \"scene\": \"Wide shot of the office cubicles decorated with string lights and a small pine tree as Mia holds a tiny bowl.\",\n   \"speaker\": \"Mia\",\n   \"line\": \"Ready to pick our Secret Santa names?\"\n  },\n  {\n   \"scene\": \"Close-up on Leo accidentally bumping the desk, causing the bowl to tip over and names to scatter into the office ventilation.\",\n   \"speaker\": \"Leo\",\n   \"line\": \"Oops, the names are flying everywhere!\"\n  },\n  {\n   \"scene\": \"Over the shoulder shot of Mia watching the names get sucked into the air ducts, leaving them with no slips left.\",\n   \"speaker\": \"Mia\",\n   \"line\": \"Our holiday plan just went airborne.\"\n  },\n  {\n   \"scene\": \"Wide shot of Leo and Mia smiling while wrapping two identical boxes of hot cocoa to give to each other.\",\n   \"speaker\": \"Leo\",\n   \"line\": \"Secret Santa is now just us.\"\n  }\n ]\n}"
+  },
+  {
+   "seq": 4,
+   "kind": "step",
+   "t": 2.16,
+   "node": "holiday_comic_join",
+   "who": "Join",
+   "what": "Waits for the parallel steps",
+   "ms": 20,
+   "output": "{\n \"holiday_comic_look_director\": {\n  \"palette\": [\n   \"Evergreen\",\n   \"Crimson\",\n   \"Warm White\",\n   \"Goldenrod\",\n   \"Midnight Blue\"\n  ],\n  \"setting\": \"A cluttered sneaker design studio featuring drafting tables, sketches pinned to corkboards, and a single festive evergreen tree draped in glowing fairy lights.\",\n  \"sports_twist\": \"A vibrant yellow running track pattern taped onto the grey carpet that winds through every workspace.\"\n },\n \"holiday_comic_writer\": {\n  \"title\": \"Secret Sneaker Exchange\",\n  \"characters\": \"Leo the sneaker designer has messy brown hair, a grey oversized cable-knit sweater, and worn-in high-top sneakers. Mia the product manager has a sleek high ponytail, a crisp red wool cardigan, and bright white running shoes, always holding a clipboard.\",\n  \"panels\": [\n   {\n    \"scene\": \"Wide shot of the office cubicles decorated with string lights and a small pine tree as Mia holds a tiny bowl.\",\n    \"speaker\": \"Mia\",\n    \"line\": \"Ready to pick our Secret Santa names?\"\n   },\n   {\n    \"scene\": \"Close-up on Leo accidentally bumping the desk, causing the bowl to tip over and names to scatter into the office ventilation.\",\n    \"speaker\": \"Leo\",\n    \"line\": \"Oops, the names  \u2026"
+  },
+  {
+   "seq": 5,
+   "kind": "message",
+   "t": 31.94,
+   "node": "holiday_comic_draw",
+   "text": "'Secret Sneaker Exchange' is lettered and printed."
+  },
+  {
+   "seq": 6,
+   "kind": "artifact",
+   "t": 31.94,
+   "node": "holiday_comic_draw",
+   "filename": "comic.jpg",
+   "version": 0,
+   "file": "demos/holiday_comic/comic.jpg"
+  },
+  {
+   "seq": 7,
+   "kind": "artifact",
+   "t": 31.94,
+   "node": "holiday_comic_draw",
+   "filename": "comic-page.png",
+   "version": 0,
+   "file": "demos/holiday_comic/comic-page.jpg"
+  },
+  {
+   "seq": 8,
+   "kind": "artifact",
+   "t": 31.94,
+   "node": "holiday_comic_draw",
+   "filename": "panels.gif",
+   "version": 0,
+   "file": "demos/holiday_comic/panels.gif"
+  },
+  {
+   "seq": 9,
+   "kind": "step",
+   "t": 31.94,
+   "node": "holiday_comic_draw",
+   "who": "Stitch",
+   "what": "Comic artist",
+   "ms": 29782,
+   "output": "{\n \"creation_id\": \"c82f5076-d5fb-4ffd-b517-cca3587052da\",\n \"challenge_id\": \"holiday_comic\",\n \"title\": \"Secret Sneaker Exchange\",\n \"description\": \"1. Mia: Ready to pick our Secret Santa names?\\n2. Leo: Oops, the names are flying everywhere!\\n3. Mia: Our holiday plan just went airborne.\\n4. Leo: Secret Santa is now just us.\",\n \"artwork\": {\n  \"filename\": \"comic-page.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"panels.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"comic.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+  },
+  {
+   "seq": 10,
+   "kind": "result",
+   "t": 31.94,
+   "result": {
+    "creation_id": "c82f5076-d5fb-4ffd-b517-cca3587052da",
+    "challenge_id": "holiday_comic",
+    "title": "Secret Sneaker Exchange",
+    "description": "1. Mia: Ready to pick our Secret Santa names?\n2. Leo: Oops, the names are flying everywhere!\n3. Mia: Our holiday plan just went airborne.\n4. Leo: Secret Santa is now just us.",
+    "artwork": {
+     "filename": "comic-page.png",
+     "version": 0,
+     "mime_type": "image/png"
+    },
+    "extra_artifacts": [
+     {
+      "filename": "panels.gif",
+      "version": 0,
+      "mime_type": "image/gif"
+     },
+     {
+      "filename": "comic.jpg",
+      "version": 0,
+      "mime_type": "image/jpeg"
+     }
+    ],
+    "review_status": "not_reviewed",
+    "image_operations_used": 1,
+    "fictional_label": "Fictional internal AI concept. Not a PUMA product."
+   },
+   "files": {
+    "comic-page.png@0": "demos/holiday_comic/comic-page.jpg",
+    "panels.gif@0": "demos/holiday_comic/panels.gif",
+    "comic.jpg@0": "demos/holiday_comic/comic.jpg"
+   }
+  },
+  {
+   "seq": 11,
+   "kind": "done",
+   "t": 31.96,
+   "spend": {
+    "images": 1,
+    "models": [
+     "gemini-nano-banana-2.1"
+    ],
+    "usd": 0.034,
+    "session_cap": {
+     "cap": 1.5,
+     "reserved": 0.0,
+     "spent": 0.0336
+    }
+   }
+  }
+ ],
+ "demo": true
+}

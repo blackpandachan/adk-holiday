@@ -1,61 +1,133 @@
 // North Pole Workshop: a small, dependency-free front end over the ADK workflows.
 const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (k === "class") el.className = v;
+    else if (k === "style") el.style.cssText = v;
     else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
     else if (v !== undefined && v !== null && v !== false) el.setAttribute(k, v === true ? "" : v);
   }
-  for (const kid of kids.flat()) if (kid !== null && kid !== undefined) el.append(kid);
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== "") el.append(kid);
   return el;
 };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const FAST = new URLSearchParams(location.search).has("fast"); // ?fast: quick replays (screenshots)
 
-const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮" };
-const ELVES = { "Workshop desk": "📋", Jingle: "🎨", Stitch: "🖌️", Tinsel: "✍️", Frost: "🧊", Bow: "🎁", You: "🙋", Join: "🔗", Elf: "🧝" };
+const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮", action_figure: "🦸", holiday_comic: "💬", card_pack: "🎴", snowball_showdown: "☃️" };
+const ELVES = { "Workshop desk": "📋", Jingle: "🎨", Stitch: "🖌️", Tinsel: "✍️", Frost: "🧊", Bow: "🎁", You: "🙋", Join: "🔗", Elf: "🧝", Spin: "🌀" };
 let INFO = null;
-let current = null; // { wf, runId, source }
+let current = null; // { wf, runId, source, replay }
+let replayToken = 0;
 
-// ---------- tabs ----------
-function showTab(name) {
-  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
-  document.querySelectorAll(".tab").forEach(t => (t.hidden = t.id !== `tab-${name}`));
+const wfById = id => INFO.workflows.find(w => w.id === id);
+const demoFor = id => (INFO.demos || {})[id];
+
+// ---------- navigation ----------
+function setHash(hash) {
+  if (location.hash !== `#${hash}`) history.pushState(null, "", `#${hash}`);
+}
+
+function showTab(name, push = true) {
+  stopReplay();
+  $$(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
+  $$(".tab").forEach(t => (t.hidden = t.id !== `tab-${name}`));
   $("#run").hidden = true;
   if (name === "gallery") loadGallery();
-  history.replaceState(null, "", `#${name}`);
+  if (name === "runs") loadRuns();
+  if (push) setHash(name);
+  window.scrollTo({ top: 0 });
 }
-document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+function route() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const [head, a, b] = hash.split("/");
+  if (head.startsWith("day-")) return openDoor(+head.slice(4), false);
+  if (head === "w" && a && wfById(a)) return openWorkflow(a, {}, null, false);
+  if (head === "demo" && a && wfById(a)) return playDemo(a, false);
+  if (head === "run" && a && b) return openSaved(a, b, false);
+  showTab(["advent", "gallery", "runs"].includes(head) ? head : "studio", false);
+}
+addEventListener("popstate", route);
+
+$$(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
 $("#back").addEventListener("click", () => showTab("studio"));
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-goto]");
+  if (go) { e.preventDefault(); showTab(go.dataset.goto); }
+});
 
 // ---------- boot ----------
 async function boot() {
   INFO = await (await fetch("api/info")).json();
   const st = $("#status");
   st.append(
-    h("span", { class: INFO.auth_ok ? "ok" : "warn" }, `● ${INFO.auth}`),
-    INFO.fake_images ? h("span", { class: "warn" }, " · Practice mode: placeholder images, nothing is billed") : "",
-    h("span", {}, ` · Spending cap $${INFO.cap_usd.toFixed(2)} per session`),
+    h("span", { class: INFO.auth_ok ? "ok" : "warn" }, INFO.auth_ok ? "● Ready" : "● No credentials"),
+    h("span", { class: "detail" }, INFO.auth),
+    INFO.fake_images ? h("span", { class: "warn" }, "Practice mode: placeholder images, nothing billed") : "",
+    h("span", {}, `Cap $${INFO.cap_usd.toFixed(2)} per run`),
   );
+  st.title = INFO.auth;
   $("#outdir").textContent = INFO.output_dir;
+  $("#adk-cmd").textContent = INFO.adk_web;
+  $("#copy-adk").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(INFO.adk_web); $("#copy-adk").textContent = "Copied"; }
+    catch { $("#copy-adk").textContent = "Select and copy"; }
+    setTimeout(() => ($("#copy-adk").textContent = "Copy"), 1600);
+  });
+  const firstDemo = INFO.workflows.find(w => demoFor(w.id));
+  $("#hero-demo").hidden = !firstDemo;
+  $("#hero-demo").addEventListener("click", () => playDemo(pickHeroDemo()));
   renderCards();
   renderAdvent();
-  const tab = location.hash.slice(1);
-  if (tab.startsWith("day-")) openDoor(+tab.slice(4));
-  else showTab(["advent", "gallery"].includes(tab) ? tab : "studio");
+  renderShowcase();
+  route();
+}
+
+function pickHeroDemo() {
+  const ids = INFO.workflows.map(w => w.id).filter(demoFor);
+  return ids.includes("holiday_legends") ? "holiday_legends" : ids[0];
+}
+
+function coverOf(id) {
+  const d = demoFor(id);
+  return d?.cover || null;
+}
+const ART_FALLBACK = { card_pack: "api/cards/bosses/befana.png", snowball_showdown: "api/cards/bosses/krampus.png" };
+const artOf = id => demoFor(id)?.art || coverOf(id) || ART_FALLBACK[id] || null;
+
+function renderShowcase() {
+  const box = $("#showcase");
+  const ids = INFO.workflows.map(w => w.id).filter(coverOf);
+  if (!ids.length) { box.hidden = true; return; }
+  const order = ["holiday_legends", "action_figure", "sneaker_lab", "holiday_comic", "ugly_sweater", "snow_globe", "multiverse"].filter(i => ids.includes(i));
+  box.replaceChildren(...order.slice(0, 3).map((id, i) => h("button", {
+    class: `fan fan-${i}`, title: `Watch the ${wfById(id).title} demo`, onclick: () => playDemo(id) },
+    h("img", { src: coverOf(id), alt: `${wfById(id).title} example`, loading: i ? "lazy" : "eager" }),
+    h("span", { class: "fan-label" }, "▶ ", wfById(id).title))));
 }
 
 function renderCards() {
   const box = $("#cards");
-  for (const wf of INFO.workflows) {
-    box.append(h("button", { class: "card", onclick: () => openWorkflow(wf.id) },
-      h("span", { class: "emoji" }, EMOJI[wf.id] || "🎄"),
-      h("h3", {}, wf.title),
-      h("p", { class: "tagline" }, wf.tagline),
-      h("p", { class: "blurb" }, wf.blurb),
-      h("span", { class: "cost" }, wf.cost),
-      h("div", { class: "chips" }, wf.patterns.map(p => h("span", { class: "chip" }, p))),
-    ));
-  }
+  INFO.workflows.forEach((wf, i) => {
+    const cover = artOf(wf.id);
+    const demo = demoFor(wf.id);
+    box.append(h("article", { class: "card", style: `--i:${i}` },
+      h("button", { class: "card-art", onclick: () => (wf.page ? (location.href = wf.page) : openWorkflow(wf.id)), "aria-label": `Open ${wf.title}` },
+        cover ? h("img", { src: cover, alt: "", loading: "lazy" }) : h("span", { class: "emoji" }, EMOJI[wf.id] || "🎄"),
+        h("span", { class: "num" }, String(i + 1).padStart(2, "0"))),
+      h("div", { class: "card-body" },
+        h("h3", {}, wf.title),
+        h("p", { class: "tagline" }, wf.tagline),
+        h("p", { class: "blurb" }, wf.blurb),
+        h("div", { class: "chips" }, wf.patterns.slice(0, 3).map(p => h("span", { class: "chip" }, p))),
+        h("div", { class: "card-actions" },
+          wf.page ? h("a", { class: "primary small", href: wf.page }, "Play") : "",
+          h("button", { class: wf.page ? "ghost small" : "primary small", onclick: () => openWorkflow(wf.id) }, wf.page ? "Quick run" : "Make one"),
+          demo ? h("button", { class: "ghost small", onclick: () => playDemo(wf.id) }, "▶ Demo") : "",
+          h("span", { class: "cost" }, wf.cost)))));
+  });
 }
 
 function renderAdvent() {
@@ -63,21 +135,22 @@ function renderAdvent() {
   const day = today.getMonth() === 11 ? today.getDate() : 0;
   const box = $("#advent");
   for (const door of INFO.advent) {
-    const wf = INFO.workflows.find(w => w.id === door.workflow);
-    box.append(h("button", { class: `door${door.day === day ? " today" : ""}`, onclick: () => openDoor(door.day),
-      "aria-label": `Day ${door.day}: ${door.title}` },
+    const wf = wfById(door.workflow);
+    box.append(h("button", { class: `door${door.day === day ? " today" : ""}${door.day < day ? " past" : ""}`,
+      onclick: () => openDoor(door.day), "aria-label": `Day ${door.day}: ${door.title}` },
       h("span", { class: "day" }, door.day),
+      door.day === day ? h("span", { class: "flag" }, "Today") : "",
       h("span", { class: "what" }, door.title),
       h("span", { class: "wf" }, `${EMOJI[wf.id]} ${wf.title}`),
     ));
   }
 }
 
-function openDoor(day) {
+function openDoor(day, push = true) {
   const door = INFO.advent.find(d => d.day === day);
   if (!door) return showTab("advent");
-  openWorkflow(door.workflow, door.preset, `Day ${day}: ${door.title}`);
-  history.replaceState(null, "", `#day-${day}`);
+  openWorkflow(door.workflow, door.preset, `Day ${day}: ${door.title}`, false);
+  if (push) setHash(`day-${day}`);
 }
 
 // ---------- workflow page ----------
@@ -92,9 +165,9 @@ function fieldInput(f, value) {
     if (v && !f.options.includes(v)) input.append(h("option", { value: v, selected: true }, v));
   } else if (f.type === "textarea") {
     input = h("textarea", { id, name: f.name, placeholder: f.placeholder || "", maxlength: 500 });
-    input.value = v;
+    input.value = Array.isArray(v) ? v.join(", ") : v;
   } else if (f.type === "bool") {
-    input = h("input", { id, name: f.name, type: "checkbox", checked: !!v });
+    input = h("input", { id, name: f.name, type: "checkbox", checked: v === true || v === "true" });
     return h("label", { class: "field check" }, input, h("span", {}, f.label));
   } else if (f.type === "number") {
     input = h("input", { id, name: f.name, type: "number", min: f.min, max: f.max, value: v });
@@ -104,25 +177,32 @@ function fieldInput(f, value) {
   return h("label", { class: "field", for: id }, h("span", { class: "label" }, f.label), input);
 }
 
-function openWorkflow(id, preset = {}, heading = null) {
-  const wf = INFO.workflows.find(w => w.id === id);
+function openWorkflow(id, preset = {}, heading = null, push = true) {
+  stopReplay();
+  const wf = wfById(id);
   if (current?.source) current.source.close();
   current = { wf };
-  document.querySelectorAll(".tab").forEach(t => (t.hidden = true));
+  $$(".tab").forEach(t => (t.hidden = true));
+  $$(".tabs button").forEach(b => b.setAttribute("aria-selected", "false"));
   $("#run").hidden = false;
-  $("#run-title").textContent = `${EMOJI[wf.id]} ${heading || wf.title}`;
+  $("#run").dataset.wf = wf.id;
+  $("#run-title").replaceChildren(h("span", { class: "run-emoji" }, EMOJI[wf.id]), heading || wf.title);
   $("#run-tagline").textContent = heading ? `${wf.title}: ${wf.tagline}` : wf.tagline;
   $("#run-blurb").textContent = wf.blurb;
   $("#cost").textContent = wf.cost;
-  const fields = $("#fields");
-  fields.replaceChildren(...wf.fields.map(f => fieldInput(f, preset[f.name])));
+  $("#fields").replaceChildren(...wf.fields.map(f => fieldInput(f, preset[f.name])));
   $("#upload-wrap").hidden = !wf.upload;
   $("#upload-hint").textContent = wf.upload || "";
   $("#photo").value = "";
   $("#patterns").replaceChildren(...wf.patterns.map(p => h("li", {}, p)));
   $("#plan").replaceChildren(...wf.steps.map(s => h("li", {}, s)));
+  $("#demo").hidden = !demoFor(wf.id);
+  $("#demo").onclick = () => playDemo(wf.id);
+  $("#replay-banner").hidden = true;
+  $("#form").classList.remove("locked");
   resetLive();
   $("#make").disabled = false;
+  if (push) setHash(`w/${wf.id}`);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -132,9 +212,12 @@ function resetLive() {
   $("#timeline").replaceChildren(h("p", { class: "empty" }, "The elves are waiting for your order."));
   $("#trace").replaceChildren();
   $("#spend").textContent = "";
+  $("#adk-hint").hidden = true;
   $("#ask").hidden = true;
   $("#result").hidden = true;
   $("#result").replaceChildren();
+  $("#progress").style.setProperty("--p", 0);
+  current && (current.stepsSeen = 0);
 }
 
 function readForm() {
@@ -151,6 +234,8 @@ function readForm() {
 
 $("#form").addEventListener("submit", async e => {
   e.preventDefault();
+  stopReplay();
+  $("#replay-banner").hidden = true;
   resetLive();
   $("#make").disabled = true;
   $("#timeline").replaceChildren(working("Sending your order to the workshop"));
@@ -172,7 +257,7 @@ $("#form").addEventListener("submit", async e => {
 });
 
 function working(text) {
-  return h("div", { class: "working", id: "working" }, h("span", {}, "❄️"), h("span", { class: "dots" }, text));
+  return h("div", { class: "working", id: "working" }, h("span", { class: "flake" }, "❄"), h("span", { class: "dots" }, text));
 }
 
 function listen() {
@@ -197,6 +282,12 @@ function listen() {
   };
 }
 
+function progress() {
+  const total = Math.max(current.wf.steps.length + 1, 3);
+  current.stepsSeen = (current.stepsSeen || 0) + 1;
+  $("#progress").style.setProperty("--p", Math.min(0.92, current.stepsSeen / total));
+}
+
 function addEvent(ev) {
   const tl = $("#timeline");
   $(".empty", tl)?.remove();
@@ -211,12 +302,13 @@ function addEvent(ev) {
       tl.append(row("Workshop desk", "", ev.text, `${ev.t}s`));
       break;
     case "step":
+      progress();
       tl.append(row(ev.who, ev.what, "", `${(ev.ms / 1000).toFixed(1)}s`));
-      $("#trace").append(h("details", {}, h("summary", {}, `${ELVES[ev.who] || ""} ${ev.who} · ${ev.node} · ${(ev.ms / 1000).toFixed(1)}s`),
+      $("#trace").append(h("details", {}, h("summary", {}, h("span", {}, `${ELVES[ev.who] || ""} ${ev.who}`), h("code", {}, ev.node), h("span", { class: "ms" }, `${(ev.ms / 1000).toFixed(1)}s`)),
         h("pre", {}, typeof ev.output === "string" ? ev.output : JSON.stringify(ev.output, null, 1))));
       break;
     case "artifact":
-      if (!ev.filename.startsWith("your-")) $("#trace").append(h("div", { class: "chip" }, `Saved ${ev.filename} (v${ev.version})`));
+      if (!ev.filename.startsWith("your-")) $("#trace").append(h("div", { class: "chip saved" }, `Saved ${ev.filename} · v${ev.version}`));
       break;
     case "ask":
       showAsk(ev);
@@ -229,16 +321,26 @@ function addEvent(ev) {
       break;
     case "done":
       document.body.dataset.run = "done";
+      $("#progress").style.setProperty("--p", 1);
       $("#spend").textContent = `Spent: ${ev.spend.images} image(s), about $${ev.spend.usd.toFixed(2)}`
         + (ev.spend.models.length ? ` on ${ev.spend.models.join(", ")}` : "") + ".";
-      tl.append(row("Bow", "all wrapped", "Done! Everything is also saved in your output folder.", `${ev.t}s`));
+      tl.append(row("Bow", "all wrapped", current.replay ? "Done! That is the whole run." : "Done! Everything is also saved in your output folder.", `${ev.t}s`, "done"));
+      if (!current.replay) showAdkHint();
+      if (!current.replay) confetti();
       break;
     case "error":
       document.body.dataset.run = "error";
       tl.append(row("Elf", "something went wrong", ev.text, "", "error"));
       break;
   }
-  if (!["done", "error", "ask", "result"].includes(ev.kind)) tl.append(working("The elves are working"));
+  if (!["done", "error", "ask", "result"].includes(ev.kind)) tl.append(working(current.replay ? "Replaying" : "The elves are working"));
+}
+
+function showAdkHint() {
+  const hint = $("#adk-hint");
+  hint.hidden = false;
+  hint.replaceChildren("This run is a real ADK session. Open it in the ADK dev UI for the full event and state view: ",
+    h("code", {}, INFO.adk_web), " then pick ", h("b", {}, current.wf.id), " and the newest session.");
 }
 
 function showAsk(ev) {
@@ -248,12 +350,14 @@ function showAsk(ev) {
   const concepts = p.options?.concepts || [];
   const scores = Object.fromEntries((p.verdicts || []).map(v => [v.concept_id, v]));
   $("#ask-text").textContent = concepts.length ? "Frost has judged the three designs. Pick your champion (no image is made until you do):" : ev.text;
-  $("#ask-options").replaceChildren(...concepts.map(c => h("button", { class: "opt", type: "button", onclick: () => reply(c.concept_id) },
-    scores[c.concept_id] ? h("span", { class: "score" }, `Ugliness ${scores[c.concept_id].ugliness}/10${p.favourite === c.concept_id ? " ⭐" : ""}`) : "",
+  const pick = id => current.replay ? null : reply(id);
+  $("#ask-options").replaceChildren(...concepts.map(c => h("button", { class: "opt", type: "button", "data-id": c.concept_id, onclick: () => pick(c.concept_id) },
+    scores[c.concept_id] ? h("span", { class: "score" }, `${scores[c.concept_id].ugliness}/10${p.favourite === c.concept_id ? " ★" : ""}`) : "",
     h("b", {}, `${c.concept_id}) ${c.title}`), h("div", {}, c.description),
     scores[c.concept_id] ? h("small", { class: "what" }, `Frost: ${scores[c.concept_id].comment}`) : "")),
-    ...(concepts.length ? [h("button", { class: "opt", type: "button", onclick: () => reply("cancel") }, h("b", {}, "Cancel"), h("div", {}, "Stop here. Nothing is spent."))] : []));
-  $("#ask-input").focus();
+    ...(concepts.length && !current.replay ? [h("button", { class: "opt", type: "button", onclick: () => reply("cancel") }, h("b", {}, "Cancel"), h("div", {}, "Stop here. Nothing is spent."))] : []));
+  $("#ask-form").hidden = !!current.replay;
+  if (!current.replay) $("#ask-input").focus();
 }
 
 $("#ask-form").addEventListener("submit", e => { e.preventDefault(); const v = $("#ask-input").value.trim(); if (v) reply(v); });
@@ -267,26 +371,113 @@ async function reply(text) {
   listen();
 }
 
-function fileUrl(ref) {
+function fileUrl(ref, files) {
+  const key = `${ref.filename}@${ref.version}`;
+  if (files && files[key]) return files[key];
   return `api/runs/${current.runId}/files/${encodeURIComponent(ref.filename)}?version=${ref.version}`;
 }
+const withDownload = url => url.startsWith("api/") ? `${url}&download=1` : url;
+const nameOf = (url, ref) => url.startsWith("api/") ? ref.filename : url.split("/").pop();
 
 function showResult(ev) {
   const r = ev.result;
   const box = $("#result");
   box.hidden = false;
-  const main = fileUrl(r.artwork);
+  const files = current.replay ? ev.files : null;
+  const main = fileUrl(r.artwork, files);
   const extras = (r.extra_artifacts || []).filter(a => a && !a.filename.startsWith("your-"));
+  const gifs = extras.filter(a => a.filename.endsWith(".gif"));
+  const stills = extras.filter(a => !a.filename.endsWith(".gif"));
   box.replaceChildren(
-    h("h3", {}, `✨ ${r.title}`),
-    h("a", { href: main, target: "_blank" }, h("img", { class: "hero", src: main, alt: r.title })),
+    h("div", { class: "result-head" }, h("p", { class: "eyebrow" }, h("span", { class: "slash" }), "Fresh from the workshop"), h("h3", {}, r.title)),
+    h("a", { href: main, target: "_blank", class: "hero-link" }, h("img", { class: "hero-img", src: main, alt: r.title })),
     r.description ? h("p", { class: "blurb" }, r.description) : "",
-    extras.length ? h("div", { class: "thumbs" }, extras.map(a => h("a", { href: fileUrl(a), target: "_blank" },
-      h("img", { src: fileUrl(a), alt: a.filename, loading: "lazy" }), a.filename))) : "",
+    gifs.length ? h("div", { class: "motion" }, gifs.map(a => h("figure", {},
+      h("img", { src: fileUrl(a, files), alt: a.filename, loading: "lazy" }), h("figcaption", {}, a.filename)))) : "",
+    stills.length ? h("div", { class: "thumbs" }, stills.map(a => h("a", { href: fileUrl(a, files), target: "_blank" },
+      h("img", { src: fileUrl(a, files), alt: a.filename, loading: "lazy" }), a.filename))) : "",
     h("div", { class: "downloads" },
-      h("a", { href: `${main}&download=1` }, `⬇ Download ${r.artwork.filename}`),
-      extras.map(a => h("a", { href: `${fileUrl(a)}&download=1` }, `⬇ ${a.filename}`))),
+      h("a", { href: withDownload(main), download: nameOf(main, r.artwork) }, `⬇ ${nameOf(main, r.artwork)}`),
+      extras.map(a => { const u = fileUrl(a, files); return h("a", { href: withDownload(u), download: nameOf(u, a) }, `⬇ ${nameOf(u, a)}`); })),
   );
+  if (!current.replay) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// ---------- replays: demos and saved runs ----------
+function stopReplay() { replayToken++; if (current) current.replay = false; }
+
+async function playDemo(id, push = true) {
+  const demo = demoFor(id);
+  if (!demo) return openWorkflow(id);
+  const data = await (await fetch(demo.run)).json();
+  await replay(data, { push: push ? `demo/${id}` : null,
+    banner: [h("b", {}, "Demo replay. "), "A recorded run, played back with no model calls and nothing billed. Press ", h("b", {}, "Make it"), " to run your own."] });
+}
+
+async function openSaved(wf, sid, push = true) {
+  const res = await fetch(`api/history/${encodeURIComponent(wf)}/${encodeURIComponent(sid)}`);
+  if (!res.ok) return showTab("runs");
+  const data = await res.json();
+  const when = data.started ? new Date(data.started * 1000).toLocaleString() : "";
+  await replay(data, { push: push ? `run/${wf}/${sid}` : null, instant: true,
+    banner: [h("b", {}, "Saved run. "), `Made ${when}. `, "Open ", h("b", {}, "Behind the AI"), " for each agent's output, or press ", h("b", {}, "Make it"), " to go again with the same settings."] });
+}
+
+async function replay(data, { push, banner, instant = false }) {
+  if (!wfById(data.workflow)) return showTab("studio");
+  openWorkflow(data.workflow, data.form || {}, null, false);
+  if (push) setHash(push);
+  current.replay = true;
+  const token = ++replayToken;
+  $("#replay-banner").hidden = false;
+  $("#replay-banner").replaceChildren(...banner);
+  $("#behind").open = true;
+  resetLive();
+  current.replay = true;
+  let last = 0;
+  for (const ev of data.events || []) {
+    if (token !== replayToken) return;
+    if (!instant) await sleep(Math.min(1400, Math.max(250, (ev.t - last) * 120)) / (FAST ? 20 : 1));
+    last = ev.t;
+    if (token !== replayToken) return;
+    if (ev.kind === "you") {
+      const btn = $(`#ask-options [data-id="${CSS.escape(ev.text.trim())}"]`);
+      if (btn && !instant) { btn.classList.add("picked"); await sleep(FAST ? 50 : 900); }
+      $("#ask").hidden = true;
+    }
+    addEvent(ev);
+  }
+  $("#working")?.remove();
+  if (token === replayToken) current.replay = true;
+}
+
+// ---------- runs & traces ----------
+const ago = ts => {
+  const s = Date.now() / 1000 - ts;
+  if (s < 90) return "just now";
+  if (s < 5400) return `${Math.round(s / 60)} min ago`;
+  if (s < 129600) return `${Math.round(s / 3600)} h ago`;
+  return new Date(ts * 1000).toLocaleDateString();
+};
+
+async function loadRuns() {
+  const box = $("#runs");
+  const { runs } = await (await fetch("api/history")).json();
+  const demos = INFO.workflows.filter(w => demoFor(w.id));
+  const demoRow = demos.length ? h("div", { class: "demo-row" },
+    h("h3", { class: "mini" }, "Recorded demos"),
+    h("div", { class: "demo-chips" }, demos.map(w => h("button", { class: "ghost small", onclick: () => playDemo(w.id) }, `▶ ${EMOJI[w.id]} ${w.title}`)))) : "";
+  if (!runs.length) return box.replaceChildren(demoRow, h("p", { class: "empty" }, "No runs on this computer yet. Make something, or watch a demo above."));
+  box.replaceChildren(demoRow, h("div", { class: "run-list" }, runs.map(r => {
+    const wf = wfById(r.workflow);
+    return h("button", { class: `run-row ${r.status}`, onclick: () => openSaved(r.workflow, r.session_id) },
+      r.thumb ? h("img", { src: r.thumb, alt: "", loading: "lazy" }) : h("span", { class: "noimg" }, EMOJI[r.workflow] || "🎄"),
+      h("span", { class: "rr-main" }, h("b", {}, r.title || (r.status === "failed" ? "Did not finish" : "Waiting for a pick")),
+        h("small", {}, `${wf ? wf.title : r.workflow} · ${r.steps} steps`)),
+      h("span", { class: "rr-meta" }, h("span", {}, r.started ? ago(r.started) : ""),
+        h("small", {}, r.spend ? `$${r.spend.usd.toFixed(2)} · ${r.spend.images} img` : r.status),
+        h("code", {}, r.session_id.slice(0, 8))));
+  })));
 }
 
 // ---------- gallery ----------
@@ -300,6 +491,18 @@ async function loadGallery() {
     h("figcaption", {}, h("span", {}, `${EMOJI[i.workflow] || ""} ${i.name}`), h("a", { href: i.url, download: "" }, "⬇")))));
 }
 
+// ---------- confetti (a short burst when a real run finishes) ----------
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colours = ["#e4002b", "#ffffff", "#0f8a5f", "#f2c14e"];
+  const layer = h("div", { class: "confetti", "aria-hidden": "true" });
+  for (let i = 0; i < 70; i++) {
+    layer.append(h("i", { style: `left:${Math.random() * 100}%;background:${colours[i % 4]};animation-delay:${Math.random() * .4}s;--x:${(Math.random() - .5) * 240}px;--r:${Math.random() * 720}deg` }));
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 2600);
+}
+
 // ---------- snow ----------
 (function snow() {
   const c = $("#snow");
@@ -308,14 +511,14 @@ async function loadGallery() {
   let flakes = [];
   const resize = () => {
     c.width = innerWidth; c.height = innerHeight;
-    flakes = Array.from({ length: Math.min(140, Math.floor(innerWidth / 9)) }, () => ({
-      x: Math.random() * c.width, y: Math.random() * c.height, r: 0.6 + Math.random() * 2.2,
-      s: 0.3 + Math.random() * 0.9, d: Math.random() * Math.PI * 2 }));
+    flakes = Array.from({ length: Math.min(120, Math.floor(innerWidth / 11)) }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height, r: 0.6 + Math.random() * 2,
+      s: 0.3 + Math.random() * 0.8, d: Math.random() * Math.PI * 2 }));
   };
   addEventListener("resize", resize); resize();
   (function tick() {
     ctx.clearRect(0, 0, c.width, c.height);
-    ctx.fillStyle = "rgba(255,255,255,.75)";
+    ctx.fillStyle = "rgba(255,255,255,.55)";
     for (const f of flakes) {
       f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
       if (f.y > c.height) { f.y = -4; f.x = Math.random() * c.width; }

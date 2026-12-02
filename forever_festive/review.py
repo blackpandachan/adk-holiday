@@ -68,10 +68,10 @@ Score 0-1: silhouette_fidelity (shape vs reference), color_accuracy (vs the brie
 theme_alignment (vs the brief), visual_quality. status: "pass" if it is good enough to show,
 "revise" with a short revision_prompt if one focused fix would clearly help, "policy_block" only
 for unsafe or inappropriate content, "unable_to_assess" if an image is missing or unreadable.
-Any visible text, letters, numbers, captions, watermarks, wordmarks, printed emblems or
-third-party symbols in image 1 is an issue: return "revise" with a revision_prompt asking to
-remove it (text is rendered separately later). The plain side stripe stitched into a shoe's
-panels belongs to the silhouette and is NOT an issue.
+Captions, watermarks, garbled or misspelled lettering, numbers, and any other company's logo
+or symbol in image 1 are issues: return "revise" with a revision_prompt asking to remove them
+(text is rendered separately later). This is an internal PUMA project, so PUMA's own marks on a
+PUMA product (the side stripe, a clean PUMA wordmark or cat on the shoe) are NOT issues.
 List concrete issues. Scores are heuristic; never claim brand compliance.
 Brief: {brief}
 Product: {product}"""

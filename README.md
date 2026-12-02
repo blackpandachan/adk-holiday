@@ -1,18 +1,25 @@
-# Forever Festive: the North Pole Workshop
+# Forever Festive: the PUMA North Pole Workshop
 
-Festive image-generation workflows built on Google ADK 2.x graph workflows, with a small local
-web app to play with them. Pick a door on the 24 Days of AI calendar, fill in a form (or leave
-everything on "Surprise me"), and watch Jingle, Stitch, Tinsel, Frost and Bow work through the
-graph. Every result is a downloadable card or poster, saved on your own machine.
+Festive AI image workflows built on Google ADK 2.x graph workflows and Nano Banana 2.1, with a
+local web app in the PUMA campaign look. Pick a workflow or a door on the 24 Days of AI calendar,
+watch Jingle, Stitch, Tinsel, Frost and Bow work through the graph, and take home a card, a
+comic, a poster or a GIF. No key yet? Every workflow has a recorded demo you can replay for free.
 
-| North Pole Design Studio | Holiday Trading Cards | The PUMA Multiverse |
+![The workshop](docs/gallery/ui/01-workshop.jpg)
+
+| Holiday Trading Cards | Holiday Action Figure | Office Holiday Comic |
 |---|---|---|
-| ![Design Studio poster](docs/gallery/samples/design-studio-poster.jpg) | ![Trading card](docs/gallery/samples/trading-card.jpg) | ![Multiverse card](docs/gallery/samples/multiverse-card.jpg) |
-| **Ugly Sweater Championship** | **Snow Globe Maker** | **Design Studio hero card** |
-| ![Ugly sweater card](docs/gallery/samples/ugly-sweater-card.jpg) | ![Snow globe card](docs/gallery/samples/snow-globe-card.jpg) | ![Design Studio card](docs/gallery/samples/design-studio-card.jpg) |
+| ![Trading card](forever_festive/web/static/demos/holiday_legends/card.jpg) | ![Action figure](forever_festive/web/static/demos/action_figure/figure-card.jpg) | ![Comic](forever_festive/web/static/demos/holiday_comic/comic-page.jpg) |
+| **North Pole Design Studio** | **Ugly Sweater Championship** | **Snow Globe Maker** |
+| ![Design Studio poster](forever_festive/web/static/demos/sneaker_lab/poster.jpg) | ![Ugly sweater](forever_festive/web/static/demos/ugly_sweater/card.jpg) | ![Snow globe](forever_festive/web/static/demos/snow_globe/card.jpg) |
 
-These came from one live run of all five workflows (8 images, about 24 cents). More, including
-screenshots of the web app, are in [docs/gallery](docs/gallery/README.md).
+| 360 spin (one image, sliced) | Comic, panel by panel | Unboxing |
+|---|---|---|
+| ![Spin](forever_festive/web/static/demos/sneaker_lab/spin.gif) | ![Panels](forever_festive/web/static/demos/holiday_comic/panels.gif) | ![Unboxing](forever_festive/web/static/demos/action_figure/unboxing.gif) |
+
+These are the recorded demos: one real run of each workflow on Nano Banana 2.1 (11 images,
+about 37 cents), made by `scripts/record_demos.py`. More in [docs/gallery](docs/gallery/README.md);
+the art direction is in [docs/art-direction.md](docs/art-direction.md).
 
 ## New: Holiday Legends, the card game
 
@@ -36,14 +43,16 @@ replay GIFs, all local. Open **🃏 Holiday Legends card game** in the workshop
 | Holiday Trading Cards (`holiday_legends`) | you (or your pet) as a collectible card: archetype like Spreadsheet Elf, stats, lore, random rarity | parallel portrait / stats / lore + `JoinNode`, optional photo | 1 | Nano Banana 2.1 |
 | The PUMA Multiverse (`multiverse`) | a product in one of 12 universes (gingerbread, cyberpunk, underwater, 16-bit game...) | deterministic routing to one of 12 directors, image edit, fidelity review | 1 | Nano Banana 2.1 |
 | Ugly Sweater Championship (`ugly_sweater`) | three designers pitch, Frost judges, you pick, it gets knitted onto a corgi, yeti or robot | parallel concepts, LLM judge, human-in-the-loop `RequestInput` | 1 | Nano Banana 2.1 |
+| Snow Globe Maker (`snow_globe`) | a product (or your photo) in a snow globe with figurines and an engraved rhyme, plus a shake GIF | parallel agents feeding one image, reference image | 1 | Nano Banana 2.1 |
+| Holiday Action Figure (`action_figure`) | you, a teammate or your dog as a boxed 1:12 collectible with three job accessories, plus an unboxing GIF | parallel toy designer and box copywriter, structured outputs into one prompt, text in the image, optional photo | 1 | Nano Banana 2.1 |
+| Office Holiday Comic (`holiday_comic`) | a four-panel comic about your team, lettered by the model, plus a panel-by-panel GIF | parallel writer and look director, structured script into one deterministic prompt, text rendering | 1 | Nano Banana 2.1 |
 | Card Pack (`card_pack`) | three Holiday Legends cards into your binder, flip-reveal and pack GIFs | rolls before any model call, one structured call writes 3 cards, parallel image fan-out, `JoinNode` | 3 | Nano Banana 2.1 |
 | Snowball Showdown (`snowball_showdown`) | a best-of-three card battle with commentary and a replay GIF | graph loop (routed back-edge), `RequestInput` each round, agent opponent, seeded rules | 0 | none |
-| Snow Globe Maker (`snow_globe`) | a product (or your photo) in a snow globe with figurines and an engraved rhyme | parallel agents feeding one image, reference image | 1 | Nano Banana 2.1 |
 
 Variety comes from shared decks in `forever_festive/styles.py` (12 art styles, 8 inclusive
 holidays, 8 palettes) plus per-workflow decks (archetypes, universes, wearers, knits, scenes).
 "Surprise me" picks are seeded by the session, so every run is different. The 24 advent doors
-are presets over these five workflows (`forever_festive/workflows/registry.py`). Text agents use
+are presets over these workflows (`forever_festive/workflows/registry.py`). Text agents use
 `gemini-3.1-flash-lite`. All models are env-configurable (`.env.example`, `docs/models-and-cost.md`).
 
 ## Quick start (about 2 minutes)
@@ -65,16 +74,23 @@ Using Google Cloud instead of an API key: `gcloud auth application-default login
 
 ### The workshop web app
 
-- **Workshop**: one card per workflow with its pattern and cost.
+- **Workshop**: one card per workflow with its pattern and cost, a **Make one** button and a
+  **Demo** button that replays a recorded run (no key, nothing billed).
 - **24 Days of AI**: an advent calendar; each door opens a workflow with a preset filled in.
 - **Live timeline**: each node shows up as it finishes, with who did it (Jingle designs, Stitch
   paints, Tinsel writes, Frost reviews, Bow assembles) and how long it took.
 - **Behind the AI**: the graph's pattern, its steps, the structured output of every node, and
   what the run spent.
-- **Your photo**: Design Studio, Trading Cards, Multiverse and Snow Globe accept an optional photo
-  (a shoe, a product, your pet or a selfie). It is sent to the model as the reference image and
-  saved only in your local output folder.
+- **Runs & traces**: every run on your computer, replayable with its full trace. Each run is also
+  a real ADK session: the page shows the `adk web` command that opens the same sessions in ADK's
+  dev UI (events, state, graph and artifacts).
+- **Your photo**: Design Studio, Trading Cards, Action Figure, Multiverse and Snow Globe accept an
+  optional photo (a shoe, a product, your pet or a selfie). It is sent to the model as the
+  reference image and saved only in your local output folder.
 - **Gallery**: everything you have made on this computer.
+- **Card game**: the Holiday Legends binder, packs and Snowball Showdown (`/cards.html`).
+- Deep links: `#w/holiday_comic` opens a workflow, `#demo/action_figure` plays its demo,
+  `#day-11` opens a door.
 
 It binds to 127.0.0.1 only and has no login: it is meant for one person on their own machine.
 
@@ -89,6 +105,8 @@ Type a description in plain words, or paste a JSON form for more control:
 | `sneaker_lab` | `{"product_id": "palermo", "theme": "hanukkah", "palette": "midnight"}` |
 | `multiverse` | `{"product_id": "rs-x", "universe": "cyberpunk"}` |
 | `snow_globe` | `{"scene": "office", "who": "our team in ugly sweaters", "dedication": "For IT"}` |
+| `action_figure` | `{"figure_name": "Captain Cocoa", "job": "IT help desk", "packaging": "80s retro"}` |
+| `holiday_comic` | `{"department": "Finance", "premise": "secret santa chaos", "style": "manga"}` |
 | `card_pack` | `{"pack": "booster"}` |
 | `snowball_showdown` | `{"opponent": "krampus"}`, then reply `aim`, `speed special`... each round |
 | `forever_festive` | any of the above plus `"challenge_id"` |
@@ -109,27 +127,28 @@ credentials can't use (with the setting to change), or a timeout (never auto-ret
 timed-out image may still be billed). If Trading Cards can't get a portrait it draws a fallback
 avatar. `uv run festive-doctor --ping` makes one tiny text call to prove everything end to end.
 
-### Tests, the live demo and screenshots
+### Tests, demos and screenshots
 
 ```bash
 uv run pytest                                   # offline, free (includes the web app)
-uv run python scripts/live_demo.py              # all five live, about $0.25
+uv run python scripts/live_demo.py              # the original five live, about $0.25
+uv run python scripts/record_demos.py           # re-record every demo replay, about $0.40
 uv sync --group screenshots                     # Playwright, only for screenshots
-uv run python scripts/screenshots.py            # drives the web app live, writes docs/gallery/ui
-uv run python scripts/screenshots.py --offline  # same, free, with placeholder images
+uv run python scripts/screenshots.py            # replays the demos, writes docs/gallery/ui (free)
 ```
 
 ## Layout
 
-- `forever_festive/workflows/` the five graphs, the root router and the web registry (advent presets)
-- `forever_festive/web/` the local web app (FastAPI + Server-Sent Events, no build step)
+- `forever_festive/workflows/` one graph per workflow, the root router and the web registry (advent presets)
+- `forever_festive/web/` the local web app (FastAPI + Server-Sent Events, no build step); `static/demos/` holds the recorded demo runs
 - `forever_festive/nodes/paid_image.py` the only code that spends image credits
 - `forever_festive/ledger.py` transactional spending ledger (SQLite)
 - `forever_festive/images.py` image provider boundary (Gemini, fake)
 - `forever_festive/review.py` Frost multimodal reviewer + product catalog
-- `forever_festive/render.py` deterministic card and poster rendering (all text drawn here)
+- `forever_festive/render.py` deterministic card, poster and page rendering; `motion.py` the free GIFs
+- `forever_festive/art_direction.py` the house look every prompt follows; `fonts/` and `brand/` the bundled type and PUMA wordmark
 - `forever_festive/styles.py` the shared variety decks
-- `agents/` `adk web` entry points
+- `agents/` one ADK app per workflow (`app` and `root_agent` in each `agent.py`) for `adk web`, plus `forever_festive` for all of them behind one router
 - `docs/spike-report.md` what ADK 2.15.1 actually does; `docs/models-and-cost.md` models and cost
 
 ## Assumptions to confirm (Kelby's calls)
@@ -137,8 +156,10 @@ uv run python scripts/screenshots.py --offline  # same, free, with placeholder i
 - **Product references**: `forever_festive/catalog/products.json` is a placeholder list of public
   PUMA silhouettes with no images. Drop approved product images into `FESTIVE_CATALOG_DIR`, or
   attach a photo per run; without either, the product is generated from its text description.
-- **Fonts and logos**: none bundled. Cards use Pillow's default font until approved fonts are
-  placed in `FESTIVE_FONT_DIR`. No logos are drawn, and every prompt asks for no text or marks.
+- **Fonts and logos**: open-licence stand-ins are bundled (Anton, Barlow; SIL OFL). PUMA's
+  licensed fonts can be dropped into `FESTIVE_FONT_DIR`. The PUMA wordmark is drawn on cards and in
+  the web app because this kit is internal only (see `forever_festive/brand/README.md`); image
+  prompts still ask for unbranded products so the model never invents garbled marks.
 - **Local only**: people run this on their own machine with their own key or project. There is
   no hosting, SSO, shared gallery or shared ledger.
 - **Photos of people**: Trading Cards accepts a selfie as the portrait reference. It never leaves

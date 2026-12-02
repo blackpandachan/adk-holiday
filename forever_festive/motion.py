@@ -249,3 +249,58 @@ def stamp_gif(image: bytes, text: str, width: int = 420) -> bytes:
         seq.append(f)
         dur.append(ms)
     return _gif(seq, dur)
+
+
+def panels_gif(image: bytes, rows: int = 2, cols: int = 2, width: int = 440) -> bytes:
+    """Comic strip: read it panel by panel (a slow push on each), then the whole page.
+
+    Generated gutters are never exactly on the halves, so each panel is cropped with a little
+    margin and eased in, which reads as a camera move rather than a misaligned slice.
+    """
+    page = _fit_width(Image.open(io.BytesIO(image)), width * 2)
+    pw, ph = page.size
+    out_h = int(width * ph / pw)
+    seq, dur = [], []
+    for r in range(rows):
+        for c in range(cols):
+            pad = 0.03
+            box = (max(0, (c / cols - pad) * pw), max(0, (r / rows - pad) * ph),
+                   min(pw, ((c + 1) / cols + pad) * pw), min(ph, ((r + 1) / rows + pad) * ph))
+            panel = page.crop(tuple(int(v) for v in box)).resize((width, out_h), Image.LANCZOS)
+            for k in range(3):
+                seq.append(_zoom(panel, 1 + 0.02 * k))
+                dur.append(400 if k < 2 else 1500)
+    full = page.resize((width, out_h), Image.LANCZOS)
+    seq += [Image.blend(seq[-1], full, 0.5), full]
+    dur += [90, 2600]
+    return _gif(seq, dur)
+
+
+def unbox_gif(image: bytes, width: int = 420) -> bytes:
+    """Action figure: the boxed figure slides up, wobbles as it lands, and a glint crosses the window."""
+    base = _fit_width(Image.open(io.BytesIO(image)), width)
+    w, h = base.size
+    bg = Image.new("RGB", (w, h), (12, 12, 14))
+    seq, dur = [], []
+    for i in range(8):  # slide up from below with a slight overshoot
+        t = i / 7
+        ease = 1 - (1 - t) ** 3
+        y = int(h * (1 - ease) * 0.6) - (int(h * 0.02) if i == 6 else 0)
+        f = bg.copy()
+        f.paste(base, (0, y))
+        seq.append(f)
+        dur.append(60)
+    for a in (1.6, -1.2, 0.8, -0.4, 0):  # wobble as it lands
+        seq.append(_zoom(base.rotate(a, resample=Image.BICUBIC, center=(w / 2, h), fillcolor=(12, 12, 14)), 1.03))
+        dur.append(90)
+    for k in range(6):  # a glint across the plastic window
+        mask = Image.new("L", (w, h), 0)
+        x = int((k / 5) * (w * 1.6)) - int(w * 0.3)
+        ImageDraw.Draw(mask).polygon([(x, 0), (x + w * 0.12, 0), (x - w * 0.18, h), (x - w * 0.3, h)], fill=110)
+        mask = mask.filter(ImageFilter.GaussianBlur(w * 0.02))
+        f = Image.composite(Image.new("RGB", (w, h), (255, 255, 255)), _zoom(base, 1.03), mask)
+        seq.append(f)
+        dur.append(70)
+    seq.append(_zoom(base, 1.03))
+    dur.append(2200)
+    return _gif(seq, dur)
