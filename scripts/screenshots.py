@@ -175,6 +175,26 @@ def main() -> None:
                 page.evaluate("window.scrollTo(0, 0)")
                 shot(page, f"{wf.replace('_', '-')}-full-run")
 
+        # 5b. Your photos: the photo tiles filled in, then a Photo Booth edit and "Edit this again".
+        inputs = ROOT / "docs" / "gallery" / "photos" / "inputs"
+        open_hash(page, base, "w/holiday_legends", fast=False)
+        page.wait_for_selector("#photo-slots .ph-tile")
+        page.set_input_files("#ph-star", str(inputs / "corgi.jpg"))
+        page.set_input_files("#ph-place", str(inputs / "office.jpg"))
+        page.evaluate("document.querySelector('#upload-wrap').scrollIntoView({block: 'center'})")
+        page.wait_for_timeout(600)
+        shot(page, "your-photos", full=False)
+        if (DEMOS / "photo_booth" / "run.json").exists():
+            open_hash(page, base, "demo/photo_booth")
+            wait_done(page)
+            page.evaluate("window.scrollTo(0, 0)")
+            shot(page, "photo-booth-full-run")
+            page.click("text=Edit this again")
+            page.wait_for_selector("#ph-source", state="attached")
+            page.wait_for_timeout(1500)
+            page.evaluate("document.querySelector('#upload-wrap').scrollIntoView({block: 'center'})")
+            shot(page, "photo-booth-edit-again", full=False)
+
         # 6. Afterwards: runs & traces, a saved run, the gallery, help.
         open_hash(page, base, "runs", fast=False)
         page.wait_for_selector(".run-row img")

@@ -55,8 +55,8 @@
    "kind": "step",
    "t": 1.45,
    "node": "photo_booth_stylist",
-   "who": "Elf",
-   "what": "photo_booth_stylist",
+   "who": "Jingle",
+   "what": "Edit planner",
    "ms": 1390,
    "output": "{\n \"title\": \"Sleigh Ride Desk\",\n \"edit_prompt\": \"Using Image 1, place the dog inside a small wooden sleigh on the desk, with two staplers attached to the front as if pulling the sleigh. Incorporate festive winter decorations throughout the office space, such as twinkling string lights and evergreen boughs, ensuring they match the lighting, perspective, and grain of Image 1. Incorporate the toy sleigh from Image 2 onto the desk, ensuring it matches the lighting, perspective, and grain of Image 1. Everything else must remain exactly the same: faces and likeness of every person and pet, the framing, the composition, and everything not mentioned.\",\n \"caption\": \"Even our office supplies are ready for a magical winter delivery!\"\n}"
   },
@@ -99,8 +99,8 @@
    "kind": "step",
    "t": 14.12,
    "node": "photo_booth_edit",
-   "who": "Elf",
-   "what": "photo_booth_edit",
+   "who": "Stitch",
+   "what": "Photo editor",
    "ms": 12664,
    "output": "{\n \"creation_id\": \"9ac48fdc-9d76-41e7-a77f-91576b041d58\",\n \"challenge_id\": \"photo_booth\",\n \"title\": \"Sleigh Ride Desk\",\n \"description\": \"Even our office supplies are ready for a magical winter delivery!\\nEdit: put the dog in a tiny wooden sleigh on the desk, pulled by two staplers, and dress the whole office for Christmas\",\n \"artwork\": {\n  \"filename\": \"before-after-1.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"wipe-1.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"edit-1.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
   },
