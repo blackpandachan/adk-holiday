@@ -167,12 +167,26 @@ avatar. `uv run festive-doctor --ping` makes one tiny text call to prove everyth
 
 ```bash
 uv run pytest                                   # offline, free (includes the web app)
+uv run pytest -m live tests/live                # every workflow live, nothing faked (~$1.20, ~15 min)
 uv run python scripts/live_demo.py              # the original five live, about $0.25
 uv run python scripts/record_demos.py           # re-record every demo replay, about $0.45
 uv run python scripts/photo_samples.py          # photo edits and compositions, about $0.20
 uv sync --group screenshots                     # Playwright, only for screenshots
 uv run python scripts/screenshots.py            # replays the demos, writes docs/gallery/ui (free)
 ```
+
+The offline suite stubs the models. The **live suite** (`tests/live`, opt-in with `-m live`) stubs
+nothing: it runs every workflow against real Gemini on both surfaces. In the workshop web app,
+Playwright clicks the real buttons (form fields, photo tiles, the Ugly Sweater pick, Photo Booth
+"Edit this again", the card game's pack, showdown and trade), then checks that every result image
+loads, every download button serves a real image, the trace and graph fill in and the spend line
+names a real model. Demo replays, all 24 advent doors, Runs & traces, the Gallery and the presenter
+tour are checked too, and a web run is opened in the real ADK dev UI. In `adk web`, it starts the
+dev server and sends each app what its UI sends (text, attached photos, typed answers to a pause,
+multi-turn Photo Booth edits, the `north_pole` router). Where a photo goes in, `gemini-3.1-flash-lite`
+looks at the result and confirms the corgi or the office actually made it into the picture. Every
+image lands in `out/live/<timestamp>/` with a `report.json`. `-k photo_booth` runs one workflow on
+both surfaces; `FESTIVE_LIVE_DRY=1` checks the suite itself on placeholder images for a few cents.
 
 ## Layout
 
