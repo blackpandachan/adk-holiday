@@ -109,7 +109,7 @@ Type a description in plain words, or paste a JSON form for more control:
 | `holiday_comic` | `{"department": "Finance", "premise": "secret santa chaos", "style": "manga"}` |
 | `card_pack` | `{"pack": "booster"}` |
 | `snowball_showdown` | `{"opponent": "krampus"}`, then reply `aim`, `speed special`... each round |
-| `forever_festive` | any of the above plus `"challenge_id"` |
+| `north_pole` | any of the above plus `"challenge_id"` |
 
 Attach a photo (paperclip icon) to use your own product or pet as the reference.
 
@@ -148,7 +148,7 @@ uv run python scripts/screenshots.py            # replays the demos, writes docs
 - `forever_festive/render.py` deterministic card, poster and page rendering; `motion.py` the free GIFs
 - `forever_festive/art_direction.py` the house look every prompt follows; `fonts/` and `brand/` the bundled type and PUMA wordmark
 - `forever_festive/styles.py` the shared variety decks
-- `agents/` one ADK app per workflow (`app` and `root_agent` in each `agent.py`) for `adk web`, plus `forever_festive` for all of them behind one router
+- `agents/` one ADK app per workflow (`app` and `root_agent` in each `agent.py`) for `adk web`, plus `north_pole` for all of them behind one router
 - `docs/spike-report.md` what ADK 2.15.1 actually does; `docs/models-and-cost.md` models and cost
 
 ## Assumptions to confirm (Kelby's calls)

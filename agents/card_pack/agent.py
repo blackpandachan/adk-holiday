@@ -5,3 +5,6 @@ from forever_festive.workflows import card_pack
 
 app = App(name="card_pack", root_agent=card_pack.build(),
           resumability_config=ResumabilityConfig(is_resumable=True))
+
+# ADK convention: tools such as `adk eval` and `adk deploy` look for `root_agent`.
+root_agent = app.root_agent
