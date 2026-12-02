@@ -19,12 +19,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..nodes.paid_image import FriendlyStop, generate_artwork
 from ..outputs import describe_saved, save_output
-from ..render import RARITY_COLOURS, CardSpec, placeholder_art, render_card
+from ..render import placeholder_art
 from ..styles import ART_STYLES, SEASONS, SURPRISE, pick, rng_for, style_prompt
 from ..schemas.contracts import (ArtifactReference, CharacterBrief, CreationResult,
                                  CreativeBrief, Lore, PortraitResult, Stats)
 from ..art_direction import CARD_FRAMING
-from ..motion import holo_gif
+from ..cards import binder
+from ..cards.fx import holo_for, render_record, reveal_gif
+from ..cards.game import balance_stats, house_for
 from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
                      make_agent, parse_form)
 
@@ -182,18 +184,31 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         art = await ctx.load_artifact(portrait_r.artwork.filename, version=portrait_r.artwork.version)
         if art is None or art.inline_data is None:
             raise RuntimeError("portrait artifact missing")
-        png = render_card(art.inline_data.data, CardSpec(
-            title=display_name,
-            subtitle=f"{lore_r.card_title} - {brief.archetype.title()}"
-                     + (f" - {ctx.state['legends_form']['department']}" if ctx.state['legends_form'].get('department') else ""),
-            body=f"{lore_r.origin_story} \"{lore_r.catchphrase}\"",
-            stats=[("Festive spirit", stats_r.festive_spirit), ("Sleigh speed", stats_r.sleigh_speed),
-                   ("Gift wrapping", stats_r.gift_wrapping), ("Snowball aim", stats_r.snowball_accuracy)],
-            footer=f"Special: {stats_r.special_ability}",
-            frame=RARITY_COLOURS[rarity], badge=rarity.upper(), kicker="Holiday Legends",
-        ))
-        card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
-        holo = await save_output(ctx, CHALLENGE, "card-holo.gif", holo_gif(png), "image/gif")  # free
+        # The card game: house from the archetype, stats rescaled to the rarity's budget, and
+        # the card registered in your binder as a tradeable card file (forever_festive/cards).
+        form = ctx.state["legends_form"]
+        house = house_for(brief.archetype)
+        card_id = binder.new_id(ctx.session.id[:10])
+        record = binder.mint(
+            card_id=card_id, name=display_name, title=lore_r.card_title, archetype=brief.archetype,
+            department=form.get("department", ""), house=house, rarity=rarity,
+            stats=balance_stats({"festive_spirit": stats_r.festive_spirit,
+                                 "sleigh_speed": stats_r.sleigh_speed,
+                                 "gift_wrapping": stats_r.gift_wrapping,
+                                 "snowball_aim": stats_r.snowball_accuracy}, rarity, house, card_id),
+            special=stats_r.special_ability, catchphrase=lore_r.catchphrase,
+            origin=lore_r.origin_story, art_style=form.get("art_style", ""),
+            season=form.get("season", ""),
+        )
+        png = render_record(art.inline_data.data, record)
+        record = binder.add_card(record, png, holo=holo_for(png, rarity),
+                                 reveal=reveal_gif(png, rarity), source="holiday legends")
+        card = await save_output(ctx, CHALLENGE, "card.png", binder.card_file(card_id).read_bytes(),
+                                 "image/png")
+        holo = await save_output(ctx, CHALLENGE, "card-holo.gif",
+                                 binder.card_file(card_id, "holo").read_bytes(), "image/gif")
+        await save_output(ctx, CHALLENGE, "card-reveal.gif",
+                          binder.card_file(card_id, "reveal").read_bytes(), "image/gif")
         version = card.version
         result = CreationResult(
             creation_id=ctx.session.id, challenge_id=CHALLENGE, title=display_name,
@@ -201,7 +216,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             artwork=ArtifactReference(filename="card.png", version=version, mime_type="image/png"),
             extra_artifacts=[holo, portrait_r.artwork], image_operations_used=1,
         )
-        yield Event(message=f"Your {rarity} Holiday Legends card for {display_name} is ready.\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
+        yield Event(message=f"Your {rarity} Holiday Legends card for {display_name} ({house} House) is ready and in your binder.\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
         yield Event(output=result.model_dump())
 
     return Workflow(
