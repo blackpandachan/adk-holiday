@@ -236,7 +236,7 @@ def test_card_game_pack_showdown_trade(page, server):
         check_image(r.body(), f"card/{kind}")
     record("web", "card_pack", cards=[f"{c['name']} ({c['rarity']} {c['variant_label']}, grade {c['grade']})"
                                       for c in binder["cards"][:5]])
-    page.click("text=Close")
+    page.get_by_role("button", name="Close", exact=True).click()
 
     # Snowball Showdown: a 3 v 3 friendly against a wild team, clicking Throw each turn.
     page.click(".tabs button[data-tab='showdown']")
@@ -253,7 +253,7 @@ def test_card_game_pack_showdown_trade(page, server):
     assert turns >= 2, turns
     page.wait_for_function("document.querySelector('#sd-result img').naturalWidth > 0", timeout=30_000)
     href = page.locator("#sd-result a").first.get_attribute("href")
-    r = page.request.get(base + href)
+    r = page.request.get(base.rstrip("/") + href if href.startswith("/") else base + href)
     assert r.status == 200
     check_image(r.body(), "showdown/replay.gif")
     record("web", "snowball_showdown", turns=turns, title=page.inner_text("#sd-result h2"))
