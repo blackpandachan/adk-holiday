@@ -12,6 +12,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from ..render import (INK, RARITY_COLOURS, RED, WHITE, CardSpec, _face, _slanted_text, _tracked,
                       _tracked_len, render_card)
 from .game import HOUSES, STAT_LABELS, STATS, CardRecord, RoundResult
+from ..motion import encode_gif
 
 GIF_COLOURS = 128
 
@@ -115,11 +116,7 @@ def _sparkles(img: Image.Image, rnd: random.Random, n: int) -> None:
 
 
 def _gif(frames: list[Image.Image], durations: list[int]) -> bytes:
-    pal = [f.convert("RGB").convert("P", palette=Image.ADAPTIVE, colors=GIF_COLOURS) for f in frames]
-    out = io.BytesIO()
-    pal[0].save(out, format="GIF", save_all=True, append_images=pal[1:], duration=durations,
-                loop=0, optimize=True, disposal=2)
-    return out.getvalue()
+    return encode_gif(frames, durations)
 
 
 def _open(png: bytes, width: int) -> Image.Image:

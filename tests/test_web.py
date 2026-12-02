@@ -118,3 +118,23 @@ def test_persistent_run_is_saved_listed_and_replayable():
         assert [e["kind"] for e in full["events"]][-1] == "done"
         assert "adk web --session_service_uri" in c.get("/api/info").json()["adk_web"]
         assert c.get("/api/history/snow_globe/..%2F..%2Fetc").status_code == 404
+
+
+def test_graph_endpoint_is_the_real_adk_graph(client_for):
+    """The web app draws Workflow.graph: every node and edge, loops set aside as back edges."""
+    from forever_festive.workflows.registry import WORKFLOWS
+    from forever_festive.workflows import sneaker_lab
+    from tests.fakes import SchemaLlm
+    c = client_for(SchemaLlm(calls=[], answers={}))
+    for wf in WORKFLOWS:
+        g = c.get(f"/api/graph/{wf['id']}").json()
+        ids = {n["id"] for n in g["nodes"]}
+        assert g["nodes"][0]["id"] == "__START__" and g["nodes"][0]["col"] == 0
+        assert all(e["from"] in ids and e["to"] in ids for e in g["edges"])
+        cols = {n["id"]: n["col"] for n in g["nodes"]}
+        assert all(cols[e["to"]] > cols[e["from"]] for e in g["edges"] if not e["back"]), wf["id"]
+    g = c.get("/api/graph/sneaker_lab").json()
+    real = {n.name for n in sneaker_lab.build().graph.nodes}
+    assert {n["id"] for n in g["nodes"]} == real
+    assert [(e["from"], e["to"]) for e in g["edges"] if e["back"]] == [("sneaker_lab_check", "sneaker_lab_make")]
+    assert c.get("/api/graph/nope").status_code == 404

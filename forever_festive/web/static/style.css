@@ -200,8 +200,8 @@ h4 { margin: 16px 0 8px; font-family: var(--label); font-weight: 700; font-size:
   line-height: .95; transform: skewX(-7deg); transform-origin: left; display: flex; gap: 14px; align-items: center;
 }
 .run-emoji { font-size: .7em; transform: skewX(7deg); }
-.run-grid { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 18px; align-items: start; }
-@media (max-width: 900px) { .run-grid { grid-template-columns: 1fr; } }
+.run-grid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .run-grid { grid-template-columns: minmax(0, 1fr); } }
 .panel { background: var(--panel); border: 1px solid var(--line); padding: 20px; }
 .form { display: grid; gap: 14px; position: sticky; top: 84px; }
 @media (max-width: 900px) { .form { position: static; } }
@@ -332,3 +332,45 @@ body[data-run="done"] .progress span { background: linear-gradient(90deg, var(--
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- the agent graph (Workflow.graph, lit up as nodes finish) ---------- */
+.graph { margin: 0; border: 1px solid var(--line); background: var(--bg2); }
+.graph figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 10px 12px 0; }
+.graph .mini { color: var(--red2); }
+.graph-note { color: var(--muted); font-size: 13px; }
+.graph-scroll { overflow-x: auto; padding: 4px 0 6px; scrollbar-width: thin; }
+#graph-svg { display: block; max-width: none; font-family: var(--label); }
+.gnode rect { fill: var(--panel2); stroke: var(--line); stroke-width: 1.5; transition: fill .35s, stroke .35s; }
+.gnode .gwho { fill: var(--text); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+.gnode .gid { fill: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; }
+.gnode.start rect { fill: #ffffff10; stroke-dasharray: 4 3; }
+.gnode.join rect { stroke-dasharray: 2 3; }
+.gnode.next rect { stroke: var(--gold); animation: gpulse 1.1s ease-in-out infinite; }
+.gnode.done rect { fill: var(--red); stroke: var(--red2); }
+.gnode.done .gwho, .gnode.done .gid { fill: #fff; }
+@keyframes gpulse { 50% { stroke-width: 3.5; fill: #f2c14e22; } }
+.gedge { fill: none; stroke: #4a4a52; stroke-width: 1.6; transition: stroke .35s; }
+.gedge.back { stroke-dasharray: 5 4; }
+.gedge.lit { stroke: var(--red2); stroke-width: 2.2; }
+.arrowhead { fill: #6a6a72; }
+.groute { fill: var(--gold); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+
+/* ---------- presenter tour ---------- */
+.tour-bar { position: sticky; top: 72px; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin: 0 0 14px; padding: 10px 14px; background: #000d; border: 1px solid var(--red); backdrop-filter: blur(6px); }
+.tour-label { font-family: var(--label); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: .12em; color: var(--red2); }
+#tour-pos { font-weight: 600; margin-right: auto; }
+.tour-dots { display: flex; gap: 4px; }
+.tour-dots button { background: #ffffff10; border: 1px solid transparent; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 15px; padding: 0; }
+.tour-dots button.on { border-color: var(--red2); background: #e4002b33; }
+body[data-tour="on"] .form { opacity: .55; pointer-events: none; }
+.chip-link { display: inline-flex; align-items: center; text-decoration: none; }
+.adk-hint a, .banner a { color: var(--white); }
+@media (max-width: 720px) {
+  .tour-bar { top: 0; }
+  .tour-dots { display: none; }
+}
+.run-grid > * { min-width: 0; }
+.gnode.compact .gwho { font-size: 12.5px; }
+.live > * { min-width: 0; }
+.graph { max-width: 100%; overflow: hidden; }

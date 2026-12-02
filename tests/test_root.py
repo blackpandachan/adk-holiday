@@ -21,8 +21,44 @@ async def test_unknown_challenge_rejected():
     assert any("Challenges:" in m for m in messages(events))
 
 
-def test_adk_web_agent_modules_import():
+AGENTS_DIR = __import__("pathlib").Path(__file__).resolve().parents[1] / "agents"
+
+
+def test_adk_web_discovers_and_loads_every_app():
+    """Load every app the way `adk web agents` does, in a fresh interpreter.
+
+    ADK's AgentLoader puts agents/ first on sys.path, so an agent folder named like a real
+    package (agents/forever_festive once did) shadows it and every app fails to import.
+    Importing `agents.<name>.agent` from pytest would not catch that, hence the subprocess.
+    """
+    import json, subprocess, sys
+    code = (
+        "import json, sys\n"
+        "from google.adk.apps.app import App\n"
+        "from google.adk.cli.utils.agent_loader import AgentLoader\n"
+        "loader = AgentLoader(sys.argv[1])\n"
+        "out = {}\n"
+        "for name in loader.list_agents():\n"
+        "    app = loader.load_agent(name)\n"
+        "    out[name] = app.name if isinstance(app, App) else None\n"
+        "print(json.dumps(out))\n"
+    )
+    env = {**__import__("os").environ, "FESTIVE_FAKE_IMAGES": "1"}
+    res = subprocess.run([sys.executable, "-c", code, str(AGENTS_DIR)], capture_output=True,
+                         text=True, env=env, cwd="/", timeout=120)
+    assert res.returncode == 0, res.stderr[-2000:]
+    apps = json.loads(res.stdout.strip().splitlines()[-1])
+    expected = {"north_pole", "sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater",
+                "snow_globe", "holiday_comic", "action_figure", "card_pack", "snowball_showdown"}
+    assert set(apps) == expected
+    # Each folder exports an App whose name matches the folder, so sessions line up in adk web.
+    assert all(apps[n] == n for n in apps), apps
+
+
+def test_agent_folders_follow_adk_layout():
+    """ADK convention: <app>/__init__.py does `from . import agent`; agent.py has app + root_agent."""
     import importlib
-    for name in ["forever_festive", "sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater", "snow_globe"]:
-        mod = importlib.import_module(f"agents.{name}.agent")
-        assert mod.app.root_agent is not None
+    for folder in sorted(p for p in AGENTS_DIR.iterdir() if (p / "agent.py").exists()):
+        assert "from . import agent" in (folder / "__init__.py").read_text()
+        mod = importlib.import_module(f"agents.{folder.name}.agent")
+        assert mod.app.name == folder.name and mod.root_agent is mod.app.root_agent

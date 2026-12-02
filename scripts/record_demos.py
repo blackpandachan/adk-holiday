@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 DEMOS = ROOT / "forever_festive" / "web" / "static" / "demos"
 
+from forever_festive.motion import encode_gif  # noqa: E402 (needs ROOT on sys.path)
+
 FORMS = {
     "holiday_legends": {"display_name": "Comet Kowalski", "archetype": "it help-desk hero",
                         "department": "IT", "art_style": "sports campaign", "season": "christmas",
@@ -50,20 +52,18 @@ ART = {"sneaker_lab": "sneaker", "holiday_legends": "portrait", "multiverse": "h
 
 
 def shrink_gif(path: Path, width: int) -> None:
-    """Resample a large GIF to a smaller width and palette so the repo stays light."""
+    """Resample a large GIF to a smaller width so the repo stays light (shared palette)."""
     src = Image.open(path)
     frames, durations = [], []
     try:
         while True:
             f = src.convert("RGB")
-            f = f.resize((width, round(f.height * width / f.width)), Image.LANCZOS)
-            frames.append(f.convert("P", palette=Image.ADAPTIVE, colors=64))
+            frames.append(f.resize((width, round(f.height * width / f.width)), Image.LANCZOS))
             durations.append(src.info.get("duration", 100))
             src.seek(src.tell() + 1)
     except EOFError:
         pass
-    frames[0].save(path, format="GIF", save_all=True, append_images=frames[1:], duration=durations,
-                   loop=0, optimize=True, disposal=2)
+    path.write_bytes(encode_gif(frames, durations))
 
 
 def compress(src: Path, dest_dir: Path, name: str, max_w: int = 1080) -> str:
@@ -71,8 +71,8 @@ def compress(src: Path, dest_dir: Path, name: str, max_w: int = 1080) -> str:
     if src.suffix == ".gif":
         out = dest_dir / name
         shutil.copyfile(src, out)
-        if out.stat().st_size > 600_000:
-            shrink_gif(out, 320)
+        if out.stat().st_size > 1_200_000:
+            shrink_gif(out, 400)
         return out.name
     img = Image.open(src).convert("RGB")
     if img.width > max_w:

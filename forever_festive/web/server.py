@@ -49,6 +49,10 @@ def artifact_dir() -> Path:
     return output_root() / ".adk_artifacts"
 
 
+# Where `adk web` serves its dev UI by default; ?app=&session=&userId= opens one session.
+ADK_DEV_UI = "http://127.0.0.1:8000/dev-ui/"
+
+
 def adk_web_command() -> str:
     """Open the same sessions (events, state, graph, artifacts) in ADK's own dev UI."""
     return (f'uv run adk web --session_service_uri "{session_db_url()}" '
@@ -91,6 +95,58 @@ def role_for(node: str) -> tuple[str, str]:
         if key in node:
             return who, what
     return "Elf", node
+
+
+def graph_of(workflow_id: str) -> dict:
+    """The workflow's real ADK graph (Workflow.graph), laid out in columns for the web app.
+
+    Columns are the longest path from START with loop-back edges set aside, so a review loop
+    (make -> check -> make) shows as one forward step plus a dashed back edge.
+    """
+    graph = builder(workflow_id)().graph
+    names = [n.name for n in graph.nodes]
+    out_edges: dict[str, list[str]] = {n: [] for n in names}
+    for e in graph.edges:
+        out_edges[e.from_node.name].append(e.to_node.name)
+    back: set[tuple[str, str]] = set()
+    state: dict[str, int] = {}
+
+    def dfs(n: str) -> None:  # 1 = on the stack, 2 = done
+        state[n] = 1
+        for m in out_edges[n]:
+            if state.get(m) == 1:
+                back.add((n, m))
+            elif m not in state:
+                dfs(m)
+        state[n] = 2
+
+    dfs(names[0])
+    layer = {names[0]: 0}
+    for _ in names:  # longest path over the forward edges (graphs are tiny)
+        for e in graph.edges:
+            a, b = e.from_node.name, e.to_node.name
+            if (a, b) not in back and a in layer and layer.get(b, -1) < layer[a] + 1:
+                layer[b] = layer[a] + 1
+    rows: dict[int, int] = {}
+    nodes = []
+    for n in names:
+        col = layer.get(n, 0)
+        who, what = ("Start", "Your order") if n == "__START__" else role_for(n)
+        nodes.append({"id": n, "who": who, "what": what, "col": col, "row": rows.get(col, 0),
+                      "kind": "start" if n == "__START__" else "join" if who == "Join" else "node"})
+        rows[col] = rows.get(col, 0) + 1
+    seen: set[tuple[str, str]] = set()
+    edges = []
+    for e in graph.edges:
+        key = (e.from_node.name, e.to_node.name)
+        if key in seen:  # several routes between the same pair: one arrow, routes joined
+            next(x for x in edges if (x["from"], x["to"]) == key)["route"] += f" / {e.route}"
+            continue
+        seen.add(key)
+        edges.append({"from": key[0], "to": key[1], "route": str(e.route) if e.route else "",
+                      "back": key in back})
+    return {"workflow": workflow_id, "name": graph.nodes[0].name and workflow_id,
+            "nodes": nodes, "edges": edges}
 
 
 def _short(value: Any, limit: int = 1200) -> Any:
@@ -305,7 +361,14 @@ def create_app(model_for=None, persist: bool | None = None) -> FastAPI:
                 "fake_images": type(shop.services.images).__name__ == "FakeImageProvider",
                 "budget": shop.services.ledger.budget(), "cap_usd": s.event_budget_usd,
                 "output_dir": str(output_root()), "demos": list_demos(),
-                "adk_web": adk_web_command()}
+                "adk_web": adk_web_command(), "adk_dev_ui": ADK_DEV_UI}
+
+    @app.get("/api/graph/{workflow_id}")
+    async def graph(workflow_id: str):
+        try:
+            return graph_of(workflow_id)
+        except KeyError:
+            raise HTTPException(404, "No such workflow") from None
 
     @app.get("/api/history")
     async def history():

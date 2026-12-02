@@ -3,7 +3,7 @@ from google.adk.apps.app import App, ResumabilityConfig
 
 from forever_festive.workflows import root
 
-app = App(name="forever_festive", root_agent=root.build(),
+app = App(name="north_pole", root_agent=root.build(),
           resumability_config=ResumabilityConfig(is_resumable=True))
 
 # ADK convention: tools such as `adk eval` and `adk deploy` look for `root_agent`.

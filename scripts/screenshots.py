@@ -56,8 +56,16 @@ def serve(app, port: int) -> uvicorn.Server:
 
 def shoot(page: Page, out: Path, name: str, full: bool = True) -> None:
     page.add_style_tag(content=".top{position:static} .status{visibility:hidden}")  # sticky header repeats in full-page shots; status shows the fake key
-    path = out / f"{name}.png"
-    page.screenshot(path=str(path), full_page=full)
+    png = out / f"{name}.png"
+    page.screenshot(path=str(png), full_page=full)
+    # Repo copies are JPEGs at most 1600 px wide, so docs stay light.
+    from PIL import Image
+    img = Image.open(png).convert("RGB")
+    if img.width > 1600:
+        img = img.resize((1600, round(img.height * 1600 / img.width)), Image.LANCZOS)
+    path = out / f"{name}.jpg"
+    img.save(path, "JPEG", quality=84, optimize=True, progressive=True)
+    png.unlink()
     print(f"  {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
 
 
@@ -123,6 +131,14 @@ def main() -> None:
         page.wait_for_selector(".run-row img")
         page.wait_for_timeout(800)
         shoot(page, args.out, f"{n:02d}-runs-and-traces")
+
+        page.goto(f"{base}?fast#tour")  # the presenter tour, mid-replay, with the graph lighting up
+        page.reload()
+        page.wait_for_selector("#tour-bar:not([hidden])")
+        page.wait_for_selector("#graph-svg .gnode.done", timeout=30_000)
+        page.wait_for_timeout(700)
+        shoot(page, args.out, f"{n + 1:02d}-presenter-tour", full=False)
+        n += 1
 
         phone = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
         phone.goto(base)

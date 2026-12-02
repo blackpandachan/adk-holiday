@@ -65,7 +65,7 @@ uv run festive-doctor         # checks credentials, model access and the output 
 uv run festive-web            # opens the workshop at http://127.0.0.1:8080
 ```
 
-Prefer the stock ADK UI? `uv run adk web agents` and pick an app (see below). Both save every
+Prefer the stock ADK UI? `uv run adk web agents` from the repo root and pick an app (see below). Both save every
 image and card to `out/<workflow>/<session>/`; the web app also has download buttons and a
 gallery, and `adk web` has its Artifacts tab.
 
@@ -79,11 +79,17 @@ Using Google Cloud instead of an API key: `gcloud auth application-default login
 - **24 Days of AI**: an advent calendar; each door opens a workflow with a preset filled in.
 - **Live timeline**: each node shows up as it finishes, with who did it (Jingle designs, Stitch
   paints, Tinsel writes, Frost reviews, Bow assembles) and how long it took.
+- **The agent graph**: each workflow's real ADK graph (read from `Workflow.graph`), drawn above the
+  timeline. Nodes light up as they finish; parallel fan-outs, joins, routes and the review loop
+  (dashed) are all visible.
+- **Presenter tour**: one button (or `#tour`) plays every recorded demo back to back with the
+  graph lighting up. Arrow keys step, space pauses, Esc ends. Made for showing the kit to a room.
 - **Behind the AI**: the graph's pattern, its steps, the structured output of every node, and
   what the run spent.
 - **Runs & traces**: every run on your computer, replayable with its full trace. Each run is also
   a real ADK session: the page shows the `adk web` command that opens the same sessions in ADK's
-  dev UI (events, state, graph and artifacts).
+  dev UI (events, state, graph and artifacts), and each saved run links straight to its session
+  there (`/dev-ui/?app=…&session=…`).
 - **Your photo**: Design Studio, Trading Cards, Action Figure, Multiverse and Snow Globe accept an
   optional photo (a shoe, a product, your pet or a selfie). It is sent to the model as the
   reference image and saved only in your local output folder.
@@ -95,6 +101,14 @@ Using Google Cloud instead of an API key: `gcloud auth application-default login
 It binds to 127.0.0.1 only and has no login: it is meant for one person on their own machine.
 
 ### Playing in adk web
+
+`agents/` follows ADK's project layout: one folder per app, each with `__init__.py`
+(`from . import agent`) and `agent.py` exporting `app` (an `App` with resumability on, which
+`adk web` prefers) and `root_agent`. The folder name, the `App` name and the session `app_name`
+all match. `adk web` puts `agents/` first on `sys.path`, so an agent folder must never share a
+name with an importable package (that is why the all-in-one router is `north_pole`, not
+`forever_festive`); `tests/test_root.py` loads every app the way `adk web` does to catch that.
+`.env` in the repo root is found by ADK walking up from each agent folder.
 
 Type a description in plain words, or paste a JSON form for more control:
 
@@ -109,7 +123,7 @@ Type a description in plain words, or paste a JSON form for more control:
 | `holiday_comic` | `{"department": "Finance", "premise": "secret santa chaos", "style": "manga"}` |
 | `card_pack` | `{"pack": "booster"}` |
 | `snowball_showdown` | `{"opponent": "krampus"}`, then reply `aim`, `speed special`... each round |
-| `forever_festive` | any of the above plus `"challenge_id"` |
+| `north_pole` | any of the above plus `"challenge_id"` |
 
 Attach a photo (paperclip icon) to use your own product or pet as the reference.
 
@@ -148,7 +162,8 @@ uv run python scripts/screenshots.py            # replays the demos, writes docs
 - `forever_festive/render.py` deterministic card, poster and page rendering; `motion.py` the free GIFs
 - `forever_festive/art_direction.py` the house look every prompt follows; `fonts/` and `brand/` the bundled type and PUMA wordmark
 - `forever_festive/styles.py` the shared variety decks
-- `agents/` one ADK app per workflow (`app` and `root_agent` in each `agent.py`) for `adk web`, plus `forever_festive` for all of them behind one router
+- `scripts/rebuild_demo_gifs.py` redraws the demo GIFs from their stills after changing `motion.py` (free)
+- `agents/` one ADK app per workflow (`app` and `root_agent` in each `agent.py`) for `adk web`, plus `north_pole` for all of them behind one router
 - `docs/spike-report.md` what ADK 2.15.1 actually does; `docs/models-and-cost.md` models and cost
 
 ## Assumptions to confirm (Kelby's calls)
