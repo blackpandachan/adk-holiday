@@ -41,8 +41,10 @@ Captured by `scripts/screenshots.py`, which replays the demos above (free, no mo
 | Trading Cards: portrait, stats and lore in parallel | Design Studio: review loop, colorways, poster and spin |
 | ![Sweater pick](ui/09-ugly-sweater-pick.jpg) | ![Runs and traces](ui/11-runs-and-traces.jpg) |
 | Ugly Sweater: Frost's scores, you pick | Runs & traces: replay any run, or open it in `adk web` |
+| ![Presenter tour](ui/12-presenter-tour.jpg) | ![ADK dev UI](ui/14-adk-dev-ui.jpg) |
+| Presenter tour: every demo back to back, the agent graph lighting up | A web-app run opened in `adk web` (events, state, artifacts) |
 
-![Phone](ui/12-phone.jpg)
+![Phone](ui/13-phone.jpg)
 
 ## Brand refresh (2026-12-02): before and after
 

@@ -79,12 +79,35 @@ def slice_grid(sheet: bytes, rows: int = ROWS, cols: int = COLS, inset: float = 
     return out
 
 
-def _gif(frames: list[Image.Image], durations: list[int]) -> bytes:
-    pal = [f.convert("P", palette=Image.ADAPTIVE, colors=128) for f in frames]
+def _shared_palette(frames: list[Image.Image], colors: int = 255) -> Image.Image:
+    """One palette for the whole loop, built from a sample of every frame.
+
+    Per-frame adaptive palettes make colours shimmer from frame to frame and push the
+    ditherer into visible noise on soft gradients (soles, snow, skin). A shared palette keeps
+    every frame on the same colours, so only what actually moves changes.
+    """
+    thumbs = [f.convert("RGB").resize((max(1, f.width // 3), max(1, f.height // 3))) for f in frames]
+    strip = Image.new("RGB", (sum(t.width for t in thumbs), max(t.height for t in thumbs)))
+    x = 0
+    for t in thumbs:
+        strip.paste(t, (x, 0))
+        x += t.width
+    return strip.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+
+
+def encode_gif(frames: list[Image.Image], durations: list[int]) -> bytes:
+    """Write frames as a looping GIF on one shared palette (see _shared_palette)."""
+    palette = _shared_palette(frames)
+    # No dithering: with one shared 255-colour palette photos hold up, and dither noise
+    # both shimmers between frames and roughly doubles the file size.
+    pal = [f.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
     out = io.BytesIO()
     pal[0].save(out, format="GIF", save_all=True, append_images=pal[1:], duration=durations,
-                loop=0, optimize=True, disposal=2)
+                loop=0, optimize=True, disposal=1)
     return out.getvalue()
+
+
+_gif = encode_gif
 
 
 def _snow(w: int, h: int, n: int, seed: int = 7) -> list[tuple[float, float, float, float]]:

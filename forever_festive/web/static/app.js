@@ -30,6 +30,7 @@ function setHash(hash) {
 }
 
 function showTab(name, push = true) {
+  endTour();
   stopReplay();
   $$(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
   $$(".tab").forEach(t => (t.hidden = t.id !== `tab-${name}`));
@@ -47,9 +48,10 @@ function route() {
   if (head === "w" && a && wfById(a)) return openWorkflow(a, {}, null, false);
   if (head === "demo" && a && wfById(a)) return playDemo(a, false);
   if (head === "run" && a && b) return openSaved(a, b, false);
+  if (head === "tour") return startTour();
   showTab(["advent", "gallery", "runs"].includes(head) ? head : "studio", false);
 }
-addEventListener("popstate", route);
+addEventListener("popstate", () => { endTour(); route(); });
 
 $$(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
 $("#back").addEventListener("click", () => showTab("studio"));
@@ -79,6 +81,8 @@ async function boot() {
   const firstDemo = INFO.workflows.find(w => demoFor(w.id));
   $("#hero-demo").hidden = !firstDemo;
   $("#hero-demo").addEventListener("click", () => playDemo(pickHeroDemo()));
+  $("#hero-tour").hidden = !firstDemo;
+  $("#hero-tour").addEventListener("click", () => startTour());
   renderCards();
   renderAdvent();
   renderShowcase();
@@ -197,7 +201,8 @@ function openWorkflow(id, preset = {}, heading = null, push = true) {
   $("#patterns").replaceChildren(...wf.patterns.map(p => h("li", {}, p)));
   $("#plan").replaceChildren(...wf.steps.map(s => h("li", {}, s)));
   $("#demo").hidden = !demoFor(wf.id);
-  $("#demo").onclick = () => playDemo(wf.id);
+  $("#demo").onclick = () => { endTour(); playDemo(wf.id); };
+  showGraph(wf.id);
   $("#replay-banner").hidden = true;
   $("#form").classList.remove("locked");
   resetLive();
@@ -218,6 +223,7 @@ function resetLive() {
   $("#result").replaceChildren();
   $("#progress").style.setProperty("--p", 0);
   current && (current.stepsSeen = 0);
+  resetGraph();
 }
 
 function readForm() {
@@ -234,6 +240,7 @@ function readForm() {
 
 $("#form").addEventListener("submit", async e => {
   e.preventDefault();
+  endTour();
   stopReplay();
   $("#replay-banner").hidden = true;
   resetLive();
@@ -291,6 +298,7 @@ function progress() {
 function addEvent(ev) {
   const tl = $("#timeline");
   $(".empty", tl)?.remove();
+  if (ev.kind !== "error") lightGraph("__START__");
   $("#working")?.remove();
   const row = (who, what, msg, extra = "", cls = "") => h("div", { class: `ev ${cls}` },
     h("span", { class: "avatar" }, ELVES[who] || "🧝"),
@@ -303,6 +311,7 @@ function addEvent(ev) {
       break;
     case "step":
       progress();
+      lightGraph(ev.node);
       tl.append(row(ev.who, ev.what, "", `${(ev.ms / 1000).toFixed(1)}s`));
       $("#trace").append(h("details", {}, h("summary", {}, h("span", {}, `${ELVES[ev.who] || ""} ${ev.who}`), h("code", {}, ev.node), h("span", { class: "ms" }, `${(ev.ms / 1000).toFixed(1)}s`)),
         h("pre", {}, typeof ev.output === "string" ? ev.output : JSON.stringify(ev.output, null, 1))));
@@ -321,6 +330,7 @@ function addEvent(ev) {
       break;
     case "done":
       document.body.dataset.run = "done";
+      $$("#graph-svg .next").forEach(n => n.classList.remove("next"));
       $("#progress").style.setProperty("--p", 1);
       $("#spend").textContent = `Spent: ${ev.spend.images} image(s), about $${ev.spend.usd.toFixed(2)}`
         + (ev.spend.models.length ? ` on ${ev.spend.models.join(", ")}` : "") + ".";
@@ -334,14 +344,18 @@ function addEvent(ev) {
       break;
   }
   if (!["done", "error", "ask", "result"].includes(ev.kind)) tl.append(working(current.replay ? "Replaying" : "The elves are working"));
+  if (TOUR.on && current.replay) (ev.kind === "result" ? $("#result") : tl.lastElementChild)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function showAdkHint() {
   const hint = $("#adk-hint");
   hint.hidden = false;
-  hint.replaceChildren("This run is a real ADK session. Open it in the ADK dev UI for the full event and state view: ",
-    h("code", {}, INFO.adk_web), " then pick ", h("b", {}, current.wf.id), " and the newest session.");
+  hint.replaceChildren("This run is a real ADK session. Start the ADK dev UI with ",
+    h("code", {}, INFO.adk_web), ", then ", h("a", { href: devUiUrl(current.wf.id, current.runId), target: "_blank", rel: "noopener" }, "open this session in it ↗"),
+    " for every event, the state and the graph.");
 }
+
+const devUiUrl = (app, session) => `${INFO.adk_dev_ui}?app=${encodeURIComponent(app)}&session=${encodeURIComponent(session)}&userId=user`;
 
 function showAsk(ev) {
   const box = $("#ask");
@@ -393,9 +407,9 @@ function showResult(ev) {
     h("a", { href: main, target: "_blank", class: "hero-link" }, h("img", { class: "hero-img", src: main, alt: r.title })),
     r.description ? h("p", { class: "blurb" }, r.description) : "",
     gifs.length ? h("div", { class: "motion" }, gifs.map(a => h("figure", {},
-      h("img", { src: fileUrl(a, files), alt: a.filename, loading: "lazy" }), h("figcaption", {}, a.filename)))) : "",
+      h("img", { src: fileUrl(a, files), alt: a.filename }), h("figcaption", {}, a.filename)))) : "",
     stills.length ? h("div", { class: "thumbs" }, stills.map(a => h("a", { href: fileUrl(a, files), target: "_blank" },
-      h("img", { src: fileUrl(a, files), alt: a.filename, loading: "lazy" }), a.filename))) : "",
+      h("img", { src: fileUrl(a, files), alt: a.filename }), a.filename))) : "",
     h("div", { class: "downloads" },
       h("a", { href: withDownload(main), download: nameOf(main, r.artwork) }, `⬇ ${nameOf(main, r.artwork)}`),
       extras.map(a => { const u = fileUrl(a, files); return h("a", { href: withDownload(u), download: nameOf(u, a) }, `⬇ ${nameOf(u, a)}`); })),
@@ -410,7 +424,7 @@ async function playDemo(id, push = true) {
   const demo = demoFor(id);
   if (!demo) return openWorkflow(id);
   const data = await (await fetch(demo.run)).json();
-  await replay(data, { push: push ? `demo/${id}` : null,
+  return replay(data, { push: push ? `demo/${id}` : null,
     banner: [h("b", {}, "Demo replay. "), "A recorded run, played back with no model calls and nothing billed. Press ", h("b", {}, "Make it"), " to run your own."] });
 }
 
@@ -420,7 +434,9 @@ async function openSaved(wf, sid, push = true) {
   const data = await res.json();
   const when = data.started ? new Date(data.started * 1000).toLocaleString() : "";
   await replay(data, { push: push ? `run/${wf}/${sid}` : null, instant: true,
-    banner: [h("b", {}, "Saved run. "), `Made ${when}. `, "Open ", h("b", {}, "Behind the AI"), " for each agent's output, or press ", h("b", {}, "Make it"), " to go again with the same settings."] });
+    banner: [h("b", {}, "Saved run. "), `Made ${when}. `, "Open ", h("b", {}, "Behind the AI"), " for each agent's output, ",
+      h("a", { href: devUiUrl(wf, sid), target: "_blank", rel: "noopener", title: "Needs adk web running: see Runs & traces for the command" }, "open it in the ADK dev UI ↗"),
+      ", or press ", h("b", {}, "Make it"), " to go again with the same settings."] });
 }
 
 async function replay(data, { push, banner, instant = false }) {
@@ -449,7 +465,176 @@ async function replay(data, { push, banner, instant = false }) {
   }
   $("#working")?.remove();
   if (token === replayToken) current.replay = true;
+  return token === replayToken;
 }
+
+// ---------- the agent graph (the workflow's real ADK Workflow.graph) ----------
+const GRAPHS = {};
+const GW = 132, GX = 46, GP = 12;
+let GH = 46, GY = 12;
+const SVGNS = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs = {}, text) => {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text !== undefined) el.textContent = text;
+  return el;
+};
+
+const clip = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+
+async function showGraph(id) {
+  const fig = $("#graph");
+  fig.hidden = true;
+  $("#graph-svg").replaceChildren(); // events that arrive before the new graph wait in pendingLights
+  try { GRAPHS[id] ||= await (await fetch(`api/graph/${id}`)).json(); } catch { return; }
+  if (current?.wf.id !== id || !GRAPHS[id].nodes) return;
+  drawGraph(GRAPHS[id]);
+  fig.hidden = false;
+  if (current.pendingLights) current.pendingLights.forEach(lightGraph);
+}
+
+function drawGraph(g) {
+  const svg = $("#graph-svg");
+  const cols = Math.max(...g.nodes.map(n => n.col)) + 1;
+  const perCol = {};
+  g.nodes.forEach(n => (perCol[n.col] = Math.max(perCol[n.col] || 0, n.row + 1)));
+  const maxRows = Math.max(...Object.values(perCol));
+  const compact = maxRows > 4; // wide fan-outs (12 universe directors): one line per node
+  [GH, GY] = compact ? [28, 6] : [46, 12];
+  const loops = g.edges.some(e => e.back);
+  const W = GP * 2 + cols * GW + (cols - 1) * GX, H = GP * 2 + maxRows * GH + (maxRows - 1) * GY + (loops ? 34 : 0);
+  const pos = {};
+  g.nodes.forEach(n => (pos[n.id] = { x: GP + n.col * (GW + GX), y: GP + (maxRows - perCol[n.col]) * (GH + GY) / 2 + n.row * (GH + GY) }));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+  const defs = sv("defs");
+  defs.append(Object.assign(sv("marker", { id: "arrow", viewBox: "0 0 8 8", refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }), {}));
+  defs.lastChild.append(sv("path", { d: "M0,0 L8,4 L0,8 z", class: "arrowhead" }));
+  const edges = sv("g", { class: "gedges" }), labels = sv("g", { class: "glabels" }), nodes = sv("g", { class: "gnodes" });
+  const fanout = {};
+  g.edges.forEach(e => (fanout[e.from] = (fanout[e.from] || 0) + 1));
+  for (const e of g.edges) {
+    const a = pos[e.from], b = pos[e.to];
+    let d;
+    if (e.back) {
+      const ax = a.x + GW / 2, bx = b.x + GW / 2, y = Math.max(a.y, b.y) + GH;
+      d = `M${ax},${a.y + GH} C${ax},${y + 30} ${bx},${y + 30} ${bx},${b.y + GH}`;
+    } else {
+      const ax = a.x + GW, ay = a.y + GH / 2, bx = b.x, by = b.y + GH / 2, c = GX * 0.6;
+      d = `M${ax},${ay} C${ax + c},${ay} ${bx - c},${by} ${bx},${by}`;
+    }
+    const path = sv("path", { d, class: `gedge${e.back ? " back" : ""}`, "data-from": e.from, "data-to": e.to, "marker-end": "url(#arrow)" });
+    if (e.route) path.append(sv("title", {}, `route: ${e.route}`));
+    edges.append(path);
+    const short = e.route && e.route.length <= 12 && fanout[e.from] <= 4 && e.route !== "ok";
+    if (short) {
+      const lx = e.back ? (a.x + b.x + GW) / 2 : b.x - 4, ly = e.back ? Math.max(a.y, b.y) + GH + 30 : b.y + GH / 2 - 5;
+      labels.append(sv("text", { x: lx, y: ly, class: "groute", "text-anchor": e.back ? "middle" : "end" }, e.route));
+    }
+  }
+  for (const n of g.nodes) {
+    const p = pos[n.id];
+    const short = n.id === "__START__" ? "START" : n.id.replace(`${g.workflow}_`, "").replace(`${g.workflow.split("_")[0]}_`, "");
+    const node = sv("g", { class: `gnode ${n.kind}`, "data-id": n.id, transform: `translate(${p.x},${p.y})` });
+    const icon = n.kind === "start" ? "▶" : ELVES[n.who] || "🧝";
+    const crowded = compact && perCol[n.col] > 4;
+    if (crowded) node.classList.add("compact");
+    node.append(sv("rect", { width: GW, height: GH, rx: 4 }),
+      ...(crowded
+        ? [sv("text", { x: 9, y: 18.5, class: "gwho" }, `${icon} ${clip(short.replace(/^director_/, "").replace(/_/g, " "), 15)}`)]
+        : [sv("text", { x: 10, y: compact ? 18.5 : 19, class: "gwho" }, compact ? `${icon} ${n.who}` : `${icon} ${n.who}`),
+           ...(compact ? [] : [sv("text", { x: 10, y: 36, class: "gid" }, clip(short, 18))])]),
+      sv("title", {}, `${n.who}: ${n.what} (ADK node ${n.id})`));
+    nodes.append(node);
+  }
+  svg.replaceChildren(defs, edges, labels, nodes);
+}
+
+function resetGraph() {
+  if (current) current.pendingLights = [];
+  $$("#graph-svg .done, #graph-svg .next, #graph-svg .lit").forEach(n => n.classList.remove("done", "next", "lit"));
+}
+
+function lightGraph(id) {
+  if (!id || !current) return;
+  const node = $(`#graph-svg .gnode[data-id="${CSS.escape(id)}"]`);
+  if (!node) { (current.pendingLights ||= []).push(id); return; }
+  if (node.classList.contains("done") && id === "__START__") return;
+  node.classList.remove("next");
+  node.classList.add("done");
+  $$(`#graph-svg .gedge[data-from="${CSS.escape(id)}"]`).forEach(e => {
+    e.classList.add("lit");
+    const to = $(`#graph-svg .gnode[data-id="${CSS.escape(e.dataset.to)}"]`);
+    if (to && !to.classList.contains("done") && !e.classList.contains("back")) to.classList.add("next");
+  });
+  const box = $(".graph-scroll"), x = node.transform.baseVal[0]?.matrix.e || 0;
+  if (box && (x < box.scrollLeft || x + GW > box.scrollLeft + box.clientWidth)) box.scrollTo({ left: Math.max(0, x - 60), behavior: "smooth" });
+}
+
+// ---------- presenter tour: every recorded demo back to back ----------
+const TOUR = { on: false, ids: [], i: 0, paused: false, timer: null, run: 0 };
+const TOUR_ORDER = ["holiday_legends", "sneaker_lab", "ugly_sweater", "multiverse", "action_figure", "holiday_comic", "snow_globe"];
+
+function startTour(i = 0) {
+  const ids = INFO.workflows.map(w => w.id).filter(demoFor);
+  TOUR.ids = [...TOUR_ORDER.filter(id => ids.includes(id)), ...ids.filter(id => !TOUR_ORDER.includes(id))];
+  if (!TOUR.ids.length) return;
+  Object.assign(TOUR, { on: true, i, paused: false });
+  document.body.dataset.tour = "on";
+  $("#tour-bar").hidden = false;
+  tourPlay();
+}
+
+async function tourPlay() {
+  clearTimeout(TOUR.timer);
+  const run = ++TOUR.run, id = TOUR.ids[TOUR.i];
+  renderTourBar();
+  const finished = await playDemo(id, true);
+  if (!finished || !TOUR.on || run !== TOUR.run) return;
+  $("#result").scrollIntoView({ behavior: "smooth", block: "center" });
+  if (!TOUR.paused) TOUR.timer = setTimeout(() => run === TOUR.run && tourGo(1), FAST ? 300 : 7000);
+}
+
+function tourGo(step) {
+  if (!TOUR.on) return;
+  TOUR.i = (TOUR.i + step + TOUR.ids.length) % TOUR.ids.length;
+  TOUR.paused = false;
+  tourPlay();
+}
+
+function renderTourBar() {
+  $("#tour-pos").textContent = `${TOUR.i + 1} of ${TOUR.ids.length}: ${wfById(TOUR.ids[TOUR.i]).title}`;
+  $("#tour-dots").replaceChildren(...TOUR.ids.map((id, i) => h("button", { type: "button", class: i === TOUR.i ? "on" : "", title: wfById(id).title,
+    onclick: () => { TOUR.i = i; TOUR.paused = false; tourPlay(); } }, EMOJI[id])));
+  $("#tour-pause").textContent = TOUR.paused ? "Resume" : "Pause";
+}
+
+function endTour() {
+  if (!TOUR.on) return;
+  TOUR.on = false;
+  TOUR.run++;
+  clearTimeout(TOUR.timer);
+  delete document.body.dataset.tour;
+  $("#tour-bar").hidden = true;
+}
+
+$("#tour-next").addEventListener("click", () => tourGo(1));
+$("#tour-prev").addEventListener("click", () => tourGo(-1));
+$("#tour-stop").addEventListener("click", () => { endTour(); stopReplay(); });
+$("#tour-pause").addEventListener("click", () => {
+  TOUR.paused = !TOUR.paused;
+  if (TOUR.paused) clearTimeout(TOUR.timer);
+  else if (document.body.dataset.run === "done") tourGo(1);
+  renderTourBar();
+});
+addEventListener("keydown", e => {
+  if (!TOUR.on || e.target.closest("input, textarea, select")) return;
+  if (e.key === "ArrowRight") tourGo(1);
+  else if (e.key === "ArrowLeft") tourGo(-1);
+  else if (e.key === "Escape") { endTour(); stopReplay(); }
+  else if (e.key === " ") { e.preventDefault(); $("#tour-pause").click(); }
+});
 
 // ---------- runs & traces ----------
 const ago = ts => {
@@ -466,7 +651,9 @@ async function loadRuns() {
   const demos = INFO.workflows.filter(w => demoFor(w.id));
   const demoRow = demos.length ? h("div", { class: "demo-row" },
     h("h3", { class: "mini" }, "Recorded demos"),
-    h("div", { class: "demo-chips" }, demos.map(w => h("button", { class: "ghost small", onclick: () => playDemo(w.id) }, `▶ ${EMOJI[w.id]} ${w.title}`)))) : "";
+    h("div", { class: "demo-chips" }, h("button", { class: "primary small", onclick: () => startTour() }, "▶▶ Presenter tour"),
+      demos.map(w => h("button", { class: "ghost small", onclick: () => playDemo(w.id) }, `▶ ${EMOJI[w.id]} ${w.title}`)),
+      h("a", { class: "ghost small chip-link", href: "cards.html#rules" }, `${EMOJI.card_pack} Card game: how it works`))) : "";
   if (!runs.length) return box.replaceChildren(demoRow, h("p", { class: "empty" }, "No runs on this computer yet. Make something, or watch a demo above."));
   box.replaceChildren(demoRow, h("div", { class: "run-list" }, runs.map(r => {
     const wf = wfById(r.workflow);

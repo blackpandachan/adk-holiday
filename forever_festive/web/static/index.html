@@ -33,6 +33,7 @@
           <p class="sub">Nine AI workflows built with Google's Agent Development Kit and Nano Banana. Pick one, watch a crew of elf agents brief, draw, judge and print it, and take home a card, a comic, a poster or a GIF.</p>
           <div class="hero-actions">
             <button class="primary" id="hero-demo">▶ Watch a demo run</button>
+            <button class="ghost" id="hero-tour" title="Plays every recorded demo back to back. Nothing is billed.">▶▶ Presenter tour</button>
             <button class="ghost" data-goto="advent">Open today's door</button>
           </div>
         </div>
@@ -69,6 +70,15 @@
           <p id="run-tagline" class="tagline"></p>
         </div>
       </div>
+      <div id="tour-bar" class="tour-bar" hidden>
+        <span class="tour-label">Presenter tour</span>
+        <span id="tour-pos"></span>
+        <div id="tour-dots" class="tour-dots"></div>
+        <button id="tour-prev" class="ghost small" type="button">◀ Prev</button>
+        <button id="tour-pause" class="ghost small" type="button">Pause</button>
+        <button id="tour-next" class="ghost small" type="button">Next ▶</button>
+        <button id="tour-stop" class="ghost small" type="button">✕ End tour</button>
+      </div>
       <div id="replay-banner" class="banner" hidden></div>
       <div class="run-grid">
         <form id="form" class="panel form">
@@ -88,6 +98,10 @@
 
         <div class="panel live">
           <div id="progress" class="progress" aria-hidden="true"><span></span></div>
+          <figure id="graph" class="graph" hidden>
+            <figcaption><span class="mini">The agent graph</span><span id="graph-note" class="graph-note">This is the workflow's real ADK graph. Steps light up as the elves finish them.</span></figcaption>
+            <div class="graph-scroll"><svg id="graph-svg" role="img" aria-label="Agent graph"></svg></div>
+          </figure>
           <div id="timeline" class="timeline" aria-live="polite">
             <p class="empty">The elves are waiting for your order.</p>
           </div>
