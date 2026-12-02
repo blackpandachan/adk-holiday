@@ -1,121 +1,143 @@
 {
- "id": "c2fe195f-7300-4eb7-ba96-ab275c2a1e88",
+ "id": "8c1bc631-e294-4f52-add6-6cd9300bcd28",
  "workflow": "action_figure",
- "session_id": "c2fe195f-7300-4eb7-ba96-ab275c2a1e88",
+ "session_id": "8c1bc631-e294-4f52-add6-6cd9300bcd28",
  "form": {
-  "figure_name": "Captain Cocoa",
+  "figure_name": "Biscuit Blitz",
   "job": "IT help desk",
   "accessories": [
-   "headset",
-   "cocoa mug",
-   "tiny sneakers"
+   "tiny headset",
+   "chew-toy keyboard",
+   "golden bone trophy"
+  ],
+  "flair": "red knitted scarf, light-up reindeer antlers, tiny gold high-top sneakers",
+  "pose": "superhero landing",
+  "finish": "classic plastic",
+  "slogan": "Have you tried a belly rub?",
+  "box_colours": [
+   "signal red",
+   "mint",
+   "gold"
   ],
   "packaging": "collector box",
-  "season": "christmas"
+  "season": "christmas",
+  "photos": [
+   "star"
+  ]
  },
- "started": 1796195976.879567,
+ "started": 1796250015.0999305,
  "status": "done",
  "events": [
   {
    "seq": 0,
    "kind": "message",
-   "t": 0.03,
+   "t": 0.04,
    "node": "intake",
-   "text": "Sculpting 'Captain Cocoa' in a collector box. Making 1 image (about 3 cents)."
+   "text": "Sculpting 'Biscuit Blitz' in a collector box, superhero landing pose, classic plastic finish, modelled on your photo. Making 1 image (about 3 cents)."
   },
   {
    "seq": 1,
-   "kind": "step",
-   "t": 0.03,
+   "kind": "artifact",
+   "t": 0.04,
    "node": "intake",
-   "who": "Workshop desk",
-   "what": "Reads your order and rolls any surprises",
-   "ms": 31,
-   "output": "{\"figure_name\": \"Captain Cocoa\", \"job\": \"IT help desk\", \"accessories\": [\"headset\", \"cocoa mug\", \"tiny sneakers\"], \"packaging\": \"collector box\", \"season\": \"christmas\", \"description\": \"\", \"has_photo_star\": false, \"season_detail\": \"Christmas: evergreen trees, twinkling lights, wrapped gifts\"}"
+   "filename": "your-star.jpg",
+   "version": 0,
+   "url": "/api/runs/8c1bc631-e294-4f52-add6-6cd9300bcd28/files/your-star.jpg?version=0",
+   "file": "/out/action_figure/8c1bc631/your-star-v0.jpg"
   },
   {
    "seq": 2,
    "kind": "step",
-   "t": 1.48,
-   "node": "action_figure_box_copywriter",
-   "who": "Tinsel",
-   "what": "Copywriter",
-   "ms": 1450,
-   "output": "{\n \"series\": \"Holiday Help Desk Series\",\n \"slogan\": \"Have you tried rebooting?\",\n \"blurb\": \"Captain Cocoa fixes glitches faster than a sugar rush. He keeps servers running smooth while keeping his own mug perfectly warm.\"\n}"
+   "t": 0.05,
+   "node": "intake",
+   "who": "Workshop desk",
+   "what": "Reads your order and rolls any surprises",
+   "ms": 47,
+   "output": "{\"figure_name\": \"Biscuit Blitz\", \"job\": \"IT help desk\", \"accessories\": [\"tiny headset\", \"chew-toy keyboard\", \"golden bone trophy\"], \"flair\": \"red knitted scarf, light-up reindeer antlers, tiny gold high-top sneakers\", \"pose\": \"superhero landing\", \"finish\": \"classic plastic\", \"slogan\": \"Have you tried a belly rub?\", \"box_colours\": [\"signal red\", \"mint\", \"gold\"], \"packaging\": \"collector box\", \"season\": \"christmas\", \"description\": \"\", \"has_photo_star\": true, \"has_photo_accessory\": false, \"has_photo_accessory_2\": false, \"has_photo_sidekick\": false, \"pose_detail\": \"a superhero landing: one knee down, fist on the floor, cape or scarf flaring\", \"season_detail\": \"Christmas: evergreen trees, twinkling lights, wrapped gifts\"}"
   },
   {
    "seq": 3,
    "kind": "step",
-   "t": 1.75,
-   "node": "action_figure_figure_designer",
-   "who": "Jingle",
-   "what": "Toy designer",
-   "ms": 266,
-   "output": "{\n \"figure\": \"The figure wears a vibrant crimson thermal sports vest over a deep forest green long-sleeve base layer, paired with sleek high-top sneakers. They are posed heroically while balancing a precarious stack of server cables in one hand and pointing triumphantly toward a flickering holiday light display with the other.\",\n \"accessories\": [\n  \"headset\",\n  \"cocoa mug\",\n  \"tiny sneakers\"\n ],\n \"box_colours\": [\n  \"Emerald Green\",\n  \"Candy Apple Red\",\n  \"Bright White\"\n ]\n}"
+   "t": 1.13,
+   "node": "action_figure_box_copywriter",
+   "who": "Tinsel",
+   "what": "Copywriter",
+   "ms": 1084,
+   "output": "{\n \"series\": \"Holiday Heroes Series 1\",\n \"slogan\": \"Have you tried a belly rub?\",\n \"blurb\": \"Biscuit Blitz instantly restores crashed festive cheer with a single boop of the keyboard. This technical wizard resolves holiday sync issues before your cocoa even cools.\"\n}"
   },
   {
    "seq": 4,
    "kind": "step",
-   "t": 1.78,
-   "node": "action_figure_join",
-   "who": "Join",
-   "what": "Waits for the parallel steps",
-   "ms": 33,
-   "output": "{\n \"action_figure_box_copywriter\": {\n  \"series\": \"Holiday Help Desk Series\",\n  \"slogan\": \"Have you tried rebooting?\",\n  \"blurb\": \"Captain Cocoa fixes glitches faster than a sugar rush. He keeps servers running smooth while keeping his own mug perfectly warm.\"\n },\n \"action_figure_figure_designer\": {\n  \"figure\": \"The figure wears a vibrant crimson thermal sports vest over a deep forest green long-sleeve base layer, paired with sleek high-top sneakers. They are posed heroically while balancing a precarious stack of server cables in one hand and pointing triumphantly toward a flickering holiday light display with the other.\",\n  \"accessories\": [\n   \"headset\",\n   \"cocoa mug\",\n   \"tiny sneakers\"\n  ],\n  \"box_colours\": [\n   \"Emerald Green\",\n   \"Candy Apple Red\",\n   \"Bright White\"\n  ]\n }\n}"
+   "t": 1.62,
+   "node": "action_figure_figure_designer",
+   "who": "Jingle",
+   "what": "Toy designer",
+   "ms": 488,
+   "output": "{\n \"figure\": \"The figure wears a sporty winter kit in deep red with light-up reindeer antlers and a matching red knitted scarf. It is accented by tiny gold high-top sneakers, captured in a dynamic superhero landing pose with one knee down and a fist touching the floor as the scarf flares behind.\",\n \"accessories\": [\n  \"tiny headset\",\n  \"chew-toy keyboard\",\n  \"golden bone trophy\"\n ],\n \"box_colours\": [\n  \"signal red\",\n  \"mint\",\n  \"gold\"\n ]\n}"
   },
   {
    "seq": 5,
-   "kind": "message",
-   "t": 22.33,
-   "node": "action_figure_make",
-   "text": "'Captain Cocoa' is boxed and ready for the shelf."
+   "kind": "step",
+   "t": 1.64,
+   "node": "action_figure_join",
+   "who": "Join",
+   "what": "Waits for the parallel steps",
+   "ms": 21,
+   "output": "{\n \"action_figure_figure_designer\": {\n  \"figure\": \"The figure wears a sporty winter kit in deep red with light-up reindeer antlers and a matching red knitted scarf. It is accented by tiny gold high-top sneakers, captured in a dynamic superhero landing pose with one knee down and a fist touching the floor as the scarf flares behind.\",\n  \"accessories\": [\n   \"tiny headset\",\n   \"chew-toy keyboard\",\n   \"golden bone trophy\"\n  ],\n  \"box_colours\": [\n   \"signal red\",\n   \"mint\",\n   \"gold\"\n  ]\n },\n \"action_figure_box_copywriter\": {\n  \"series\": \"Holiday Heroes Series 1\",\n  \"slogan\": \"Have you tried a belly rub?\",\n  \"blurb\": \"Biscuit Blitz instantly restores crashed festive cheer with a single boop of the keyboard. This technical wizard resolves holiday sync issues before your cocoa even cools.\"\n }\n}"
   },
   {
    "seq": 6,
+   "kind": "message",
+   "t": 30.31,
+   "node": "action_figure_make",
+   "text": "'Biscuit Blitz' is boxed and ready for the shelf."
+  },
+  {
+   "seq": 7,
    "kind": "artifact",
-   "t": 22.33,
+   "t": 30.31,
    "node": "action_figure_make",
    "filename": "figure.jpg",
    "version": 0,
    "file": "demos/action_figure/figure.jpg"
   },
   {
-   "seq": 7,
+   "seq": 8,
    "kind": "artifact",
-   "t": 22.33,
+   "t": 30.31,
    "node": "action_figure_make",
    "filename": "figure-card.png",
    "version": 0,
    "file": "demos/action_figure/figure-card.jpg"
   },
   {
-   "seq": 8,
+   "seq": 9,
    "kind": "artifact",
-   "t": 22.33,
+   "t": 30.31,
    "node": "action_figure_make",
    "filename": "unboxing.gif",
    "version": 0,
    "file": "demos/action_figure/unboxing.gif"
   },
   {
-   "seq": 9,
+   "seq": 10,
    "kind": "step",
-   "t": 22.34,
+   "t": 30.32,
    "node": "action_figure_make",
    "who": "Stitch",
    "what": "Image artist",
-   "ms": 20553,
-   "output": "{\n \"creation_id\": \"c2fe195f-7300-4eb7-ba96-ab275c2a1e88\",\n \"challenge_id\": \"action_figure\",\n \"title\": \"Captain Cocoa\",\n \"description\": \"Have you tried rebooting? Captain Cocoa fixes glitches faster than a sugar rush. He keeps servers running smooth while keeping his own mug perfectly warm. Accessories: headset, cocoa mug, tiny sneakers.\",\n \"artwork\": {\n  \"filename\": \"figure-card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"unboxing.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"figure.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+   "ms": 28674,
+   "output": "{\n \"creation_id\": \"8c1bc631-e294-4f52-add6-6cd9300bcd28\",\n \"challenge_id\": \"action_figure\",\n \"title\": \"Biscuit Blitz\",\n \"description\": \"Have you tried a belly rub? Biscuit Blitz instantly restores crashed festive cheer with a single boop of the keyboard. This technical wizard resolves holiday sync issues before your cocoa even cools. Accessories: tiny headset, chew-toy keyboard, golden bone trophy.\",\n \"artwork\": {\n  \"filename\": \"figure-card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"unboxing.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"figure.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
   },
   {
-   "seq": 10,
+   "seq": 11,
    "kind": "result",
-   "t": 22.34,
+   "t": 30.32,
    "result": {
-    "creation_id": "c2fe195f-7300-4eb7-ba96-ab275c2a1e88",
+    "creation_id": "8c1bc631-e294-4f52-add6-6cd9300bcd28",
     "challenge_id": "action_figure",
-    "title": "Captain Cocoa",
-    "description": "Have you tried rebooting? Captain Cocoa fixes glitches faster than a sugar rush. He keeps servers running smooth while keeping his own mug perfectly warm. Accessories: headset, cocoa mug, tiny sneakers.",
+    "title": "Biscuit Blitz",
+    "description": "Have you tried a belly rub? Biscuit Blitz instantly restores crashed festive cheer with a single boop of the keyboard. This technical wizard resolves holiday sync issues before your cocoa even cools. Accessories: tiny headset, chew-toy keyboard, golden bone trophy.",
     "artwork": {
      "filename": "figure-card.png",
      "version": 0,
@@ -144,9 +166,9 @@
    }
   },
   {
-   "seq": 11,
+   "seq": 12,
    "kind": "done",
-   "t": 22.35,
+   "t": 30.33,
    "spend": {
     "images": 1,
     "models": [
@@ -156,7 +178,7 @@
     "session_cap": {
      "cap": 1.5,
      "reserved": 0.0,
-     "spent": 0.0672
+     "spent": 0.0336
     }
    }
   }

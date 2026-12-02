@@ -21,11 +21,12 @@ from ..outputs import describe_saved, save_motion, save_output
 from ..render import GOLD, render_page
 from ..schemas.contracts import CreationResult, CreativeBrief, LlmOutput
 from ..styles import SEASONS, SURPRISE, pick, rng_for
-from ..photos import ACCESSORY, STAR, extract_photos, has, load_references, save_photos, state_key
+from ..photos import ACCESSORY, ACCESSORY_2, SIDEKICK, STAR, extract_photos, has, load_references, save_photos, state_key
 from .common import ModelFor, as_model, default_model_for, make_agent, parse_form
 
 CHALLENGE = "action_figure"
-PHOTO_SLOTS = [STAR, ACCESSORY]  # you as the figure; a real object as a tray accessory
+# You (or your pet) as the figure, a pet or plush as a boxed sidekick, real objects as props.
+PHOTO_SLOTS = [STAR, SIDEKICK, ACCESSORY, ACCESSORY_2]
 
 PACKAGING = {
     "blister card": "a classic hanging blister card: a tall printed backing card with a clear moulded "
@@ -36,6 +37,26 @@ PACKAGING = {
                  "slightly worn corners",
     "advent edition": "a holiday advent-calendar box: the figure sits behind an opened numbered "
                       "door, other little doors still closed around it",
+}
+POSES = {
+    "superhero landing": "a superhero landing: one knee down, fist on the floor, cape or scarf flaring",
+    "victory leap": "a mid-air victory leap, arms up, one knee high",
+    "sprint start": "crouched in a sprinter's starting blocks, eyes on the finish",
+    "snowball windup": "winding up a huge snowball throw, weight on the back foot",
+    "keyboard warrior": "typing furiously on a tiny laptop balanced on one arm, the other fist raised",
+    "gift-wrap ninja": "a martial-arts stance, a roll of wrapping paper held like a sword",
+    "goal celebration": "a knee-slide goal celebration, arms wide, mouth open in a cheer",
+    "cocoa break": "a heroic pose holding a steaming mug of cocoa like a trophy",
+}
+FINISHES = {
+    "classic plastic": "glossy painted plastic with crisp paint lines",
+    "chrome edition": "a mirror-chrome limited edition finish on the figure",
+    "gold limited edition": "a metallic gold limited edition finish, numbered on the box",
+    "glow in the dark": "glow-in-the-dark plastic with a faint green glow on the figure",
+    "flocked fuzzy": "a soft flocked, fuzzy finish like a vintage holiday toy",
+    "vintage 80s": "slightly faded 80s plastic with simple paint and visible mould seams",
+    "wooden nutcracker": "hand-painted carved wood, like a nutcracker, with visible grain",
+    "clear ice": "translucent ice-blue clear plastic with tiny glitter inside",
 }
 BACKDROPS = ["a seamless signal-red backdrop", "a seamless electric-blue backdrop",
              "a seamless forest-green backdrop", "a seamless black backdrop with a hard rim light",
@@ -49,6 +70,11 @@ class FigureForm(BaseModel):
     figure_name: str = Field(default="", max_length=28)  # printed big on the box
     job: str = Field(default="", max_length=80)  # e.g. "product designer", "IT help desk"
     accessories: list[str] = Field(default_factory=list, max_length=3)  # leave empty to be surprised
+    flair: str = Field(default="", max_length=200)  # your outfit and signature touches
+    pose: str = Field(default=SURPRISE, max_length=120)  # a POSES key or your own
+    finish: str = Field(default=SURPRISE, max_length=80)  # a FINISHES key or your own
+    slogan: str = Field(default="", max_length=40)  # printed in the starburst, word for word
+    box_colours: list[str] = Field(default_factory=list, max_length=3)  # empty: Jingle picks
     packaging: str = Field(default=SURPRISE, max_length=80)
     season: str = Field(default=SURPRISE, max_length=80)
     description: str = Field(default="", max_length=500)
@@ -68,13 +94,21 @@ class BoxCopy(LlmOutput):
 
 def figure_prompt(name: str, spec: FigureSpec, copy: BoxCopy, packaging: str, backdrop: str,
                   season: str, has_photo: bool, star_image: int = 1,
-                  accessory_image: int | None = None) -> str:
+                  accessory_image: int | None = None, *, pose: str = "", finish: str = "",
+                  sidekick_image: int | None = None, accessory2_image: int | None = None) -> str:
     star = (f"The figure is a toy version of the person, pet or toy in Image {star_image}: keep "
             "their face and likeness clearly recognisable as a sculpted, painted figure. "
             if has_photo else "")
-    if accessory_image:
-        star += (f"One of the tray accessories is a tiny moulded toy version of the object in "
-                 f"Image {accessory_image}. ")
+    if sidekick_image:
+        star += (f"A smaller companion figure of the pet, toy or mascot in Image {sidekick_image} "
+                 "stands beside the main figure in its own moulded slot, just as recognisable. ")
+    for img in (accessory_image, accessory2_image):
+        if img:
+            star += f"One of the tray accessories is a tiny moulded toy version of the object in Image {img}. "
+    if pose:
+        star += f"The figure is posed in {POSES.get(pose, pose)}. "
+    if finish:
+        star += f"The figure has {FINISHES.get(finish, finish)}. "
     return (
         "A product photo for a sports brand's limited holiday collectible: a 1:12 scale "
         f"articulated action figure sealed in {PACKAGING.get(packaging, packaging)}. {star}"
@@ -103,16 +137,23 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         form = form.model_copy(update={
             "figure_name": form.figure_name.strip() or rnd.choice(FIGURE_NAMES),
             "packaging": pick(form.packaging, PACKAGING, rnd),
+            "pose": pick(form.pose, POSES, rnd),
+            "finish": pick(form.finish, FINISHES, rnd),
             "season": pick(form.season, SEASONS, rnd)})
         state: dict[str, Any] = {"figure_form": form.model_dump(), "figure_backdrop": rnd.choice(BACKDROPS)}
         if photos:
             state[state_key(CHALLENGE)] = await save_photos(ctx, CHALLENGE, photos)
         yield Event(message=f"Sculpting '{form.figure_name}' in a {form.packaging}"
+                            + f", {form.pose} pose, {form.finish} finish"
                             + (", modelled on your photo" if "star" in photos else "")
-                            + (", with your object as an accessory" if "accessory" in photos else "")
+                            + (", with a sidekick figure" if "sidekick" in photos else "")
+                            + (", with your objects as accessories" if {"accessory", "accessory_2"} & set(photos) else "")
                             + ". Making 1 image (about 3 cents).", state=state)
         yield Event(route="ok", output=json.dumps({**form.model_dump(), "has_photo_star": "star" in photos,
                                                     "has_photo_accessory": "accessory" in photos,
+                                                    "has_photo_accessory_2": "accessory_2" in photos,
+                                                    "has_photo_sidekick": "sidekick" in photos,
+                                                    "pose_detail": POSES.get(form.pose, form.pose),
                                                     "season_detail": SEASONS.get(form.season, form.season)}))
 
     designer = make_agent(
@@ -121,14 +162,17 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "You are Jingle, lead toy designer for a sports brand's holiday collectibles line. From "
             "the form (JSON in the user message) design the action figure: 'figure' describes, in "
             "two or three concrete sentences, the figure's outfit (sporty winter kit in bold "
-            "colours, sneakers, one festive accessory like a knitted hat) and a heroic, slightly "
-            "funny pose that suits the job. If has_photo_star is true, the figure is modelled on "
+            "colours, sneakers, one festive accessory like a knitted hat) and its pose, which is "
+            "pose_detail. If 'flair' is given, it is the person's own outfit and signature "
+            "touches: build the look around it and keep every detail they asked for. If "
+            "has_photo_sidekick is true, mention the companion figure in one short phrase. If has_photo_star is true, the figure is modelled on "
             "an attached photo: describe outfit and pose only, never body, age or other personal "
             "traits. 'accessories' are exactly three small props for the tray: use the user's "
             "accessories if given, otherwise invent ones that joke kindly about the job plus one "
             "sporty one (a tiny sneaker, a mini trophy, a whistle). If has_photo_accessory is "
-            "true, the first accessory is 'the object from the photo, as a tiny toy'. 'box_colours': two or three "
-            "bold colour names. No brand names anywhere."
+            "true, the first accessory is 'the object from the photo, as a tiny toy', and if "
+            "has_photo_accessory_2 is true, so is the second. 'box_colours': use the form's "
+            "box_colours if given, otherwise two or three bold colour names. No brand names anywhere."
         ),
     )
     writer = make_agent(
@@ -137,7 +181,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "You are Tinsel, the toy-box copywriter. From the form (JSON in the user message) "
             "write: 'series', a short line-up name like 'Holiday Heroes Series 1' (at most 4 "
             "words); 'slogan', a punchy starburst line of at most 4 words that jokes about the job "
-            "(like 'Now with turbo inbox!'); 'blurb', two short back-of-box sentences about this "
+            "(like 'Now with turbo inbox!'), or the form's slogan word for word if one is given; 'blurb', two short back-of-box sentences about this "
             "figure's festive powers. Warm, funny, never about appearance."
         ),
     )
@@ -148,6 +192,11 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         spec = as_model(node_input[f"{p}_figure_designer"], FigureSpec)
         copy = as_model(node_input[f"{p}_box_copywriter"], BoxCopy)
         form = ctx.state["figure_form"]
+        # Your words and colours win over the writers' (models sometimes polish them).
+        if form.get("slogan"):
+            copy = copy.model_copy(update={"slogan": form["slogan"]})
+        if form.get("box_colours"):
+            spec = spec.model_copy(update={"box_colours": form["box_colours"][:3]})
         refs = await load_references(ctx, CHALLENGE, PHOTO_SLOTS)
         brief = CreativeBrief(
             title=form["figure_name"], description=copy.blurb[:350],
@@ -155,7 +204,10 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                                        ctx.state["figure_backdrop"], form["season"],
                                        has(ctx.state, CHALLENGE, "star"),
                                        refs.index_of("The STAR") or 1,
-                                       refs.index_of("The ACCESSORY")),
+                                       refs.index_of("The ACCESSORY"),
+                                       pose=form.get("pose", ""), finish=form.get("finish", ""),
+                                       sidekick_image=refs.index_of("The SIDEKICK"),
+                                       accessory2_image=refs.index_of("The SECOND ACCESSORY")),
             color_palette=spec.box_colours[:8], visual_style="toy photography", aspect_ratio="4:5")
         try:
             art = await generate_artwork(ctx, brief, slot="figure", challenge_id=CHALLENGE,
