@@ -1,0 +1,44 @@
+{
+ "holiday_comic": {
+  "run": "demos/holiday_comic/run.json",
+  "cover": "demos/holiday_comic/comic-page.jpg",
+  "title": "Secret Sneaker Exchange",
+  "art": "demos/holiday_comic/comic.jpg"
+ },
+ "action_figure": {
+  "run": "demos/action_figure/run.json",
+  "cover": "demos/action_figure/figure-card.jpg",
+  "title": "Captain Cocoa",
+  "art": "demos/action_figure/figure.jpg"
+ },
+ "holiday_legends": {
+  "run": "demos/holiday_legends/run.json",
+  "cover": "demos/holiday_legends/card.jpg",
+  "title": "Comet Kowalski",
+  "art": "demos/holiday_legends/portrait.jpg"
+ },
+ "sneaker_lab": {
+  "run": "demos/sneaker_lab/run.json",
+  "cover": "demos/sneaker_lab/poster.jpg",
+  "title": "Frozen Shift Speedcat",
+  "art": "demos/sneaker_lab/sneaker.jpg"
+ },
+ "ugly_sweater": {
+  "run": "demos/ugly_sweater/run.json",
+  "cover": "demos/ugly_sweater/card.jpg",
+  "title": "The Infinite Spreadsheet Spectacular",
+  "art": "demos/ugly_sweater/sweater.jpg"
+ },
+ "snow_globe": {
+  "run": "demos/snow_globe/run.json",
+  "cover": "demos/snow_globe/card.jpg",
+  "title": "The Winter Pitch",
+  "art": "demos/snow_globe/globe.jpg"
+ },
+ "multiverse": {
+  "run": "demos/multiverse/run.json",
+  "cover": "demos/multiverse/card.jpg",
+  "title": "Iced Speed Circuit",
+  "art": "demos/multiverse/hero.jpg"
+ }
+}

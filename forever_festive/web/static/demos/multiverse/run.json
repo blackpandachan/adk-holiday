@@ -1,0 +1,139 @@
+{
+ "id": "57184d0a-7a7c-4321-9764-191d3b33236e",
+ "workflow": "multiverse",
+ "session_id": "57184d0a-7a7c-4321-9764-191d3b33236e",
+ "form": {
+  "product_id": "rs-x",
+  "universe": "gingerbread",
+  "brief": "hero shot at the cookie castle gates"
+ },
+ "started": 1796196309.548347,
+ "status": "done",
+ "events": [
+  {
+   "seq": 0,
+   "kind": "message",
+   "t": 0.03,
+   "node": "intake",
+   "text": "Sending RS-X to gingerbread. Making 1 image (about 3 cents)."
+  },
+  {
+   "seq": 1,
+   "kind": "step",
+   "t": 0.04,
+   "node": "intake",
+   "who": "Workshop desk",
+   "what": "Reads your order and rolls any surprises",
+   "ms": 37,
+   "output": "{\n \"form\": {\n  \"product_id\": \"rs-x\",\n  \"universe\": \"gingerbread\",\n  \"style\": \"cinematic campaign photo\",\n  \"brief\": \"hero shot at the cookie castle gates\"\n },\n \"product\": {\n  \"product_id\": \"rs-x\",\n  \"name\": \"RS-X\",\n  \"category\": \"chunky running-inspired sneaker\",\n  \"silhouette_notes\": \"bulky layered upper, thick midsole, mesh and leather panels\",\n  \"reference_file\": \"rs-x.png\"\n },\n \"culture_direction\": \"80s and 90s running tech: a neon-lit indoor track, chunky retro gear, VHS-era colour, speed lines\"\n}"
+  },
+  {
+   "seq": 2,
+   "kind": "step",
+   "t": 2.26,
+   "node": "multiverse_director_gingerbread",
+   "who": "Jingle",
+   "what": "Creative director",
+   "ms": 2221,
+   "output": "{\n \"title\": \"Iced Speed Circuit\",\n \"description\": \"A high-energy, nostalgic campaign visual placing the RS-X sneaker in the heart of a gingerbread-engineered arena. The shoe features panels crafted from hardened gingerbread, frosted icing overlays, and a midsole carved from solid peppermint rock candy.\",\n \"image_prompt\": \"A hero image for a bold sports-brand holiday campaign: the RS-X sneaker is the primary subject, rendered with layers of gingerbread crust, thick white icing trim, and a candy-cane striped midsole. The shoe is mid-stride in a powerful motion blur, kicking up crystalline sugar dust like track grit. The setting is a neon-lit indoor track made of dark chocolate bricks with sharp white icing lane lines that curve toward a gingerbread castle gate. A low-angle wide shot captures the shoe from the ground, emphasizing the chunky midsole proportions. Sharp stadium lights pierce the frame from above, casting crisp, long shadows on the floor against a deep black background. The image has a textured finish with fine grain and subtle scuffs on the icing-coated surfaces.\",\n \"color_palette\": [\n  \"#FF003C\",\n  \"#FFFFFF\",\n  \"#1A1A1A\",\n  \"#E8A87C\"\n ],\n \"visual_style\": \"High-contrast  \u2026"
+  },
+  {
+   "seq": 3,
+   "kind": "message",
+   "t": 25.37,
+   "node": "multiverse_make",
+   "text": "'Iced Speed Circuit' is ready."
+  },
+  {
+   "seq": 4,
+   "kind": "artifact",
+   "t": 25.37,
+   "node": "multiverse_make",
+   "filename": "hero.jpg",
+   "version": 0,
+   "file": "demos/multiverse/hero.jpg"
+  },
+  {
+   "seq": 5,
+   "kind": "artifact",
+   "t": 25.37,
+   "node": "multiverse_make",
+   "filename": "card.png",
+   "version": 0,
+   "file": "demos/multiverse/card.jpg"
+  },
+  {
+   "seq": 6,
+   "kind": "artifact",
+   "t": 25.37,
+   "node": "multiverse_make",
+   "filename": "push-in.gif",
+   "version": 0,
+   "file": "demos/multiverse/push-in.gif"
+  },
+  {
+   "seq": 7,
+   "kind": "step",
+   "t": 25.38,
+   "node": "multiverse_make",
+   "who": "Stitch",
+   "what": "Image artist",
+   "ms": 23117,
+   "output": "{\n \"creation_id\": \"57184d0a-7a7c-4321-9764-191d3b33236e\",\n \"challenge_id\": \"multiverse\",\n \"title\": \"Iced Speed Circuit\",\n \"description\": \"A high-energy, nostalgic campaign visual placing the RS-X sneaker in the heart of a gingerbread-engineered arena. The shoe features panels crafted from hardened gingerbread, frosted icing overlays, and a midsole carved from solid peppermint rock candy.\",\n \"artwork\": {\n  \"filename\": \"card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"push-in.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"hero.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"pass\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+  },
+  {
+   "seq": 8,
+   "kind": "result",
+   "t": 25.38,
+   "result": {
+    "creation_id": "57184d0a-7a7c-4321-9764-191d3b33236e",
+    "challenge_id": "multiverse",
+    "title": "Iced Speed Circuit",
+    "description": "A high-energy, nostalgic campaign visual placing the RS-X sneaker in the heart of a gingerbread-engineered arena. The shoe features panels crafted from hardened gingerbread, frosted icing overlays, and a midsole carved from solid peppermint rock candy.",
+    "artwork": {
+     "filename": "card.png",
+     "version": 0,
+     "mime_type": "image/png"
+    },
+    "extra_artifacts": [
+     {
+      "filename": "push-in.gif",
+      "version": 0,
+      "mime_type": "image/gif"
+     },
+     {
+      "filename": "hero.jpg",
+      "version": 0,
+      "mime_type": "image/jpeg"
+     }
+    ],
+    "review_status": "pass",
+    "image_operations_used": 1,
+    "fictional_label": "Fictional internal AI concept. Not a PUMA product."
+   },
+   "files": {
+    "card.png@0": "demos/multiverse/card.jpg",
+    "push-in.gif@0": "demos/multiverse/push-in.gif",
+    "hero.jpg@0": "demos/multiverse/hero.jpg"
+   }
+  },
+  {
+   "seq": 9,
+   "kind": "done",
+   "t": 25.39,
+   "spend": {
+    "images": 1,
+    "models": [
+     "gemini-nano-banana-2.1"
+    ],
+    "usd": 0.034,
+    "session_cap": {
+     "cap": 1.5,
+     "reserved": 0.0,
+     "spent": 0.0336
+    }
+   }
+  }
+ ],
+ "demo": true
+}

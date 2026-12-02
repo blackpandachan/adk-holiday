@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from ..review import catalog
 from ..styles import ART_STYLES, PALETTES, SEASONS
-from . import holiday_legends, multiverse, snow_globe, sneaker_lab, ugly_sweater
+from . import (action_figure, holiday_comic, holiday_legends, multiverse, snow_globe, sneaker_lab,
+               ugly_sweater)
 
 
 def _opts(d) -> list[str]:
@@ -120,6 +121,47 @@ WORKFLOWS = [
             {"name": "dedication", "label": "Dedication", "type": "text", "placeholder": "For the IT help desk"},
         ],
     },
+    {
+        "id": "action_figure", "module": action_figure,
+        "title": "Holiday Action Figure",
+        "tagline": "Collect them all. Batteries not included.",
+        "blurb": "Turn yourself, a teammate or your dog into a boxed collectible figure with three "
+                 "accessories about the job, a slogan starburst and a back-of-box story.",
+        "cost": "about 3 cents (1 image)",
+        "upload": "Attach a selfie, a pet or a toy to be the figure (stays on your machine).",
+        "patterns": ["Parallel fan-out: toy designer | box copywriter", "JoinNode",
+                     "Structured outputs into one prompt", "Text in image", "Optional multimodal input"],
+        "steps": ["In parallel: Jingle designs the figure and accessories, Tinsel writes the box",
+                  "Stitch photographs the boxed figure", "Bow prints the card and the unboxing GIF"],
+        "fields": [
+            {"name": "figure_name", "label": "Name on the box", "type": "text", "placeholder": "Leave empty for a surprise name"},
+            {"name": "job", "label": "Job or team", "type": "text", "placeholder": "IT help desk"},
+            {"name": "accessories", "label": "Accessories (up to 3, comma separated)", "type": "tags", "placeholder": "headset, cocoa mug, tiny sneakers"},
+            {"name": "packaging", "label": "Packaging", "type": "select", "options": _opts(action_figure.PACKAGING)},
+            {"name": "season", "label": "Holiday", "type": "select", "options": _opts(SEASONS)},
+        ],
+    },
+    {
+        "id": "holiday_comic", "module": holiday_comic,
+        "title": "Office Holiday Comic",
+        "tagline": "Four panels. One very long holiday party.",
+        "blurb": "A four-panel comic about your team's holidays: a cartoonist writes the script, "
+                 "an art director sets the look, and the model draws and letters the whole page.",
+        "cost": "about 3 cents (1 image)",
+        "upload": None,
+        "patterns": ["Parallel fan-out: writer | look director", "JoinNode",
+                     "Structured script into one deterministic prompt", "Text rendering",
+                     "Panel-by-panel GIF from one image"],
+        "steps": ["In parallel: Tinsel writes four panels, Jingle picks setting and palette",
+                  "Stitch draws and letters the 2x2 page", "Bow adds the masthead and the panel GIF"],
+        "fields": [
+            {"name": "department", "label": "Team", "type": "text", "placeholder": "Footwear design"},
+            {"name": "premise", "label": "Story", "type": "select", "options": _opts(holiday_comic.PREMISES)},
+            {"name": "style", "label": "Comic style", "type": "select", "options": _opts(holiday_comic.STYLES)},
+            {"name": "cast", "label": "Cast", "type": "text", "placeholder": "a sleepy designer, a very organised PM"},
+            {"name": "season", "label": "Holiday", "type": "select", "options": _opts(SEASONS)},
+        ],
+    },
 ]
 
 # 24 Days of AI: one preset per door. Kelby's original eight first, then more.
@@ -134,18 +176,18 @@ ADVENT = [
     (8, "Gingerbread storefront", "multiverse", {"universe": "gingerbread", "brief": "an entire storefront built of candy around the product"}),
     (9, "The Spreadsheet Elf", "holiday_legends", {"archetype": "spreadsheet elf", "department": "Finance"}),
     (10, "Cyberpunk Christmas", "multiverse", {"universe": "cyberpunk"}),
-    (11, "A sweater for the office dog", "ugly_sweater", {"wearer": "corgi"}),
+    (11, "Your team as a comic strip", "holiday_comic", {"premise": "secret santa chaos", "style": "sunday funnies"}),
     (12, "Lunar New Year drop", "sneaker_lab", {"theme": "lunar new year", "palette": "classic"}),
     (13, "Supply Chain Sorcerer", "holiday_legends", {"archetype": "supply chain sorcerer", "art_style": "comic book"}),
     (14, "Snow globe at the North Pole", "snow_globe", {"scene": "north pole"}),
-    (15, "Retro ski lodge sweater", "ugly_sweater", {"style": "chunky knit", "wearer": "yeti"}),
+    (15, "Boxed action figure", "action_figure", {"packaging": "80s retro"}),
     (16, "Underwater holidays", "multiverse", {"universe": "underwater"}),
     (17, "Pixel-art legend", "holiday_legends", {"art_style": "pixel art"}),
     (18, "A shoe in a snow globe", "sneaker_lab", {"scene": "snow globe", "palette": "frosted"}),
     (19, "16-bit holiday level", "multiverse", {"universe": "retro_game"}),
-    (20, "Claymation legend", "holiday_legends", {"art_style": "claymation"}),
+    (20, "Manga sprint review", "holiday_comic", {"premise": "santa's sprint review", "style": "manga"}),
     (21, "Winter solstice globe", "snow_globe", {"season": "winter solstice", "scene": "forest"}),
-    (22, "Toy workshop", "multiverse", {"universe": "toy_workshop"}),
+    (22, "Advent-box action figure", "action_figure", {"packaging": "advent edition", "accessories": ["cocoa mug", "tiny sneakers", "golden ticket"]}),
     (23, "Sequin sweater for a robot", "ugly_sweater", {"style": "sequins", "wearer": "robot"}),
     (24, "New Year's Eve ballroom", "multiverse", {"universe": "art_deco_new_year"}),
 ]

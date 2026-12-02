@@ -13,8 +13,9 @@ const h = (tag, attrs = {}, ...kids) => {
   return el;
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const FAST = new URLSearchParams(location.search).has("fast"); // ?fast: quick replays (screenshots)
 
-const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮" };
+const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮", action_figure: "🦸", holiday_comic: "💬" };
 const ELVES = { "Workshop desk": "📋", Jingle: "🎨", Stitch: "🖌️", Tinsel: "✍️", Frost: "🧊", Bow: "🎁", You: "🙋", Join: "🔗", Elf: "🧝", Spin: "🌀" };
 let INFO = null;
 let current = null; // { wf, runId, source, replay }
@@ -93,12 +94,13 @@ function coverOf(id) {
   const d = demoFor(id);
   return d?.cover || null;
 }
+const artOf = id => demoFor(id)?.art || coverOf(id);
 
 function renderShowcase() {
   const box = $("#showcase");
   const ids = INFO.workflows.map(w => w.id).filter(coverOf);
   if (!ids.length) { box.hidden = true; return; }
-  const order = ["holiday_legends", "sneaker_lab", "ugly_sweater", "snow_globe", "multiverse"].filter(i => ids.includes(i));
+  const order = ["holiday_legends", "action_figure", "sneaker_lab", "holiday_comic", "ugly_sweater", "snow_globe", "multiverse"].filter(i => ids.includes(i));
   box.replaceChildren(...order.slice(0, 3).map((id, i) => h("button", {
     class: `fan fan-${i}`, title: `Watch the ${wfById(id).title} demo`, onclick: () => playDemo(id) },
     h("img", { src: coverOf(id), alt: `${wfById(id).title} example`, loading: i ? "lazy" : "eager" }),
@@ -108,7 +110,7 @@ function renderShowcase() {
 function renderCards() {
   const box = $("#cards");
   INFO.workflows.forEach((wf, i) => {
-    const cover = coverOf(wf.id);
+    const cover = artOf(wf.id);
     const demo = demoFor(wf.id);
     box.append(h("article", { class: "card", style: `--i:${i}` },
       h("button", { class: "card-art", onclick: () => openWorkflow(wf.id), "aria-label": `Open ${wf.title}` },
@@ -432,12 +434,12 @@ async function replay(data, { push, banner, instant = false }) {
   let last = 0;
   for (const ev of data.events || []) {
     if (token !== replayToken) return;
-    if (!instant) await sleep(Math.min(1400, Math.max(250, (ev.t - last) * 120)));
+    if (!instant) await sleep(Math.min(1400, Math.max(250, (ev.t - last) * 120)) / (FAST ? 20 : 1));
     last = ev.t;
     if (token !== replayToken) return;
     if (ev.kind === "you") {
       const btn = $(`#ask-options [data-id="${CSS.escape(ev.text.trim())}"]`);
-      if (btn && !instant) { btn.classList.add("picked"); await sleep(900); }
+      if (btn && !instant) { btn.classList.add("picked"); await sleep(FAST ? 50 : 900); }
       $("#ask").hidden = true;
     }
     addEvent(ev);

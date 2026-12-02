@@ -1,0 +1,165 @@
+{
+ "id": "c2fe195f-7300-4eb7-ba96-ab275c2a1e88",
+ "workflow": "action_figure",
+ "session_id": "c2fe195f-7300-4eb7-ba96-ab275c2a1e88",
+ "form": {
+  "figure_name": "Captain Cocoa",
+  "job": "IT help desk",
+  "accessories": [
+   "headset",
+   "cocoa mug",
+   "tiny sneakers"
+  ],
+  "packaging": "collector box",
+  "season": "christmas"
+ },
+ "started": 1796195976.879567,
+ "status": "done",
+ "events": [
+  {
+   "seq": 0,
+   "kind": "message",
+   "t": 0.03,
+   "node": "intake",
+   "text": "Sculpting 'Captain Cocoa' in a collector box. Making 1 image (about 3 cents)."
+  },
+  {
+   "seq": 1,
+   "kind": "step",
+   "t": 0.03,
+   "node": "intake",
+   "who": "Workshop desk",
+   "what": "Reads your order and rolls any surprises",
+   "ms": 31,
+   "output": "{\"figure_name\": \"Captain Cocoa\", \"job\": \"IT help desk\", \"accessories\": [\"headset\", \"cocoa mug\", \"tiny sneakers\"], \"packaging\": \"collector box\", \"season\": \"christmas\", \"description\": \"\", \"has_photo_star\": false, \"season_detail\": \"Christmas: evergreen trees, twinkling lights, wrapped gifts\"}"
+  },
+  {
+   "seq": 2,
+   "kind": "step",
+   "t": 1.48,
+   "node": "action_figure_box_copywriter",
+   "who": "Tinsel",
+   "what": "Copywriter",
+   "ms": 1450,
+   "output": "{\n \"series\": \"Holiday Help Desk Series\",\n \"slogan\": \"Have you tried rebooting?\",\n \"blurb\": \"Captain Cocoa fixes glitches faster than a sugar rush. He keeps servers running smooth while keeping his own mug perfectly warm.\"\n}"
+  },
+  {
+   "seq": 3,
+   "kind": "step",
+   "t": 1.75,
+   "node": "action_figure_figure_designer",
+   "who": "Jingle",
+   "what": "Toy designer",
+   "ms": 266,
+   "output": "{\n \"figure\": \"The figure wears a vibrant crimson thermal sports vest over a deep forest green long-sleeve base layer, paired with sleek high-top sneakers. They are posed heroically while balancing a precarious stack of server cables in one hand and pointing triumphantly toward a flickering holiday light display with the other.\",\n \"accessories\": [\n  \"headset\",\n  \"cocoa mug\",\n  \"tiny sneakers\"\n ],\n \"box_colours\": [\n  \"Emerald Green\",\n  \"Candy Apple Red\",\n  \"Bright White\"\n ]\n}"
+  },
+  {
+   "seq": 4,
+   "kind": "step",
+   "t": 1.78,
+   "node": "action_figure_join",
+   "who": "Join",
+   "what": "Waits for the parallel steps",
+   "ms": 33,
+   "output": "{\n \"action_figure_box_copywriter\": {\n  \"series\": \"Holiday Help Desk Series\",\n  \"slogan\": \"Have you tried rebooting?\",\n  \"blurb\": \"Captain Cocoa fixes glitches faster than a sugar rush. He keeps servers running smooth while keeping his own mug perfectly warm.\"\n },\n \"action_figure_figure_designer\": {\n  \"figure\": \"The figure wears a vibrant crimson thermal sports vest over a deep forest green long-sleeve base layer, paired with sleek high-top sneakers. They are posed heroically while balancing a precarious stack of server cables in one hand and pointing triumphantly toward a flickering holiday light display with the other.\",\n  \"accessories\": [\n   \"headset\",\n   \"cocoa mug\",\n   \"tiny sneakers\"\n  ],\n  \"box_colours\": [\n   \"Emerald Green\",\n   \"Candy Apple Red\",\n   \"Bright White\"\n  ]\n }\n}"
+  },
+  {
+   "seq": 5,
+   "kind": "message",
+   "t": 22.33,
+   "node": "action_figure_make",
+   "text": "'Captain Cocoa' is boxed and ready for the shelf."
+  },
+  {
+   "seq": 6,
+   "kind": "artifact",
+   "t": 22.33,
+   "node": "action_figure_make",
+   "filename": "figure.jpg",
+   "version": 0,
+   "file": "demos/action_figure/figure.jpg"
+  },
+  {
+   "seq": 7,
+   "kind": "artifact",
+   "t": 22.33,
+   "node": "action_figure_make",
+   "filename": "figure-card.png",
+   "version": 0,
+   "file": "demos/action_figure/figure-card.jpg"
+  },
+  {
+   "seq": 8,
+   "kind": "artifact",
+   "t": 22.33,
+   "node": "action_figure_make",
+   "filename": "unboxing.gif",
+   "version": 0,
+   "file": "demos/action_figure/unboxing.gif"
+  },
+  {
+   "seq": 9,
+   "kind": "step",
+   "t": 22.34,
+   "node": "action_figure_make",
+   "who": "Stitch",
+   "what": "Image artist",
+   "ms": 20553,
+   "output": "{\n \"creation_id\": \"c2fe195f-7300-4eb7-ba96-ab275c2a1e88\",\n \"challenge_id\": \"action_figure\",\n \"title\": \"Captain Cocoa\",\n \"description\": \"Have you tried rebooting? Captain Cocoa fixes glitches faster than a sugar rush. He keeps servers running smooth while keeping his own mug perfectly warm. Accessories: headset, cocoa mug, tiny sneakers.\",\n \"artwork\": {\n  \"filename\": \"figure-card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"unboxing.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"figure.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+  },
+  {
+   "seq": 10,
+   "kind": "result",
+   "t": 22.34,
+   "result": {
+    "creation_id": "c2fe195f-7300-4eb7-ba96-ab275c2a1e88",
+    "challenge_id": "action_figure",
+    "title": "Captain Cocoa",
+    "description": "Have you tried rebooting? Captain Cocoa fixes glitches faster than a sugar rush. He keeps servers running smooth while keeping his own mug perfectly warm. Accessories: headset, cocoa mug, tiny sneakers.",
+    "artwork": {
+     "filename": "figure-card.png",
+     "version": 0,
+     "mime_type": "image/png"
+    },
+    "extra_artifacts": [
+     {
+      "filename": "unboxing.gif",
+      "version": 0,
+      "mime_type": "image/gif"
+     },
+     {
+      "filename": "figure.jpg",
+      "version": 0,
+      "mime_type": "image/jpeg"
+     }
+    ],
+    "review_status": "not_reviewed",
+    "image_operations_used": 1,
+    "fictional_label": "Fictional internal AI concept. Not a PUMA product."
+   },
+   "files": {
+    "figure-card.png@0": "demos/action_figure/figure-card.jpg",
+    "unboxing.gif@0": "demos/action_figure/unboxing.gif",
+    "figure.jpg@0": "demos/action_figure/figure.jpg"
+   }
+  },
+  {
+   "seq": 11,
+   "kind": "done",
+   "t": 22.35,
+   "spend": {
+    "images": 1,
+    "models": [
+     "gemini-nano-banana-2.1"
+    ],
+    "usd": 0.034,
+    "session_cap": {
+     "cap": 1.5,
+     "reserved": 0.0,
+     "spent": 0.0672
+    }
+   }
+  }
+ ],
+ "demo": true
+}

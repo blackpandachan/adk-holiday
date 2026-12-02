@@ -80,11 +80,11 @@ def _campaign_mark(canvas: Image.Image, xy: tuple[int, int], font, colour=WHITE)
     """Draw 'PUMA' (the wordmark when available) + 'NORTH POLE'; returns the width used."""
     x, y = xy
     d = ImageDraw.Draw(canvas)
-    logo = _logo(max(8, int(font.size * 1.05)))
+    logo = _logo(max(8, int(font.size * 0.8)))
     if logo is None:
         return _tracked(d, xy, CAMPAIGN, font, colour, 0.14)
-    canvas.alpha_composite(logo, (x, y - int(font.size * 0.02))) if canvas.mode == "RGBA" \
-        else canvas.paste(logo, (x, y - int(font.size * 0.02)), logo)
+    top = y + int(font.size * 0.16)  # sit on the label's cap height
+    canvas.alpha_composite(logo, (x, top)) if canvas.mode == "RGBA" else canvas.paste(logo, (x, top), logo)
     gap = int(font.size * 0.7)
     w = _tracked(d, (x + logo.width + gap, y), "NORTH POLE", font, colour, 0.14)
     return logo.width + gap + w
@@ -451,3 +451,53 @@ def render_poster(hero: bytes, thumbs: list[tuple[str, bytes]], *, title: str, t
              (150, 150, 156), 0.12)
     d.rectangle((0, 0, width - 1, height - 1), outline=RED, width=6)
     return _png(poster)
+
+
+def render_page(art: bytes, *, title: str, subtitle: str = "", kicker: str = "",
+                footer: str = "", accent=RED, width: int = 1080) -> bytes:
+    """A masthead page for art that must not be cropped (a comic page, a boxed toy):
+    black header with the campaign mark and a slanted title, the art whole, a thin footer."""
+    title, subtitle, kicker, footer = map(safe_text, (title, subtitle, kicker, footer))
+    pad = int(width * 0.05)
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    head_f, head_lines = _headline(probe, title.upper(), width - 2 * pad, int(width * 0.11), int(width * 0.06))
+    head_lh = int(head_f.size * 0.98)
+    kf = _face("label", int(width * 0.024))
+    sf = _face("label_italic", int(width * 0.032))
+    sub_lines = _wrap(probe, subtitle.upper(), sf, width - 2 * pad - int(width * 0.08), 2) if subtitle else []
+    header_h = pad + int(kf.size * 2.2) + head_lh * len(head_lines) + int(sf.size * 1.2) * len(sub_lines) + int(pad * 0.6)
+    img = Image.open(io.BytesIO(art)).convert("RGB")
+    art_w = width - 2 * int(pad * 0.5)
+    art_h = int(img.height * art_w / img.width)
+    foot_h = int(width * 0.07)
+    height = header_h + art_h + foot_h
+
+    page = Image.new("RGBA", (width, height), INK + (255,))
+    d = ImageDraw.Draw(page)
+    kw = _campaign_mark(page, (pad, pad), kf)
+    if kicker:
+        sx = pad + kw + int(kf.size * 0.6)
+        _slash(d, sx, pad + int(kf.size * 0.2), int(kf.size * 0.9), int(kf.size * 0.75), accent)
+        _tracked(d, (sx + int(kf.size * 1.5), pad), kicker.upper(), kf, WHITE, 0.16)
+    no = _collector_no(title)
+    _tracked(d, (width - pad - _tracked_len(d, no, kf, 0.16), pad), no, kf, WHITE, 0.16)
+    y = pad + int(kf.size * 2.0)
+    for ln in head_lines:
+        page.alpha_composite(_slanted_text(ln, head_f, WHITE, shadow=False), (pad - 12, y - 12))
+        y += head_lh
+    d = ImageDraw.Draw(page)
+    if sub_lines:
+        _slash(d, pad, y + int(sf.size * 0.25), int(width * 0.05), int(sf.size * 0.7), accent)
+        for ln in sub_lines:
+            d.text((pad + int(width * 0.075), y), ln, font=sf, fill=WHITE)
+            y += int(sf.size * 1.2)
+    ax = (width - art_w) // 2
+    page.paste(img.resize((art_w, art_h), Image.LANCZOS), (ax, header_h))
+    ff = _face("label", int(width * 0.018))
+    fy = header_h + art_h + int(foot_h * 0.32)
+    _tracked(d, (pad, fy), FICTIONAL_LABEL, ff, (150, 150, 156), 0.12)
+    if footer:
+        footer = _fit_tracked(d, footer.upper(), ff, width // 2, 0.12)
+        _tracked(d, (width - pad - _tracked_len(d, footer, ff, 0.12), fy), footer, ff, (150, 150, 156), 0.12)
+    d.rectangle((0, 0, width - 1, height - 1), outline=accent, width=6)
+    return _png(page)

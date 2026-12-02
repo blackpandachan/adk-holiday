@@ -56,6 +56,8 @@ def adk_web_command() -> str:
 # Friendly elf names for node roles (matched on the node-name suffix).
 ROLES = [
     ("intake", "Workshop desk", "Reads your order and rolls any surprises"),
+    ("look_director", "Jingle", "Look director"),
+    ("figure_designer", "Jingle", "Toy designer"),
     ("director", "Jingle", "Creative director"),
     ("designer", "Jingle", "Designer"),
     ("character", "Jingle", "Character designer"),
@@ -63,10 +65,12 @@ ROLES = [
     ("scene_designer", "Stitch", "Set designer"),
     ("portrait", "Stitch", "Image artist"),
     ("make", "Stitch", "Image artist"),
+    ("draw", "Stitch", "Comic artist"),
     ("colorway", "Stitch", "Colorway artist"),
     ("stats", "Tinsel", "Statistician"),
     ("lore", "Tinsel", "Storyteller"),
     ("copywriter", "Tinsel", "Copywriter"),
+    ("writer", "Tinsel", "Cartoonist"),
     ("poet", "Tinsel", "Plaque poet"),
     ("judge", "Frost", "Head judge"),
     ("check", "Frost", "Quality reviewer"),
