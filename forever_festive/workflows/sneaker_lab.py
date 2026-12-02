@@ -8,6 +8,7 @@ At most 2 paid images per run, disclosed up front.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from google.adk import Context, Event, Workflow
@@ -29,7 +30,6 @@ from ..photos import INSPIRATION, PRODUCT, extract_photos, load_references, save
 from .common import (ModelFor, as_model, default_model_for,
                      make_agent, parse_form, uploaded_product)
 
-DEFAULT_PRODUCT = "suede-classic"
 
 MATERIAL_DECK = ["crushed velvet", "faux fur trim", "knitted wool", "metallic leather",
                  "candy-cane striped suede", "glitter TPU", "quilted puffer nylon", "cork and felt",
@@ -62,6 +62,12 @@ class CampaignCopy(LlmOutput):
     tagline: str = Field(max_length=90)
     launch_copy: str = Field(max_length=300)
     drop_date: str = Field(max_length=40)
+
+    @field_validator("drop_date")
+    @classmethod
+    def _no_year(cls, v: str) -> str:
+        """A fictional drop has no year: models like to date it in the past (seen live: 2025)."""
+        return re.sub(r",?\s*(19|20)\d\d\b", "", v).strip() or v
 
 
 class SneakerForm(BaseModel):
@@ -110,8 +116,9 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         if "product" in photos and form.product_id is None:
             state["sneaker_upload"] = saved["product"]
             form = form.model_copy(update={"product_id": "upload"})
-        elif form.product_id is None:
-            form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
+        elif form.product_id is None:  # Surprise me: any catalog product, seeded per run
+            form = form.model_copy(update={
+                "product_id": rng_for(ctx.session.id, "sneaker-product").choice(sorted(catalog()))})
         rnd = rng_for(ctx.session.id, "sneaker")
         palette = form.palette
         if isinstance(palette, str):
@@ -276,7 +283,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "fictional limited-edition holiday sneaker concept; keep its name exactly as given. "
             "Write a tagline (up to eight words) in the spirit of 'Even Santa needs a "
             "performance upgrade', two sentences of tongue-in-cheek launch copy, and a fictional "
-            "'drop date' on a holiday. It is a fictional concept: never claim it is for sale."
+            "'drop date' on a holiday, written as a day and month only (no year, so it never "
+            "lands in the past). It is a fictional concept: never claim it is for sale."
         ),
     )
     campaign_join = JoinNode(name=f"{p}_campaign_join")

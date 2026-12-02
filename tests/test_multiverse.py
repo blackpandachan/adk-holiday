@@ -33,7 +33,7 @@ async def test_invalid_universe_rejected_without_llm():
 
 async def test_reference_image_is_sent_when_catalog_has_it(tmp_path, monkeypatch):
     from forever_festive.images import tiny_png
-    (tmp_path / "rs-x.png").write_bytes(tiny_png("ref"))
+    (tmp_path / "rs-x.jpg").write_bytes(tiny_png("ref"))
     monkeypatch.setenv("FESTIVE_CATALOG_DIR", str(tmp_path))
     svc = install_services()
     svc.reviewer = FakeReviewer()

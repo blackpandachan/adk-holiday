@@ -30,6 +30,7 @@ from google.genai import types
 
 from ..auth import configure_auth
 from ..outputs import local_path, output_root
+from ..review import catalog, catalog_image
 from ..services import get_services
 from ..settings import IMAGE_PRICE_USD
 from ..workflows.registry import WORKFLOWS, builder, public_registry
@@ -367,6 +368,14 @@ def create_app(model_for=None, persist: bool | None = None) -> FastAPI:
                 "budget": shop.services.ledger.budget(), "cap_usd": s.event_budget_usd,
                 "output_dir": str(output_root()), "demos": list_demos(),
                 "adk_web": adk_web_command(), "adk_dev_ui": ADK_DEV_UI}
+
+    @app.get("/api/catalog/{product_id}/image")
+    async def catalog_packshot(product_id: str):
+        product = catalog().get(product_id)
+        path = catalog_image(product) if product else None
+        if path is None:
+            raise HTTPException(404, "no reference image for that product")
+        return FileResponse(path, headers={"Cache-Control": "public, max-age=86400"})
 
     @app.get("/api/graph/{workflow_id}")
     async def graph(workflow_id: str):

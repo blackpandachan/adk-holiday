@@ -170,8 +170,16 @@ function fieldInput(f, value) {
   if (f.type === "select") {
     input = h("select", { id, name: f.name },
       f.options.map(o => h("option", { value: o, selected: o === v || (v === "" && o === f.options[0]) },
-        o === "" ? "Surprise me" : o === "surprise" ? "🎲 Surprise me" : o)));
+        o === "" ? "Surprise me" : o === "surprise" ? "🎲 Surprise me" : f.labels?.[o] || o)));
     if (v && !f.options.includes(v)) input.append(h("option", { value: v, selected: true }, v));
+    if (f.preview === "product") {
+      const label = h("label", { class: "field", for: id }, h("span", { class: "label" }, f.label, tip(hintFor(f.name))), input);
+      const card = h("div", { class: "product-peek" });
+      const show = () => card.replaceChildren(...productPeek(input.value));
+      input.addEventListener("change", show);
+      show();
+      return h("div", { class: "field" }, label, card);
+    }
   } else if (f.type === "textarea") {
     input = h("textarea", { id, name: f.name, placeholder: f.placeholder || "", maxlength: 500 });
     input.value = Array.isArray(v) ? v.join(", ") : v;
@@ -184,6 +192,22 @@ function fieldInput(f, value) {
     input = h("input", { id, name: f.name, type: "text", placeholder: f.placeholder || "", value: Array.isArray(v) ? v.join(", ") : v, maxlength: 120 });
   }
   return h("label", { class: "field", for: id }, h("span", { class: "label" }, f.label, tip(hintFor(f.name))), input);
+}
+
+// The chosen catalog product's real packshot, so people see what Stitch designs on.
+function productPeek(pid) {
+  const all = INFO?.products || [];
+  const p = all.find(x => x.id === pid);
+  if (!p) {
+    const strip = all.filter(x => x.image).slice(0, 6);
+    return [h("div", { class: "peek-strip", "aria-hidden": "true" },
+      strip.map(x => h("img", { src: x.image, alt: "", loading: "lazy" }))),
+      h("small", {}, `Surprise me picks one of ${all.length} real PUMA products.`)];
+  }
+  return [p.image ? h("img", { src: p.image, alt: `${p.name} reference packshot`, loading: "lazy" }) : "",
+    h("div", {}, h("b", {}, p.name), h("small", {}, p.category),
+      p.colorway ? h("small", {}, `As sold: ${p.colorway}`) : "",
+      p.source_url ? h("a", { href: p.source_url, target: "_blank", rel: "noopener" }, "View on puma.com") : "")];
 }
 
 // ---------- hover help (hint text lives in help.js) ----------
