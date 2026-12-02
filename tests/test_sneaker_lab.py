@@ -98,3 +98,11 @@ async def test_campaign_can_be_turned_off():
     svc, h = setup([review("pass")])
     result = final_output(await h.start('{"product_id": "palermo", "campaign": false}'))
     assert result["artwork"]["filename"] == "card.png" and len(svc.images.calls) == 1
+
+
+def test_drop_date_never_carries_a_year():
+    # Seen live: the copywriter dated a December 2026 drop "January 1st, 2025".
+    from forever_festive.workflows.sneaker_lab import CampaignCopy
+
+    for raw, want in [("January 1st, 2025", "January 1st"), ("Dec 24 2026", "Dec 24"), ("Christmas Eve", "Christmas Eve")]:
+        assert CampaignCopy(tagline="t", launch_copy="c", drop_date=raw).drop_date == want
