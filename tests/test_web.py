@@ -40,7 +40,8 @@ def test_info_lists_workflows_and_24_doors(client_for):
     with client_for(SchemaLlm(calls=[], answers={})) as c:
         info = c.get("/api/info").json()
         assert {w["id"] for w in info["workflows"]} == {
-            "sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater", "snow_globe"}
+            "sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater", "snow_globe",
+            "card_pack", "snowball_showdown"}
         assert [d["day"] for d in info["advent"]] == list(range(1, 25))
         assert c.get("/").status_code == 200 and "North Pole Workshop" in c.get("/").text
 

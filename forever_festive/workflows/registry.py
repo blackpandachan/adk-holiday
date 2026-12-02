@@ -7,7 +7,9 @@ from __future__ import annotations
 
 from ..review import catalog
 from ..styles import ART_STYLES, PALETTES, SEASONS
-from . import holiday_legends, multiverse, snow_globe, sneaker_lab, ugly_sweater
+from ..cards.bosses import BOSSES
+from . import (card_pack, holiday_legends, multiverse, snow_globe, sneaker_lab, snowball_showdown,
+               ugly_sweater)
 
 
 def _opts(d) -> list[str]:
@@ -120,6 +122,50 @@ WORKFLOWS = [
             {"name": "dedication", "label": "Dedication", "type": "text", "placeholder": "For the IT help desk"},
         ],
     },
+    {
+        "id": "card_pack", "module": card_pack,
+        "title": "Card Pack",
+        "tagline": "Rip it open. Pray for Mythic.",
+        "blurb": "Open a pack of three Holiday Legends cards straight into your binder: rolled "
+                 "rarities (the third is always Rare or better), four rival houses and a flip "
+                 "reveal GIF. One daily pack, or boosters any time.",
+        "cost": "about 10 cents (3 images)",
+        "upload": None,
+        "page": "cards.html#packs",
+        "patterns": ["Deterministic rolls before any model call", "One structured call writes 3 cards",
+                     "Parallel fan-out: 3 portraits", "JoinNode", "Local state: your binder"],
+        "steps": ["The workshop desk rolls rarities, houses and archetypes", "Jingle writes all three "
+                  "cards in one call", "In parallel: Stitch paints three portraits",
+                  "Bow prints the cards, seals the card files and animates the pack"],
+        "fields": [
+            {"name": "pack", "label": "Pack", "type": "select", "options": ["daily", "booster"]},
+            {"name": "collector", "label": "Collector name", "type": "text", "placeholder": "Your name for the binder"},
+            {"name": "department", "label": "Department", "type": "text", "placeholder": "Finance"},
+            {"name": "art_style", "label": "Art style", "type": "select", "options": _opts(ART_STYLES)},
+            {"name": "season", "label": "Holiday", "type": "select", "options": _opts(SEASONS)},
+        ],
+    },
+    {
+        "id": "snowball_showdown", "module": snowball_showdown,
+        "title": "Snowball Showdown",
+        "tagline": "Best of three. Bring mittens.",
+        "blurb": "Battle a card from your binder against a North Pole Boss or a coworker's traded "
+                 "card. You call the stats, the rival's AI coach calls back, Frost commentates, "
+                 "and you get a replay GIF. No images, so it costs well under a cent.",
+        "cost": "well under 1 cent (text only)",
+        "upload": "Attach a card file (PNG from a binder) to play with that card.",
+        "page": "cards.html#showdown",
+        "patterns": ["Graph loop: a routed back-edge per round", "Human-in-the-loop RequestInput each round",
+                     "Agent opponent with structured output", "Deterministic, seeded rules",
+                     "Free local replay GIF"],
+        "steps": ["The desk deals both cards and the house edge", "Each round: you call a stat, or "
+                  "the rival coach does", "Plain Python resolves the round", "Frost commentates",
+                  "Scoreboard loops back or ends", "Bow renders the replay and updates your record"],
+        "fields": [
+            {"name": "card_id", "label": "Your card id (empty: your strongest)", "type": "text", "placeholder": ""},
+            {"name": "opponent", "label": "Opponent", "type": "select", "options": ["random", *BOSSES]},
+        ],
+    },
 ]
 
 # 24 Days of AI: one preset per door. Kelby's original eight first, then more.
@@ -140,10 +186,10 @@ ADVENT = [
     (14, "Snow globe at the North Pole", "snow_globe", {"scene": "north pole"}),
     (15, "Retro ski lodge sweater", "ugly_sweater", {"style": "chunky knit", "wearer": "yeti"}),
     (16, "Underwater holidays", "multiverse", {"universe": "underwater"}),
-    (17, "Pixel-art legend", "holiday_legends", {"art_style": "pixel art"}),
+    (17, "Open a pixel-art card pack", "card_pack", {"pack": "booster", "art_style": "pixel art"}),
     (18, "A shoe in a snow globe", "sneaker_lab", {"scene": "snow globe", "palette": "frosted"}),
     (19, "16-bit holiday level", "multiverse", {"universe": "retro_game"}),
-    (20, "Claymation legend", "holiday_legends", {"art_style": "claymation"}),
+    (20, "Snowball fight with Krampus", "snowball_showdown", {"opponent": "krampus"}),
     (21, "Winter solstice globe", "snow_globe", {"season": "winter solstice", "scene": "forest"}),
     (22, "Toy workshop", "multiverse", {"universe": "toy_workshop"}),
     (23, "Sequin sweater for a robot", "ugly_sweater", {"style": "sequins", "wearer": "robot"}),

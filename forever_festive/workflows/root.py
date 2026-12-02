@@ -12,7 +12,8 @@ from typing import Any
 from google.adk import Event, Workflow
 from google.genai import types
 
-from . import holiday_legends, multiverse, snow_globe, sneaker_lab, ugly_sweater
+from . import (card_pack, holiday_legends, multiverse, snow_globe, sneaker_lab, snowball_showdown,
+               ugly_sweater)
 from .common import ModelFor, default_model_for
 
 BUILDERS = {
@@ -21,6 +22,8 @@ BUILDERS = {
     "multiverse": multiverse.build,
     "ugly_sweater": ugly_sweater.build,
     "snow_globe": snow_globe.build,
+    "card_pack": card_pack.build,
+    "snowball_showdown": snowball_showdown.build,
 }
 
 

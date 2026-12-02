@@ -36,6 +36,8 @@ DEFAULT_IMAGE_MODEL_BY_CHALLENGE = {
     "holiday_legends": NANO_BANANA_2_1,
     "ugly_sweater": NANO_BANANA_2_1,
     "snow_globe": NANO_BANANA_2_1,
+    "card_pack": NANO_BANANA_2_1,
+    "snowball_showdown": NANO_BANANA_2_1,
 }
 
 
