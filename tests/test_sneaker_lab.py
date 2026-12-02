@@ -81,8 +81,9 @@ async def test_campaign_adds_two_colorways_copy_and_poster():
     cw = [c for c in svc.images.calls if "colorway" in c["operation_key"]]
     assert len(cw) == 2 and all(c["n_refs"] == 1 for c in cw)
     spin = [c for c in svc.images.calls if "spin-sheet" in c["operation_key"]]
-    assert len(spin) == 1 and spin[0]["n_refs"] == 1 and spin[0]["aspect_ratio"] == "16:9"
+    assert len(spin) == 1 and spin[0]["n_refs"] == 1 and spin[0]["aspect_ratio"] == "4:3"
     assert result["extra_artifacts"][0]["filename"] == "spin.gif"
+    assert "colorways.gif" in [x["filename"] for x in result["extra_artifacts"]]
     assert result["image_operations_used"] == 4
 
 

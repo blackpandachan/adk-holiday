@@ -41,6 +41,7 @@ async def test_valid_pick_resumes_once_and_spends_one_credit():
     events = await h.resume(interrupt_id, inv, {"concept_id": "b"})
     result = final_output(events)
     assert result and result["challenge_id"] == "ugly_sweater"
+    assert result["extra_artifacts"][0]["filename"] == "score-stamp.gif"
     assert len(svc.images.calls) == 1
     assert svc.ledger.wallet("emp-1")["used"] == 1
 

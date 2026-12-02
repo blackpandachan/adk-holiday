@@ -15,7 +15,8 @@ from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..nodes.paid_image import FriendlyStop, generate_artwork
-from ..outputs import describe_saved, save_output
+from ..motion import push_in_gif
+from ..outputs import save_motion, describe_saved, save_output
 from ..nodes.product_review import review_artwork
 from ..render import ICE, CardSpec, render_card
 from ..review import Product, catalog, resolve_reference
@@ -153,12 +154,14 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             frame=ICE, kicker="Multiverse",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
+        hero_bytes = img.inline_data.data
+        motion = await save_motion(ctx, CHALLENGE, "push-in.gif", lambda: push_in_gif(hero_bytes))
         version = card.version
         result = CreationResult(
             creation_id=ctx.session.id, challenge_id=CHALLENGE, title=brief.title,
             description=brief.description,
             artwork=ArtifactReference(filename="card.png", version=version, mime_type="image/png"),
-            extra_artifacts=[art], review_status="pass" if passed else "private_draft",
+            extra_artifacts=[*motion, art], review_status="pass" if passed else "private_draft",
             image_operations_used=1,
         )
         yield Event(state={"multiverse_review": review.model_dump()},
