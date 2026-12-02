@@ -102,7 +102,12 @@ def pending_requests(events) -> list[tuple[str, str, dict]]:
 
 
 def final_output(events) -> Any:
-    outs = [e.output for e in events if getattr(e, "output", None) is not None]
+    """The CreationResult emitted in these events, if any.
+
+    A resumed run replays earlier node outputs first, so pick the result by shape.
+    """
+    outs = [e.output for e in events
+            if isinstance(getattr(e, "output", None), dict) and "creation_id" in e.output]
     return outs[-1] if outs else None
 
 
