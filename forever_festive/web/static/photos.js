@@ -52,7 +52,8 @@ function renderPhotoSlots(wf) {
   box.hidden = !slots.length;
   // Workflows with an upload but no photo slots (a card file for Snowball Showdown) keep the plain input.
   $("#photo").hidden = !!slots.length;
-  $("#upload-label").textContent = slots.length > 1 ? "Your photos (optional)" : "Your photo (optional)";
+  const label = slots.length > 1 ? "Your photos (optional)" : "Your photo (optional)";
+  $("#upload-label").replaceChildren(label, typeof tip === "function" ? tip(uiHint("photo")) : "");
 }
 
 function setPhoto(role, file) {

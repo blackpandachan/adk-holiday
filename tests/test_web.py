@@ -160,3 +160,18 @@ def test_photo_slots_are_sent_by_name_and_reach_the_model(client_for):
         bad = c.post("/api/runs", data={"workflow": "photo_booth"},
                      files=[("photo_nope", ("x.png", tiny_png("x"), "image/png"))])
         assert bad.status_code == 400
+
+
+def test_every_form_field_has_a_hover_tip(client_for):
+    """help.js must cover every field the web app shows, so no field appears without a ? tip."""
+    import re
+    from pathlib import Path
+    from tests.fakes import SchemaLlm
+    static = Path(__file__).resolve().parents[1] / "forever_festive" / "web" / "static"
+    keys = set(re.findall(r'^\s*"?([a-z_.]+)"?:\s*"', (static / "help.js").read_text(), re.M))
+    c = client_for(SchemaLlm(calls=[], answers={}))
+    missing = [f"{w['id']}.{f['name']}" for w in c.get("/api/info").json()["workflows"]
+               for f in w["fields"] if f["name"] not in keys and f"{w['id']}.{f['name']}" not in keys]
+    assert not missing, f"add hints to help.js for: {missing}"
+    page = c.get("/").text
+    assert 'id="tab-help"' in page and 'src="help.js"' in page

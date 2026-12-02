@@ -49,7 +49,8 @@ function route() {
   if (head === "demo" && a && wfById(a)) return playDemo(a, false);
   if (head === "run" && a && b) return openSaved(a, b, false);
   if (head === "tour") return startTour();
-  showTab(["advent", "gallery", "runs"].includes(head) ? head : "studio", false);
+  showTab(["advent", "gallery", "runs", "help"].includes(head) ? head : "studio", false);
+  if (head === "help" && a) document.getElementById(`faq-${a}`)?.setAttribute("open", "");
 }
 addEventListener("popstate", () => { endTour(); route(); });
 
@@ -83,6 +84,10 @@ async function boot() {
   $("#hero-demo").addEventListener("click", () => playDemo(pickHeroDemo()));
   $("#hero-tour").hidden = !firstDemo;
   $("#hero-tour").addEventListener("click", () => startTour());
+  $("#make").title = uiHint("make");
+  $("#demo").title = uiHint("demo");
+  $("#behind-tip").replaceWith(tip(uiHint("behind")));
+  $("#graph-tip").replaceWith(tip(uiHint("graph")));
   renderCards();
   renderAdvent();
   renderShowcase();
@@ -172,14 +177,26 @@ function fieldInput(f, value) {
     input.value = Array.isArray(v) ? v.join(", ") : v;
   } else if (f.type === "bool") {
     input = h("input", { id, name: f.name, type: "checkbox", checked: v === true || v === "true" });
-    return h("label", { class: "field check" }, input, h("span", {}, f.label));
+    return h("label", { class: "field check" }, input, h("span", {}, f.label), tip(hintFor(f.name)));
   } else if (f.type === "number") {
     input = h("input", { id, name: f.name, type: "number", min: f.min, max: f.max, value: v });
   } else {
     input = h("input", { id, name: f.name, type: "text", placeholder: f.placeholder || "", value: Array.isArray(v) ? v.join(", ") : v, maxlength: 120 });
   }
-  return h("label", { class: "field", for: id }, h("span", { class: "label" }, f.label), input);
+  return h("label", { class: "field", for: id }, h("span", { class: "label" }, f.label, tip(hintFor(f.name))), input);
 }
+
+// ---------- hover help (hint text lives in help.js) ----------
+function hintFor(name) {
+  const hints = typeof FIELD_HINTS === "undefined" ? {} : FIELD_HINTS;
+  return hints[`${current?.wf?.id}.${name}`] || hints[name] || "";
+}
+function tip(text) {
+  if (!text) return "";
+  return h("span", { class: "tip", tabindex: 0, role: "note", "aria-label": text, "data-tip": text,
+    onclick: e => e.preventDefault() }, "?");
+}
+const uiHint = key => (typeof UI_HINTS === "undefined" ? "" : UI_HINTS[key] || "");
 
 function openWorkflow(id, preset = {}, heading = null, push = true) {
   stopReplay();
@@ -331,6 +348,7 @@ function addEvent(ev) {
     case "done":
       document.body.dataset.run = "done";
       $$("#graph-svg .next").forEach(n => n.classList.remove("next"));
+      $(".graph-scroll")?.scrollTo({ left: 0, behavior: current.replay ? "auto" : "smooth" });
       $("#progress").style.setProperty("--p", 1);
       $("#spend").textContent = `Spent: ${ev.spend.images} image(s), about $${ev.spend.usd.toFixed(2)}`
         + (ev.spend.models.length ? ` on ${ev.spend.models.join(", ")}` : "") + ".";
@@ -533,7 +551,7 @@ function drawGraph(g) {
       const ax = a.x + GW, ay = a.y + GH / 2, bx = b.x, by = b.y + GH / 2, c = GX * 0.6;
       d = `M${ax},${ay} C${ax + c},${ay} ${bx - c},${by} ${bx},${by}`;
     }
-    const path = sv("path", { d, class: `gedge${e.back ? " back" : ""}`, "data-from": e.from, "data-to": e.to, "marker-end": "url(#arrow)" });
+    const path = sv("path", { d, class: `gedge${e.back ? " back" : ""}`, "data-from": e.from, "data-to": e.to, "data-route": e.route, "marker-end": "url(#arrow)" });
     if (e.route) path.append(sv("title", {}, `route: ${e.route}`));
     edges.append(path);
     const short = e.route && e.route.length <= 12 && fanout[e.from] <= 4 && e.route !== "ok";
@@ -572,10 +590,18 @@ function lightGraph(id) {
   if (node.classList.contains("done") && id === "__START__") return;
   node.classList.remove("next");
   node.classList.add("done");
-  $$(`#graph-svg .gedge[data-from="${CSS.escape(id)}"]`).forEach(e => {
+  // Light the edge we actually came in on (from a finished node).
+  $$(`#graph-svg .gedge[data-to="${CSS.escape(id)}"]`).forEach(e => {
+    if ($(`#graph-svg .gnode.done[data-id="${CSS.escape(e.dataset.from)}"]`)) e.classList.add("lit");
+  });
+  // Mark what runs next only where the graph is certain: a plain edge or a fan-out on one
+  // route. When the node picks between routes (pass / revise / blocked), wait to see which.
+  const out = $$(`#graph-svg .gedge[data-from="${CSS.escape(id)}"]`).filter(e => !e.classList.contains("back"));
+  const routes = new Set(out.map(e => e.dataset.route || ""));
+  if (routes.size <= 1) out.forEach(e => {
     e.classList.add("lit");
     const to = $(`#graph-svg .gnode[data-id="${CSS.escape(e.dataset.to)}"]`);
-    if (to && !to.classList.contains("done") && !e.classList.contains("back")) to.classList.add("next");
+    if (to && !to.classList.contains("done")) to.classList.add("next");
   });
   const box = $(".graph-scroll"), x = node.transform.baseVal[0]?.matrix.e || 0;
   if (box && (x < box.scrollLeft || x + GW > box.scrollLeft + box.clientWidth)) box.scrollTo({ left: Math.max(0, x - 60), behavior: "smooth" });
