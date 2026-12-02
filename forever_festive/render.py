@@ -106,3 +106,27 @@ def render_card(artwork: bytes, spec: CardSpec, width: int = 768) -> bytes:
     out = io.BytesIO()
     card.save(out, format="PNG")
     return out.getvalue()
+
+
+def placeholder_art(seed: str, size: int = 768) -> bytes:
+    """Locally drawn fallback art (no model call): festive gradient, snowflakes, monogram."""
+    import hashlib
+    import random
+
+    rnd = random.Random(hashlib.sha256(seed.encode()).digest())
+    img = Image.new("RGB", (size, size))
+    d = ImageDraw.Draw(img)
+    for y in range(size):  # red to charcoal vertical gradient
+        t = y / size
+        d.line([(0, y), (size, y)], fill=tuple(int(RED[i] * (1 - t) + CHARCOAL[i] * t) for i in range(3)))
+    for _ in range(60):
+        x, y, r = rnd.randrange(size), rnd.randrange(size), rnd.randrange(2, 7)
+        d.ellipse((x - r, y - r, x + r, y + r), fill=IVORY)
+    c = size // 2
+    d.ellipse((c - 170, c - 170, c + 170, c + 170), outline=GOLD, width=10)
+    initials = "".join(w[0] for w in seed.split()[:2]).upper() or "?"
+    f = _font(160, True)
+    d.text((c, c), initials, font=f, fill=GOLD, anchor="mm")
+    out = io.BytesIO()
+    img.save(out, format="PNG")
+    return out.getvalue()

@@ -77,3 +77,29 @@ def as_model(value: Any, model: type[T]) -> T:
     if isinstance(value, str):
         return model.model_validate_json(value)
     return model.model_validate(value)
+
+
+UPLOAD_MIME = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
+MAX_UPLOAD_BYTES = 7 * 1024 * 1024
+
+
+def extract_upload(raw: Any) -> types.Part | None:
+    """First attached image in the person's message (adk web lets you attach a file)."""
+    if not isinstance(raw, types.Content):
+        return None
+    for part in raw.parts or []:
+        blob = part.inline_data
+        if blob and blob.data and blob.mime_type in UPLOAD_MIME:
+            if len(blob.data) > MAX_UPLOAD_BYTES:
+                raise ValueError("The attached image is larger than 7 MB.")
+            return part
+    return None
+
+
+def uploaded_product():
+    """Stand-in catalog entry when the person brings their own reference photo."""
+    from ..review import Product
+
+    return Product(product_id="upload", name="Your product", category="product from your photo",
+                   silhouette_notes="match the product in the attached reference photo exactly: "
+                                    "shape, proportions, construction details")

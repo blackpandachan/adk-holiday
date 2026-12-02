@@ -16,20 +16,30 @@ from google.genai import types
 from ..images import AmbiguousImageOutcome, ImagePolicyBlock, ImageProviderError
 from ..ledger import QuotaExceeded
 from ..schemas.contracts import ArtifactReference, CreativeBrief
+from ..outputs import save_output
 from ..services import get_services
 from ..settings import IMAGE_PRICE_USD
 
 log = logging.getLogger(__name__)
 
+# Live runs showed stray captions, product lettering and Olympic-style rings. Text and approved
+# marks are drawn later by the renderer, so every image prompt ends with this guard.
+NO_MARKS = ("Do not include any text, letters, numbers, captions, watermarks, logos, brand marks, "
+            "trademarks or emblems (no sports-federation rings, no team crests) anywhere in the image.")
+
 _EXT_BY_MIME = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
 _MIME_BY_EXT = {v: k for k, v in _EXT_BY_MIME.items()}
 
 
-class NeedsReconciliation(Exception):
+class FriendlyStop(Exception):
+    """Base for errors whose message is safe and useful to show the person."""
+
+
+class NeedsReconciliation(FriendlyStop):
     """A previous attempt with this key may have been billed. An operator must decide."""
 
 
-class ImageNotGenerated(Exception):
+class ImageNotGenerated(FriendlyStop):
     """Raised with a user-safe message; the run fails without spending a credit."""
 
 
@@ -68,32 +78,50 @@ async def generate_artwork(
         return ArtifactReference(filename=op.artifact_filename, version=op.artifact_version,
                                  mime_type=_MIME_BY_EXT[op.artifact_filename.rsplit(".", 1)[-1]])
     if op.status in ("dispatched", "uncertain"):
-        raise NeedsReconciliation(f"operation {key} is {op.status}; not re-dispatching")
+        raise NeedsReconciliation(f"An earlier attempt at this image ({op.status}) may have been "
+                                  "charged, so it was not sent again.")
     if op.status in ("failed_no_charge", "failed_billable"):
         raise ImageNotGenerated(f"Image attempt {attempt} already failed ({op.status}).")
 
     svc.ledger.mark_dispatched(key)
     try:
         result = await svc.images.generate(
-            prompt=brief.image_prompt, aspect_ratio=brief.aspect_ratio, model=model,
+            prompt=f"{brief.image_prompt.strip()} {NO_MARKS}", aspect_ratio=brief.aspect_ratio, model=model,
             operation_key=key, references=references,
         )
     except ImagePolicyBlock as e:
         svc.ledger.billed_failure(key, f"policy_block: {e}")
-        raise ImageNotGenerated("The image request was blocked by the safety filter.") from e
+        raise ImageNotGenerated("The image request was blocked by the safety filter. Try a "
+                                "different description; no retry was attempted.") from e
     except ImageProviderError as e:
         (svc.ledger.billed_failure if e.billed else svc.ledger.release)(key, str(e))
-        raise ImageNotGenerated("The image service could not create this image.") from e
+        log.warning("image call failed for %s on %s: %s", key, model, e)
+        raise ImageNotGenerated(_explain(str(e), model)) from e
     except AmbiguousImageOutcome as e:
         svc.ledger.mark_uncertain(key, str(e))
-        raise NeedsReconciliation(str(e)) from e
+        log.warning("image call outcome unknown for %s on %s: %s", key, model, e)
+        raise NeedsReconciliation(
+            "The image service didn't answer in time. It may still have charged for the "
+            "request, so I didn't retry automatically. Run the challenge again if you like.") from e
 
     # Gemini image models return JPEG; keep the real type in the filename.
     filename = f"{slot}.{_EXT_BY_MIME[result.mime_type]}"
-    part = types.Part.from_bytes(data=result.data, mime_type=result.mime_type)
-    version = await ctx.save_artifact(
-        filename, part, custom_metadata={"operation_key": key, "model": model},
-    )
-    svc.ledger.complete(key, filename=filename, version=version,
+    ref = await save_output(ctx, challenge_id, filename, result.data, result.mime_type,
+                            custom_metadata={"operation_key": key, "model": model})
+    svc.ledger.complete(key, filename=filename, version=ref.version,
                         provider_request_id=result.provider_request_id)
-    return ArtifactReference(filename=filename, version=version, mime_type=result.mime_type)
+    return ref
+
+
+def _explain(err: str, model: str) -> str:
+    """Turn a provider error into something a person can act on."""
+    low = err.lower()
+    if "not found" in low or "404" in low or "not supported" in low:
+        return (f"The image model '{model}' isn't available with your credentials. Set "
+                "FESTIVE_TEST_ALL_LITE=1 or a FESTIVE_IMAGE_MODEL_<CHALLENGE> override in .env.")
+    if "permission" in low or "403" in low or "api key" in low or "401" in low:
+        return "Your credentials were refused by the image service. Run `uv run festive-doctor`."
+    if "no image in response" in low:
+        return ("The model answered without an image (this happens with some prompts). "
+                "Try again with a different description.")
+    return "The image service could not create this image. Try again in a moment."

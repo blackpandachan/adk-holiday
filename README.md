@@ -13,28 +13,53 @@ Internal holiday AI workshop on Google ADK 2.x graph workflows. Four challenges 
 Text agents use `gemini-3.1-flash-lite`. All models are env-configurable (`.env.example`,
 `docs/budget-and-models.md`).
 
-## Run it
+## Quick start (about 2 minutes)
 
 ```bash
+git clone https://github.com/blackpandachan/adk-holiday && cd adk-holiday
 uv sync
-uv run pytest                      # offline: fake LLM + fake image provider, costs nothing
-uv run adk web agents              # dev UI; pick a challenge from the app list
+cp .env.example .env          # then add GEMINI_API_KEY, or use Vertex ADC (see the file)
+uv run festive-doctor         # checks credentials, model access and the output folder (free)
+uv run adk web agents         # open http://localhost:8000 and pick a challenge
 ```
 
-In `adk web`, start a challenge with plain text or a JSON form, e.g. for `ugly_sweater`:
-`{"theme": "New Year", "absurdity": 5, "department_joke": "spreadsheets"}`. The
-`forever_festive` app takes the same JSON plus `"challenge_id"`. Ugly Sweater pauses and asks
-you to pick a, b or c.
+Every image and finished card is saved to `out/<challenge>/<session>/` and is also downloadable
+from the Artifacts tab in `adk web`.
 
-By default `adk web` uses fake images (free solid-colour squares) so you can click through every
-flow. For real images set `GEMINI_API_KEY`, `FESTIVE_LIVE_IMAGES=1` and an event cap such as
-`FESTIVE_EVENT_BUDGET_USD=2`. The text agents always call Gemini, so `adk web` needs
-`GEMINI_API_KEY` set even with fake images (flash-lite text costs fractions of a cent per run).
+### Playing in adk web
 
-Live end-to-end demo of all four (about $0.15-0.30, cards saved to `out/`):
+Type a description in plain words, or paste a JSON form for more control:
+
+| App | Example message |
+|---|---|
+| `holiday_legends` | `{"display_name": "Aurora Dash", "archetype": "Ice Sprinter", "traits": ["fearless"]}` |
+| `ugly_sweater` | `{"theme": "New Year", "absurdity": 5, "department_joke": "spreadsheets"}`, then reply `a`, `b`, `c` or `cancel` |
+| `sneaker_lab` | `{"product_id": "palermo", "theme": "midnight snowfall", "palette": ["blue", "silver"]}` |
+| `multiverse` | `{"product_id": "rs-x", "universe": "cyberpunk"}` (also `gingerbread`, `fantasy`, `space`, `arctic_expedition`) |
+| `forever_festive` | any of the above plus `"challenge_id"` |
+
+**Bring your own product:** in `sneaker_lab` or `multiverse`, attach a photo of a shoe or product
+(paperclip icon) and leave out `product_id`. Your photo becomes the reference image. Use product
+photos only, not photos of people.
+
+### What it costs
+
+Roughly 3 to 7 US cents per creation at public prices, mostly the image. Each run of the app is
+capped at `FESTIVE_BUDGET_USD` (default $1) and `FESTIVE_IMAGE_CREDITS` images (default 8); past
+either cap the workflows stop politely. `FESTIVE_FAKE_IMAGES=1` swaps in free placeholder images.
+
+### When something goes wrong
+
+Failures end the run with a plain message instead of a stack trace: a safety block, a model your
+credentials can't use (with the setting to change), or a timeout (never auto-retried, since a
+timed-out image may still be billed). If Legends can't get a portrait it draws a fallback avatar.
+`uv run festive-doctor --ping` makes one tiny text call to prove everything end to end.
+
+### Tests and the live demo
 
 ```bash
-FESTIVE_EVENT_BUDGET_USD=1 uv run python scripts/live_demo.py
+uv run pytest                          # offline, free
+uv run python scripts/live_demo.py     # all four live, about $0.15-0.30
 ```
 
 ## Layout
@@ -57,7 +82,6 @@ FESTIVE_EVENT_BUDGET_USD=1 uv run python scripts/live_demo.py
   generate from the text description and the reviewer can't verify the silhouette.
 - **Fonts and logos**: none bundled. Cards use Pillow's default font until approved fonts are
   placed in `FESTIVE_FONT_DIR`. No logos are drawn.
-- **Event budget cap**: `FESTIVE_EVENT_BUDGET_USD` defaults to 0, which blocks paid images.
-- **Hosting, SSO, gallery**: not built. `adk web` is the UI for now (Kelby: acceptable).
+- **Local kit**: people run this on their own machine with their own key or project. There is no
+  hosting, SSO, shared gallery or shared ledger; the credit ledger is in memory per run.
 - **Portrait upload** for Legends: off until privacy approval; the portrait is a fictional avatar.
-- **Ledger**: in-memory SQLite per process for local use; set `FESTIVE_LEDGER_PATH` to persist.

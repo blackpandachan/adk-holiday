@@ -12,6 +12,9 @@ dependencies = [
     "pydantic>=2.14.4,<3",
 ]
 
+[project.scripts]
+festive-doctor = "forever_festive.doctor:main"
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",

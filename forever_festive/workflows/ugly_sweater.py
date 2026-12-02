@@ -15,7 +15,8 @@ from google.adk.workflow import JoinNode, node
 from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from ..nodes.paid_image import generate_artwork
+from ..nodes.paid_image import FriendlyStop, generate_artwork
+from ..outputs import describe_saved, save_output
 from ..render import CardSpec, render_card
 from ..schemas.contracts import (ArtifactReference, LlmOutput, Concept, ConceptSelection, ConceptSet,
                                  CreationResult, CreativeBrief)
@@ -66,7 +67,10 @@ def _parse_reply(raw: Any) -> ConceptSelection | None:
         # ADK 2.15 fills fields the user omitted with None (e.g. {"concept_id": "b", "cancel": None}).
         raw = {k: v for k, v in raw.items() if v is not None}
     if isinstance(raw, str):
-        raw = raw.strip().lower()
+        # adk web sends whatever the person typed, e.g. "b", "B)", "option c" or "cancel".
+        raw = raw.strip().lower().rstrip(").:!")
+        if raw.startswith("option "):
+            raw = raw[len("option "):]
         raw = {"cancel": True} if raw == "cancel" else {"concept_id": raw}
     try:
         return ConceptSelection.model_validate(raw)
@@ -138,8 +142,9 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                 message=("Pick your sweater. Making the image uses 1 image credit.\n"
                          + "\n".join(lines) + f"\nFrost's favourite: {judging.favourite}. "
                          "Reply with concept_id a, b or c, or cancel."),
+                # No response_schema on purpose: adk web sends free text, which a schema would
+                # reject before this node sees it. _parse_reply validates instead.
                 payload={"options": options.model_dump(), "favourite": judging.favourite},
-                response_schema=ConceptSelection,
             )
             return
         selection = _parse_reply(reply)
@@ -153,7 +158,6 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                 interrupt_id=f"sweater_pick_{asks + 1}",
                 message="Reply with concept_id a, b or c, or cancel.",
                 payload={"options": options.model_dump()},
-                response_schema=ConceptSelection,
             )
             return
         if selection.cancel:
@@ -178,19 +182,24 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     async def finish(ctx: Context, node_input: Any):
         brief = as_model(node_input, CreativeBrief)
         chosen = Concept.model_validate(ctx.state["sweater_choice"])
-        ref = await generate_artwork(ctx, brief, slot="sweater", challenge_id=CHALLENGE)
+        try:
+            ref = await generate_artwork(ctx, brief, slot="sweater", challenge_id=CHALLENGE)
+        except FriendlyStop as e:
+            yield Event(message=str(e))
+            return
         art = await ctx.load_artifact(ref.filename, version=ref.version)
         png = render_card(art.inline_data.data, CardSpec(
             title=chosen.title, subtitle="Ugly Sweater Championship", body=chosen.description,
         ))
-        version = await ctx.save_artifact("card.png", types.Part.from_bytes(data=png, mime_type="image/png"))
+        card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
+        version = card.version
         result = CreationResult(
             creation_id=ctx.session.id, challenge_id=CHALLENGE, title=chosen.title,
             description=chosen.description,
             artwork=ArtifactReference(filename="card.png", version=version, mime_type="image/png"),
             extra_artifacts=[ref], image_operations_used=1,
         )
-        yield Event(message=f"Your sweater '{chosen.title}' is ready (card.png v{version}).")
+        yield Event(message=f"Your sweater '{chosen.title}' is ready.\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
         yield Event(output=result.model_dump())
 
     return Workflow(
