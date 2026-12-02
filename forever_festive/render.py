@@ -146,3 +146,60 @@ def placeholder_art(seed: str, size: int = 768) -> bytes:
     out = io.BytesIO()
     img.save(out, format="PNG")
     return out.getvalue()
+
+
+def _cover(img: Image.Image, w: int, h: int) -> Image.Image:
+    """Scale and centre-crop to exactly w x h."""
+    scale = max(w / img.width, h / img.height)
+    img = img.resize((max(1, int(img.width * scale)), max(1, int(img.height * scale))))
+    left, top = (img.width - w) // 2, (img.height - h) // 2
+    return img.crop((left, top, left + w, top + h))
+
+
+def render_poster(hero: bytes, thumbs: list[tuple[str, bytes]], *, title: str, tagline: str,
+                  body: str, kicker: str = "", width: int = 1080) -> bytes:
+    """Campaign poster: kicker, big title, hero image, colorway strip, tagline and copy."""
+    pad = 48
+    hero_img = _cover(Image.open(io.BytesIO(hero)).convert("RGB"), width - 2 * pad, int((width - 2 * pad) * 0.75))
+    thumb_w = (width - 2 * pad - 24 * (max(len(thumbs), 1) - 1)) // max(len(thumbs), 1)
+    thumb_h = int(thumb_w * 0.62) if thumbs else 0
+    body_f, small_f, kick_f = _font(26), _font(20, True), _font(22, True)
+    body_lines = textwrap.wrap(body, width=64)[:5]
+    height = pad + 40 + 90 + hero_img.height + 24 + (thumb_h + 40 if thumbs else 0) + 60 + 34 * len(body_lines) + 70 + pad
+
+    poster = Image.new("RGB", (width, height), CHARCOAL)
+    d = ImageDraw.Draw(poster)
+    d.rectangle((10, 10, width - 11, height - 11), outline=GOLD, width=4)
+    y = pad
+    if kicker:
+        d.text((pad, y), kicker, font=kick_f, fill=GOLD)
+    y += 40
+    text_w = width - 2 * pad
+    big = title.upper()
+    for size in range(84, 39, -4):
+        title_f = _font(size, True)
+        if d.textlength(big, font=title_f) <= text_w:
+            break
+    d.text((pad, y), _fit(d, big, title_f, text_w), font=title_f, fill=IVORY)
+    y += 90
+    poster.paste(hero_img, (pad, y))
+    y += hero_img.height + 24
+    if thumbs:
+        x = pad
+        for name, data in thumbs:
+            t = _cover(Image.open(io.BytesIO(data)).convert("RGB"), thumb_w, thumb_h)
+            poster.paste(t, (x, y))
+            d.text((x, y + thumb_h + 8), _fit(d, name.upper(), small_f, thumb_w), font=small_f, fill=GOLD)
+            x += thumb_w + 24
+        y += thumb_h + 40
+    d.rectangle((pad, y, pad + 120, y + 6), fill=RED)
+    y += 18
+    d.text((pad, y), _fit(d, tagline, _font(34, True), text_w), font=_font(34, True), fill=GOLD)
+    y += 50
+    for line in body_lines:
+        d.text((pad, y), line, font=body_f, fill=IVORY)
+        y += 34
+    d.text((pad, height - pad - 24), FICTIONAL_LABEL, font=_font(18), fill=IVORY)
+    out = io.BytesIO()
+    poster.save(out, format="PNG")
+    return out.getvalue()

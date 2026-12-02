@@ -2,9 +2,10 @@
 
 profile -> character director -> (portrait | stats | lore) -> join -> render card
 
-One image. Every card gets a random rarity (Common to Mythic) with its own frame, an art
-style and a season, so no two cards look alike. Attach a photo of a pet or toy and it
-becomes the star of the card. Stats are fantasy attributes only.
+One image. Pick an archetype like the Spreadsheet Elf or Supply Chain Sorcerer (or let it
+surprise you). Every card gets a random rarity (Common to Mythic) with its own frame, an art
+style and a season, so no two cards look alike. Attach a photo of yourself, a pet or a toy
+and they become the star of the card. Stats are fantasy attributes only, never a review.
 """
 from __future__ import annotations
 
@@ -29,16 +30,18 @@ CHALLENGE = "holiday_legends"
 
 
 ARCHETYPES = {
+    "spreadsheet elf": "+100 financial forecasting, pivots tables at sleigh speed",
+    "supply chain sorcerer": "teleports shipments across continents with a flick of a scarf",
+    "ai architect": "summons autonomous agents from a glowing laptop",
+    "marketing menace": "turns anything, even a snowflake, into a campaign",
+    "retail reindeer": "infinite customer-service stamina, never drops a gift box",
+    "design wizard": "sketches sneakers in mid-air with a light pen",
+    "it help-desk hero": "turns things off and on again, including the northern lights",
+    "hr snow angel": "spreads good vibes and remembers every birthday",
+    "sales sleigh-driver": "closes deals at 300 km/h across the night sky",
     "ice sprinter": "a blur on frozen tracks, frost trailing from their spikes",
     "sleigh goalkeeper": "guards a goal made of candy canes, gloves like oven mitts",
     "snowboard wizard": "rides a glowing board, casts aurora spells mid-air",
-    "reindeer whisperer": "trains a team of misfit reindeer for the big night",
-    "gift-wrap ninja": "wraps anything in under a second, vanishes in a puff of tinsel",
-    "hot cocoa barista": "serves cocoa so good it melts snowmen's hearts",
-    "ski jump daredevil": "launches off rooftops, lands on chimneys",
-    "snowball sniper": "never misses, always laughs",
-    "figure-skating yeti": "graceful, enormous, very fluffy",
-    "midnight countdown dj": "spins the beats that bring in the New Year",
 }
 RARITIES = [("Common", 40), ("Rare", 30), ("Epic", 17), ("Legendary", 10), ("Mythic", 3)]
 
@@ -47,6 +50,7 @@ class LegendsForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
     display_name: str = Field(default="Guest Legend", min_length=1, max_length=40)
     archetype: str = Field(default=SURPRISE, max_length=80)
+    department: str = Field(default="", max_length=60)  # for team collections
     traits: list[str] = Field(default_factory=lambda: ["cheerful", "fast"], max_length=5)
     art_style: str = Field(default=SURPRISE, max_length=80)
     season: str = Field(default=SURPRISE, max_length=80)
@@ -92,8 +96,10 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             "(JSON in the user message) design a playful fictional winter-sports legend: keep "
             "display_name exactly as given, keep the archetype, up to five traits, a vivid "
             "appearance description (outfit, silhouette, colours, pose, setting that fits the "
-            "season) and a signature move. If has_photo_star is true, the star is the pet, toy or "
-            "character in an attached photo: describe their outfit and pose, not their looks."
+            "season, hints of their department if given) and a signature move that riffs on the "
+            "archetype's special ability. If has_photo_star is true, the star is the person, pet or "
+            "toy in an attached photo: describe their outfit and pose, never their body, age or "
+            "other personal traits."
         ),
     )
 
@@ -101,8 +107,9 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
     async def portrait(ctx: Context, node_input: Any) -> dict:
         brief = as_model(node_input, CharacterBrief)
         form = ctx.state["legends_form"]
-        star = ("The star is the subject of the reference photo (Image 1): keep them clearly "
-                "recognisable, dressed and posed as described. " if ctx.state.get("legends_upload") else "")
+        star = ("The star is the subject of the reference photo (Image 1): keep their face and "
+                "likeness clearly recognisable, stylised in the art style, dressed and posed as "
+                "described. " if ctx.state.get("legends_upload") else "")
         art = CreativeBrief(
             title=brief.display_name,
             description=brief.archetype,
@@ -164,7 +171,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             raise RuntimeError("portrait artifact missing")
         png = render_card(art.inline_data.data, CardSpec(
             title=display_name,
-            subtitle=f"{lore_r.card_title} - {brief.archetype}",
+            subtitle=f"{lore_r.card_title} - {brief.archetype.title()}"
+                     + (f" - {ctx.state['legends_form']['department']}" if ctx.state['legends_form'].get('department') else ""),
             body=f"{lore_r.origin_story} \"{lore_r.catchphrase}\"",
             stats=[("Festive spirit", stats_r.festive_spirit), ("Sleigh speed", stats_r.sleigh_speed),
                    ("Gift wrapping", stats_r.gift_wrapping), ("Snowball aim", stats_r.snowball_accuracy)],

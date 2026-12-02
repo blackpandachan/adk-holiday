@@ -11,16 +11,16 @@ from __future__ import annotations
 from typing import Any
 
 from google.adk import Context, Event, Workflow
-from google.adk.workflow import node
+from google.adk.workflow import JoinNode, node
 from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..nodes.paid_image import FriendlyStop, generate_artwork
 from ..outputs import describe_saved, save_output
 from ..nodes.product_review import review_artwork
-from ..render import CardSpec, render_card
+from ..render import CardSpec, render_card, render_poster
 from ..review import Product, catalog, resolve_reference
-from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief
+from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief, LlmOutput
 from ..services import get_services
 from ..styles import PALETTES, SEASONS, SURPRISE, pick, rng_for
 from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
@@ -50,6 +50,13 @@ CHALLENGE = "sneaker_lab"
 MAX_ATTEMPTS = 2
 
 
+class CampaignCopy(LlmOutput):
+    product_name: str = Field(max_length=60)
+    tagline: str = Field(max_length=90)
+    launch_copy: str = Field(max_length=300)
+    drop_date: str = Field(max_length=40)
+
+
 class SneakerForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
     product_id: str | None = None  # None: your attached photo, or the default silhouette
@@ -58,6 +65,8 @@ class SneakerForm(BaseModel):
     materials: list[str] = Field(default_factory=list, max_length=4)
     scene: str = Field(default=SURPRISE, max_length=80)  # how the shoe is shown
     description: str = Field(default="", max_length=500)
+    # Mini campaign after the hero: 2 colorway variants (2 more images), name, copy and a poster.
+    campaign: bool = True
 
     @field_validator("product_id")
     @classmethod
@@ -202,7 +211,74 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         )
         yield Event(message=f"'{brief.title}' is ready after {attempts} image(s)"
                             + ("." if passed else ", saved as a private draft.")
-                            + f"\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
+                            + f"\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}",
+                    state={"sneaker_result": result.model_dump()})
+        campaign = ctx.state["sneaker_form"].get("campaign", True)
+        if campaign:
+            yield Event(message="Now the campaign: two more colorways, a product name and copy, "
+                                "and a poster (2 more images).")
+        yield Event(output=result.model_dump(), route="campaign" if campaign else "done")
+
+    def colorway(slot: str):
+        @node(name=f"{p}_colorway_{slot}")
+        async def make_colorway(ctx: Context, node_input: Any):
+            hero = ArtifactReference.model_validate(ctx.state["sneaker_artwork"])
+            hero_part = await ctx.load_artifact(hero.filename, version=hero.version)
+            form = ctx.state["sneaker_form"]
+            rnd = rng_for(ctx.session.id, f"colorway-{slot}")
+            options = [k for k, v in PALETTES.items() if v != form["palette"]]
+            name = rnd.choice(sorted(options))
+            brief = CreativeBrief.model_validate(ctx.state["sneaker_brief"]).model_copy(update={
+                "image_prompt": (f"Recolor the shoe in Image 1 into a '{name}' colorway: "
+                                 f"{', '.join(PALETTES[name])}. Keep the exact same shoe, angle, "
+                                 "materials, lighting and scene; only the colours change."),
+            })
+            try:
+                art = await generate_artwork(ctx, brief, slot=f"colorway-{slot}",
+                                             challenge_id=CHALLENGE, references=[hero_part])
+            except FriendlyStop as e:
+                return {"name": name, "artwork": None, "note": str(e)}
+            return {"name": name, "artwork": art.model_dump(), "note": ""}
+        return make_colorway
+
+    colorways = [colorway("a"), colorway("b")]
+    copywriter = make_agent(
+        f"{p}_copywriter", role="copywriter", model_for=model_for,
+        output_schema=CampaignCopy, output_key="sneaker_copy",
+        instruction=(
+            "You are Tinsel, copywriter of the North Pole Design Studio. The user message holds a "
+            "fictional limited-edition holiday sneaker concept. Write a playful product name (up "
+            "to four words), a tagline (up to eight words) in the spirit of 'Even Santa needs a "
+            "performance upgrade', two sentences of tongue-in-cheek launch copy, and a fictional "
+            "'drop date' on a holiday. It is a fictional concept: never claim it is for sale."
+        ),
+    )
+    campaign_join = JoinNode(name=f"{p}_campaign_join")
+
+    @node(name=f"{p}_poster")
+    async def poster(ctx: Context, node_input: dict[str, Any]):
+        copy = as_model(node_input[f"{p}_copywriter"], CampaignCopy)
+        hero = ArtifactReference.model_validate(ctx.state["sneaker_artwork"])
+        hero_bytes = (await ctx.load_artifact(hero.filename, version=hero.version)).inline_data.data
+        thumbs = []
+        for slot in ("a", "b"):
+            cw = node_input[f"{p}_colorway_{slot}"]
+            if cw.get("artwork"):
+                ref = ArtifactReference.model_validate(cw["artwork"])
+                part = await ctx.load_artifact(ref.filename, version=ref.version)
+                thumbs.append((cw["name"], part.inline_data.data))
+        png = render_poster(hero_bytes, thumbs, title=copy.product_name, tagline=copy.tagline,
+                            body=f"{copy.launch_copy} Drops {copy.drop_date}.",
+                            kicker="NORTH POLE DESIGN STUDIO")
+        poster_ref = await save_output(ctx, CHALLENGE, "poster.png", png, "image/png")
+        result = CreationResult.model_validate(ctx.state["sneaker_result"])
+        result = result.model_copy(update={
+            "title": copy.product_name[:80], "artwork": poster_ref,
+            "extra_artifacts": [*result.extra_artifacts, result.artwork],
+            "image_operations_used": result.image_operations_used + len(thumbs),
+        })
+        yield Event(message=f"Campaign poster for '{copy.product_name}' is ready.\nSaved to "
+                            f"{describe_saved(CHALLENGE, ctx.session.id, poster_ref)}")
         yield Event(output=result.model_dump())
 
     return Workflow(
@@ -213,5 +289,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             (director, make),
             (make, {"made": check, "draft": finish}),  # "stopped" ends the run
             (check, {"pass": finish, "draft": finish, "revise": make, "blocked": blocked}),
+            (finish, {"campaign": (*colorways, copywriter)}),  # "done" ends here
+            ((*colorways, copywriter), campaign_join, poster),
         ],
     )
