@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 DEMOS = ROOT / "forever_festive" / "web" / "static" / "demos"
 # Finished-run pages for the workflows the main walkthrough (Design Studio) doesn't cover.
-OTHERS = ["holiday_legends", "action_figure", "holiday_comic", "snow_globe", "multiverse"]
+OTHERS = ["holiday_legends", "action_figure", "holiday_comic", "snow_globe", "multiverse", "nice_list"]
 KEEP = {"adk-dev-ui.jpg"}  # captured by hand from `adk web` (see docs/gallery/README.md)
 
 

@@ -5,6 +5,7 @@ Defaults (all overridable in `.env`, see `.env.example`):
 | Use | Model | Public price (1K image) |
 |---|---|---|
 | Text agents, reviewer | `gemini-3.1-flash-lite` | fractions of a cent per call |
+| Naughty or Nice Tribunal judgments (Decisions API) | `gemini-decision-1` | $0.10 per 1M input tokens, 0 output: about $0.0007 per hearing |
 | All five workflows (Nano Banana 2.1) | `gemini-nano-banana-2.1` | about $0.034 |
 | Cheap testing (`FESTIVE_TEST_ALL_LITE=1`) | `gemini-3.1-flash-lite-image` | about $0.034 |
 | Not used by default | `gemini-3.1-flash-image` (Nano Banana 2) | about $0.067 |
@@ -20,3 +21,7 @@ Spend guards, per run of the app:
 - `FESTIVE_FAKE_IMAGES=1`: free placeholder images (text agents still call Gemini).
 
 Image calls are never retried automatically: a timed-out image may still be billed.
+
+Should text move to Gemini 4 Hydrogen? We checked on 2026-12-02 with 8 real agents side by side:
+no. It is 3 to 8 times slower and 18 to 36 times the text cost for modest gains, and nothing has
+been reported wrong with Flash-Lite's text. Details and full outputs: [text-models](text-models/README.md).

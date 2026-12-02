@@ -56,6 +56,11 @@ const FIELD_HINTS = {
   // Photo Booth
   edit: "A ready-made festive edit: Santa hats, snow, gingerbread, a North Pole backdrop and more. Ignored if you write your own below.",
   instruction: "Your own edit in plain words, like 'put my dog in a sleigh on my desk'. Jingle turns it into a precise instruction that keeps everything else the same.",
+  // Naughty or Nice Tribunal (Gemini Decisions API)
+  defendant: "Who is on trial: you, your pet, your team. Leave it empty to stay anonymous.",
+  "nice_list.department": "Your team. The tribunal weighs it when it picks your North Pole job and your gift shoe.",
+  confession: "Your year in a few sentences, good deeds and crimes. The Decisions API reads it and answers yes/no, pick-one and score questions with real probabilities.",
+  judge: "Who presides. The judge's personality is written into every question, so Krampus really is stricter than Mrs. Claus. Close calls (35 to 65 percent nice) go to Mrs. Claus on appeal.",
 };
 
 const UI_HINTS = {

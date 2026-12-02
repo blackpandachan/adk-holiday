@@ -1,11 +1,12 @@
 # Forever Festive: the PUMA North Pole Workshop
 
-Ten festive AI image workflows built on Google ADK 2.x graph workflows and Nano Banana 2.1, with
-a local web app in the PUMA campaign look. Pick a workflow or a door on the 24 Days of AI
+Eleven festive AI workflows built on Google ADK 2.x graph workflows, Nano Banana 2.1 and the
+Gemini Decisions API, with a local web app in the PUMA campaign look. Pick a workflow or a door on the 24 Days of AI
 calendar, watch the elves (Jingle, Stitch, Tinsel, Frost and Bow) light up the agent graph, and
 take home a trading card, a comic, a campaign poster, a boxed action figure or a GIF. Bring your
-own photos, design on 18 real PUMA products, open booster packs and settle it in a Snowball
-Showdown. No key yet? Every workflow has a recorded demo you can replay for free.
+own photos, design on 18 real PUMA products, open booster packs, settle it in a Snowball
+Showdown, and stand trial at the Naughty or Nice Tribunal. No key yet? Every workflow has a
+recorded demo you can replay for free.
 
 ![The workshop](docs/gallery/ui/01-workshop.jpg)
 
@@ -24,7 +25,7 @@ These are the recorded demos: one real run of each workflow on Nano Banana 2.1, 
 [docs/gallery](docs/gallery/README.md); the house look is in [docs/art-direction.md](docs/art-direction.md).
 
 **Contents:** [Quick start](#quick-start-about-2-minutes) ·
-[The workflows](#the-workflows) · [The workshop web app](#the-workshop-web-app) ·
+[The workflows](#the-workflows) · [Naughty or Nice Tribunal](#the-naughty-or-nice-tribunal-gemini-decisions-api) · [The workshop web app](#the-workshop-web-app) ·
 [Card game](#creatures-of-the-north-pole-the-card-game) ·
 [Your photos and the Elf Photo Booth](#your-photos-and-the-elf-photo-booth) ·
 [The PUMA catalog](#the-puma-catalog) · [Playing in adk web](#playing-in-adk-web) ·
@@ -70,16 +71,47 @@ has its Artifacts tab.
 | Office Holiday Comic (`holiday_comic`) | a four-panel comic about your team, lettered by the model, plus a panel-by-panel GIF | parallel writer and look director, structured script into one deterministic prompt, text rendering; photos: up to 3 cast members | 1 |
 | Elf Photo Booth (`photo_booth`) | your photo with a festive edit (preset or your words), other photos blended in, a before/after page and a wipe GIF; edit again as often as you like | image editing, multi-image composition, labelled references, multi-turn edits | 1 per edit |
 | Card Pack (`card_pack`) | five Creatures of the North Pole cards (one ticket), revealed one at a time with foils, Alt Arts and condition grades, plus a pack GIF | rolls before any model call, five parallel printers, an image only for an Alt Art pull, `JoinNode` | 0 (1 on an Alt Art) |
+| Naughty or Nice Tribunal (`nice_list`) | Santa's verdict on your confession with calibrated odds, your reindeer twin, North Pole job and gift shoe, a gift (or coal) picture, Santa's letter, a certificate, a readout and a Nice-o-Meter GIF | **Gemini Decisions API**: yes/no, choice and score questions whose probabilities route the graph (nice / naughty / appeal), multimodal judging of your photos and of the generated image (one redraw); photos: defendant, Exhibit A | 1 (2 if redrawn) |
 | Snowball Showdown (`snowball_showdown`) | a 3 v 3 snowball battle (or the four-boss Gauntlet) with a rival AI coach, commentary, rewards and a replay GIF | graph loop (routed back-edge), `RequestInput` every turn and for Gauntlet gifts, agent opponent, seeded rules | 0 |
 | North Pole router (`north_pole`) | every workflow above behind one front door | root router agent handing off to each graph | per workflow |
 
-Every image is made by **Nano Banana 2.1**; text agents use **`gemini-3.1-flash-lite`**. Both are
-configurable in `.env` (see `.env.example` and [docs/models-and-cost.md](docs/models-and-cost.md)).
+Every image is made by **Nano Banana 2.1**; text agents use **`gemini-3.1-flash-lite`**; the
+Tribunal's judgments use **`gemini-decision-1`**. All are configurable in `.env` (see `.env.example` and [docs/models-and-cost.md](docs/models-and-cost.md)).
 
 Variety comes from shared decks in `forever_festive/styles.py` (12 art styles, 8 inclusive
 holidays, 8 palettes) plus per-workflow decks (archetypes, departments, universes, wearers,
 knits, scenes). "Surprise me" picks are seeded by the session, so every run is different. The 24
 advent doors are presets over these workflows (`forever_festive/workflows/registry.py`).
+
+## The Naughty or Nice Tribunal (Gemini Decisions API)
+
+| Certificate | Nice-o-Meter | Readout |
+|---|---|---|
+| ![Certificate](forever_festive/web/static/demos/nice_list/certificate.jpg) | ![Nice-o-Meter](forever_festive/web/static/demos/nice_list/nice-o-meter.gif) | ![Readout](forever_festive/web/static/demos/nice_list/readout.jpg) |
+
+The [Decisions API](https://aistudio.google.com/docs/decisions-api) (`gemini-decision-1`) answers
+typed questions with calibrated probabilities and writes no text, so it bills input tokens only
+($0.10 per 1M): the whole hearing above, with two photos, an appeal and the image check, used
+7,177 input tokens, about $0.0007. The workflow gives each model the job it is best at:
+
+1. **Santa** (`nice_list_tribunal`) asks seven questions in one call: nice or not (yes/no),
+   naughtiness and holiday spirit (5-level scores), a genuinely kind act (yes/no), reindeer twin,
+   North Pole job and gift shoe from the 18-product catalog (choices), plus two more about your
+   photos if you attach them. The presiding judge (Mrs. Claus, Santa, Krampus or the Head Elf of
+   Compliance) is written into the questions, so Krampus really is stricter.
+2. The probability **routes the graph**: P(nice) of 0.65 or more draws a gift, 0.35 or less draws
+   coal, anything between goes to **Mrs. Claus** (`nice_list_appeal`) for a second call.
+3. **Stitch** draws the gift (or the coal) with the chosen catalog shoe as reference, and your
+   defendant photo in the scene.
+4. **Frost** (`nice_list_elf_qa`) asks the Decisions API about the finished picture: stray
+   lettering or logos? on brief? how festive? Lettering at 70% or more redraws once.
+5. **Tinsel** (Flash-Lite) writes Santa's letter from the numbers, and **Bow** prints the
+   certificate, the readout of every probability and two GIFs.
+
+In the web app the probabilities appear as bars in the timeline as each judgment lands. The
+Decisions API is on the Gemini Developer API only, so it needs `GEMINI_API_KEY`; with Vertex
+credentials the text model emulates it (uncalibrated) and the trace says so. The REST call lives
+in `forever_festive/decisions.py` (google-genai 3.2 adds `client.decisions`; we pin 2.34 for ADK).
 
 ## The workshop web app
 
@@ -204,6 +236,7 @@ Type a description in plain words, or paste a JSON form for more control:
 | `holiday_comic` | `{"department": "Finance", "premise": "secret santa chaos", "style": "manga"}` |
 | `card_pack` | `{}` (spends a ticket) |
 | `snowball_showdown` | `{"opponent": "krampus"}` or `{"mode": "gauntlet"}`, then reply `throw`, `ability` or `switch 2` each turn |
+| `nice_list` | `I ate the last cookie but fixed the printer for everyone` or `{"defendant": "Biscuit", "judge": "krampus", "confession": "..."}`, plus a photo of you and one of the evidence |
 | `photo_booth` | attach a photo and type `give everyone a santa hat`; then send `now make it snow` to edit the result again |
 | `north_pole` | any of the above plus `"challenge_id"` (text only: open a workflow's own app to attach photos) |
 
@@ -268,6 +301,7 @@ on placeholder images for a few cents.
 - `forever_festive/nodes/paid_image.py` the only code that spends image credits; `ledger.py` the transactional spending ledger (SQLite)
 - `forever_festive/images.py` image provider boundary (Gemini, fake); labels each input image by position
 - `forever_festive/review.py` Frost, the multimodal reviewer, and the catalog loader
+- `forever_festive/decisions.py` the Gemini Decisions API client (REST), its Vertex emulation and the test fake; `nice_meter.py` the Nice-o-Meter GIF and readout
 - `forever_festive/render.py` deterministic card, poster and page rendering; `motion.py` the free GIFs
 - `forever_festive/art_direction.py` the house look every prompt follows; `fonts/` and `brand/` the bundled type and PUMA wordmark
 - `forever_festive/styles.py` the shared variety decks

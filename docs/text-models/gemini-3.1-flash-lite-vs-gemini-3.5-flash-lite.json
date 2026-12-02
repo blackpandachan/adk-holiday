@@ -1,0 +1,308 @@
+[
+ {
+  "workflow": "holiday_comic",
+  "agent": "holiday_comic_writer",
+  "writes": "comic script (4 panels, lettered words)",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "title": "Soleful Secret Santa",
+    "characters": "Designer: messy hair, oversized green knit sweater, holding a sketching pencil. Product Manager: neat ponytail, red sporty vest, carrying a clipboard.",
+    "panels": [
+     {
+      "scene": "Designer and Product Manager stand near a decorated evergreen tree in a close-up.",
+      "speaker": "Product Manager",
+      "line": "Everyone picked their Secret Santa names correctly."
+     },
+     {
+      "scene": "Wide shot of the office where Designer holds a gift labeled for a shoe, looking confused.",
+      "speaker": "Designer",
+      "line": "Why is my gift a giant pinecone?"
+     },
+     {
+      "scene": "Over the shoulder of Product Manager seeing the desk covered in mysterious, non-shoe items.",
+      "speaker": "Product Manager",
+      "line": "Did you all draw from the wrong box?"
+     },
+     {
+      "scene": "Close-up of Designer happily holding a pinecone as a desk ornament.",
+      "speaker": "Designer",
+      "line": "It really improves my workstation's holiday aesthetic."
+     }
+    ]
+   },
+   "seconds": 2.0,
+   "in": 542,
+   "out": 267,
+   "thinking": 0,
+   "usd": 0.00054
+  },
+  "gemini-3.5-flash-lite": {
+   "output": {
+    "title": "Secret Sneaker Santa",
+    "characters": "Designer: messy dark hair, red fleece sweater, grey sneakers, holding a sketchbook. Manager: neat blonde ponytail, green athletic cardigan, white sneakers, holding a clipboard.",
+    "panels": [
+     {
+      "scene": "Wide shot of the design studio decorated with pine garlands, the designer pulls a slip from a glass bowl.",
+      "speaker": "Designer",
+      "line": "I drew my own name again!"
+     },
+     {
+      "scene": "Over the shoulder shot as the manager checks a color-coded spreadsheet on a tablet by the twinkling tree.",
+      "speaker": "Manager",
+      "line": "Just swap with the running team."
+     },
+     {
+      "scene": "Close-up of the designer tangled in neon shoelaces near a stack of gift boxes.",
+      "speaker": "Designer",
+      "line": "Now I am gifting myself laces."
+     },
+     {
+      "scene": "Wide shot of both smiling under a glowing neon star holding matching coffee mugs.",
+      "speaker": "Manager",
+      "line": "Best fitting gift all season long."
+     }
+    ]
+   },
+   "seconds": 1.8,
+   "in": 542,
+   "out": 271,
+   "thinking": 0,
+   "usd": 0.00084
+  }
+ },
+ {
+  "workflow": "holiday_legends",
+  "agent": "holiday_legends_stats",
+  "writes": "card stats and ability",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "festive_spirit": 88,
+    "sleigh_speed": 99,
+    "gift_wrapping": 92,
+    "snowball_accuracy": 95,
+    "special_ability": "Reboot Rush: recalibrates atmospheric light displays instantly while sprinting"
+   },
+   "seconds": 1.3,
+   "in": 345,
+   "out": 59,
+   "thinking": 0,
+   "usd": 0.00017
+  },
+  "gemini-3.5-flash-lite": {
+   "output": {
+    "festive_spirit": 88,
+    "sleigh_speed": 95,
+    "gift_wrapping": 72,
+    "snowball_accuracy": 91,
+    "special_ability": "The Reboot Rush: sliding while instantly recalibrating the Northern Lights."
+   },
+   "seconds": 1.0,
+   "in": 345,
+   "out": 72,
+   "thinking": 0,
+   "usd": 0.00028
+  }
+ },
+ {
+  "workflow": "holiday_legends",
+  "agent": "holiday_legends_lore",
+  "writes": "card lore",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "card_title": "The Northern Lights Reboot",
+    "origin_story": "When a surge of winter static threatened to dim the world's holiday display, Comet Kowalski sprinted across the frozen sky to stabilize the frequency. With a single precise connection, he restored the brilliant glow to the night for everyone to enjoy.",
+    "catchphrase": "Systems restored, spirits bright!"
+   },
+   "seconds": 1.2,
+   "in": 338,
+   "out": 86,
+   "thinking": 0,
+   "usd": 0.00021
+  },
+  "gemini-3.5-flash-lite": {
+   "output": {
+    "card_title": "Comet Kowalski",
+    "origin_story": "Born from a surge of midnight caffeine and an unyielding dedication to winter connectivity, Comet sprinted across the frozen rooftops to save the solstice stream. With a flick of a neon-green wrist and a tangled fair isle scarf, the great network failure of the north was instantly resolved.",
+    "catchphrase": "Have you tried turning the winter solstice off and on again?"
+   },
+   "seconds": 1.1,
+   "in": 338,
+   "out": 99,
+   "thinking": 0,
+   "usd": 0.00035
+  }
+ },
+ {
+  "workflow": "ugly_sweater",
+  "agent": "ugly_sweater_judge",
+  "writes": "judge's critique and scores",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "verdicts": [
+     {
+      "concept_id": "a",
+      "ugliness": 9,
+      "comment": "The dangling felt coffee cups really push this into the realm of truly delightful visual chaos."
+     },
+     {
+      "concept_id": "b",
+      "ugliness": 7,
+      "comment": "A brilliant display of tangled ribbons and pom-poms that brings a chaotic joy to the winter games."
+     },
+     {
+      "concept_id": "c",
+      "ugliness": 8,
+      "comment": "Those clashing neon colors and mismatched sleeves are a bold, eyesore masterpiece of holiday fashion."
+     }
+    ],
+    "favourite": "a"
+   },
+   "seconds": 1.6,
+   "in": 396,
+   "out": 172,
+   "thinking": 0,
+   "usd": 0.00036
+  },
+  "gemini-3.5-flash-lite": {
+   "output": {
+    "verdicts": [
+     {
+      "concept_id": "a",
+      "ugliness": 9,
+      "comment": "The dangling felt coffee cups bring a truly chaotic office energy to this magnificent knit disaster."
+     },
+     {
+      "concept_id": "b",
+      "ugliness": 8,
+      "comment": "Pixelated bobsleds meeting neon spreadsheet cells creates a delightfully bewildering winter spectacle."
+     },
+     {
+      "concept_id": "c",
+      "ugliness": 10,
+      "comment": "Those clashing color-blocked sleeves and teal orange snowflakes achieve peak aesthetic confusion."
+     }
+    ],
+    "favourite": "c"
+   },
+   "seconds": 1.2,
+   "in": 396,
+   "out": 167,
+   "thinking": 0,
+   "usd": 0.00054
+  }
+ },
+ {
+  "workflow": "snow_globe",
+  "agent": "snow_globe_plaque_poet",
+  "writes": "rhyming plaque",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "title": "Goal-Post Frost For The Football Team",
+    "rhyme": "We trade our studs for winter gear,\nTo slide around and spread the cheer.\nWith knitted scarves and cups of brew,\nWe tackle snow and cheer for you."
+   },
+   "seconds": 1.6,
+   "in": 380,
+   "out": 54,
+   "thinking": 0,
+   "usd": 0.00018
+  },
+  "gemini-3.5-flash-lite": {
+   "output": {
+    "title": "Snowy Pitch Party",
+    "rhyme": "The stadium gleams in the wintry light,\nAs cozy team scarves brave the chilly white.\nWe scored with our cocoa and booted up right,\nSo cheers to the squad on this snowy night! For the Football team"
+   },
+   "seconds": 1.2,
+   "in": 380,
+   "out": 68,
+   "thinking": 0,
+   "usd": 0.00028
+  }
+ },
+ {
+  "workflow": "action_figure",
+  "agent": "action_figure_box_copywriter",
+  "writes": "toy box copy and slogan",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "series": "Holiday Heroes Series 1",
+    "slogan": "Have you tried a belly rub?",
+    "blurb": "This tech wizard restores crashed servers with nothing but a well-timed treat. He solves digital disasters before the holiday party even gets started."
+   },
+   "seconds": 1.3,
+   "in": 475,
+   "out": 63,
+   "thinking": 0,
+   "usd": 0.00021
+  },
+  "gemini-3.5-flash-lite": {
+   "output": {
+    "series": "Holiday Heroes Series 1",
+    "slogan": "Have you tried a belly rub?",
+    "blurb": "Resets the festive router with a gentle boop on the main console. Keeps the holiday cheer streaming even when the Wi-Fi acts up."
+   },
+   "seconds": 1.2,
+   "in": 475,
+   "out": 65,
+   "thinking": 0,
+   "usd": 0.0003
+  }
+ },
+ {
+  "workflow": "sneaker_lab",
+  "agent": "sneaker_lab_copywriter",
+  "writes": "launch copy",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "tagline": "Shift into gear for a frost-covered dash.",
+    "launch_copy": "Leave the sleigh in the dust with aerodynamic peppermint felt styling. It is the only footwear designed for professional toy delivery speed through the coldest winter nights.",
+    "drop_date": "December 24"
+   },
+   "seconds": 1.5,
+   "in": 505,
+   "out": 70,
+   "thinking": 0,
+   "usd": 0.00023
+  },
+  "gemini-3.5-flash-lite": {
+   "output": {
+    "tagline": "Even reindeer need a pit stop for these.",
+    "launch_copy": "Leave ordinary track days in the snow dust with the Frozen Shift Speedcat. These minty fresh kicks deliver peak velocity when you are dashing through the snow.",
+    "drop_date": "December 25"
+   },
+   "seconds": 1.1,
+   "in": 505,
+   "out": 71,
+   "thinking": 0,
+   "usd": 0.00033
+  }
+ },
+ {
+  "workflow": "nice_list",
+  "agent": "nice_list_letter",
+  "writes": "Santa's letter",
+  "gemini-3.1-flash-lite": {
+   "output": {
+    "title": "A Joyous Seasonal Pardon",
+    "letter": "Dear Biscuit, my Nice-o-Meter read 59 percent, but your sweet appeal score of 76 percent has earned you a pardon! As our talented Sleigh Mechanic, you remind me of Vixen. Since you turned things around, the Suede Classic gift shoe is yours. Keep up that jolly spirit while fixing our gears with a song. You really made my season bright this year!",
+    "ps": "Maybe share the next cookie?"
+   },
+   "seconds": 1.5,
+   "in": 523,
+   "out": 115,
+   "thinking": 0,
+   "usd": 0.0003
+  },
+  "gemini-3.5-flash-lite": {
+   "output": {
+    "title": "Official Verdict for Biscuit",
+    "letter": "Dear Biscuit, the tribunal has spoken and you are Nice on Appeal! My Nice-o-Meter read 59 percent, but your appeal scored 76 percent thanks to your kind heart. As our brilliant Sleigh mechanic who fixes anything with a wrench and a song, you match Vixen's cheeky charm. Enjoy your new Suede Classic shoes for all that hard work!",
+    "ps": "Keep that coffee machine fully stocked!"
+   },
+   "seconds": 1.2,
+   "in": 523,
+   "out": 111,
+   "thinking": 0,
+   "usd": 0.00043
+  }
+ }
+]
