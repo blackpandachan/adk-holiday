@@ -103,7 +103,8 @@ function coverOf(id) {
   const d = demoFor(id);
   return d?.cover || null;
 }
-const ART_FALLBACK = { card_pack: "api/cards/bosses/befana.png", snowball_showdown: "api/cards/bosses/krampus.png" };
+// Card-game tiles have no recorded demo: use the bosses' raw portraits (small static JPEGs).
+const ART_FALLBACK = { card_pack: "api/cards/bosses/befana/art.jpg", snowball_showdown: "api/cards/bosses/krampus/art.jpg" };
 const artOf = id => demoFor(id)?.art || coverOf(id) || ART_FALLBACK[id] || null;
 
 function renderShowcase() {

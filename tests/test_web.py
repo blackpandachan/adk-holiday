@@ -175,3 +175,21 @@ def test_every_form_field_has_a_hover_tip(client_for):
     assert not missing, f"add hints to help.js for: {missing}"
     page = c.get("/").text
     assert 'id="tab-help"' in page and 'src="help.js"' in page
+
+
+def test_every_workshop_tile_has_hero_art(client_for):
+    """Each workflow tile on the home grid shows a picture: a recorded demo or a fallback that loads."""
+    import re
+    from pathlib import Path
+    from tests.fakes import SchemaLlm
+    js = (Path(__file__).resolve().parents[1] / "forever_festive" / "web" / "static" / "app.js").read_text()
+    fallback = dict(re.findall(r'(\w+): "(api/cards/bosses/[^"]+)"', js.split("const ART_FALLBACK", 1)[1].split("};", 1)[0]))
+    c = client_for(SchemaLlm(calls=[], answers={}))
+    info = c.get("/api/info").json()
+    for wf in info["workflows"]:
+        demo = info["demos"].get(wf["id"], {})
+        url = demo.get("art") or demo.get("cover") or fallback.get(wf["id"])
+        assert url, f"{wf['id']} has no tile art"
+        r = c.get(f"/{url}")
+        assert r.status_code == 200 and r.headers["content-type"].startswith("image/"), (wf["id"], url)
+        assert len(r.content) < 600_000, f"{wf['id']} tile art is heavy: {url}"

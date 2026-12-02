@@ -69,12 +69,29 @@ SHOT_CSS = ("document.addEventListener('DOMContentLoaded', () => { const s = doc
             " s.textContent = '.top{position:static} .status{display:none} html{scroll-behavior:auto!important}'; document.head.append(s); });")
 
 
+def load_lazy_images(page: Page) -> None:
+    """Full-page shots don't scroll, so loading="lazy" images below the fold would stay blank
+    (the Snowball Showdown tile did). Scroll through once, wait for every image, scroll back."""
+    y = page.evaluate("window.scrollY")
+    page.evaluate("""async () => {
+        for (let top = 0; top < document.body.scrollHeight; top += innerHeight / 2) {
+            window.scrollTo(0, top); await new Promise(r => setTimeout(r, 60));
+        }
+        await Promise.all([...document.images].filter(i => !i.complete)
+            .map(i => new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 8000); })));
+    }""")
+    page.evaluate(f"window.scrollTo(0, {y})")
+    page.wait_for_timeout(300)
+
+
 class Shots:
     def __init__(self, out: Path):
         self.out, self.n = out, 0
 
     def __call__(self, page: Page, name: str, full: bool = True) -> None:
         self.n += 1
+        if full:
+            load_lazy_images(page)
         png = self.out / f"{self.n:02d}-{name}.png"
         page.screenshot(path=str(png), full_page=full)
         img = Image.open(png).convert("RGB")
