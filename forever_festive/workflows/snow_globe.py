@@ -16,7 +16,8 @@ from google.adk.workflow import JoinNode, node
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..nodes.paid_image import FriendlyStop, generate_artwork
-from ..outputs import describe_saved, save_output
+from ..motion import shake_gif
+from ..outputs import save_motion, describe_saved, save_output
 from ..render import GOLD, CardSpec, render_card
 from ..review import Product, catalog, resolve_reference
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief, LlmOutput
@@ -156,9 +157,11 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             frame=GOLD, kicker="Snow Globe",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
+        globe_bytes = img.inline_data.data
+        motion = await save_motion(ctx, CHALLENGE, "shake.gif", lambda: shake_gif(globe_bytes))
         result = CreationResult(
             creation_id=ctx.session.id, challenge_id=CHALLENGE, title=plaque.title,
-            description=plaque.rhyme, artwork=card, extra_artifacts=[art], image_operations_used=1,
+            description=plaque.rhyme, artwork=card, extra_artifacts=[*motion, art], image_operations_used=1,
         )
         yield Event(message=f"Your snow globe '{plaque.title}' is ready.\nSaved to "
                             f"{describe_saved(CHALLENGE, ctx.session.id, card)}")

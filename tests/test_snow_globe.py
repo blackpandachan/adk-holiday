@@ -17,6 +17,7 @@ async def test_parallel_designer_and_poet_then_one_image():
     assert sorted(llm.calls) == ["CreativeBrief", "Plaque"]
     assert len(svc.images.calls) == 1
     assert svc.images.calls[0]["model"] == "gemini-nano-banana-2.1"
+    assert result["extra_artifacts"][0]["filename"] == "shake.gif"  # free, drawn locally
 
 
 async def test_plain_text_works_and_surprises_a_product():
