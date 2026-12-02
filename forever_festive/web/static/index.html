@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>North Pole Workshop</title>
+  <title>PUMA North Pole Workshop</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
   <header class="top">
-    <div class="brand">
-      <span class="kicker">Forever Festive</span>
-      <h1>North Pole Workshop</h1>
-      <p class="sub">Festive image workflows built with Google ADK. Pick a door, fill a form, watch the elves work.</p>
-    </div>
+    <a class="brand" href="#studio" aria-label="PUMA North Pole Workshop home">
+      <span class="logo"><svg version="1.1" role="img" aria-label="PUMA" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"   viewBox="0 0 2021 628.6" style="enable-background:new 0 0 2021 628.6;" xml:space="preserve"> <g>  <path fill="currentColor" d="M678.7,542.7c-15.1-0.4-28-12.8-28-28.1l0-501H485.7v552.3c0,27.1,21.9,49.2,48.8,49.2h288.6c27.1,0,48.8-22.1,48.8-49.2   V13.6h-165l-0.2,501C706.8,529.9,693.9,542.3,678.7,542.7 M1231.6,13.6H981.7c-29.6,0-53.7,24-53.7,53.9V615h165.3V112.8   c0.1-15.4,12.6-27.6,27.9-27.6c15.4,0,27.8,11.9,28.2,27.1V615H1314V112.4c0.2-15.2,12.6-27.1,28-27.1c15.3,0,27.9,12.2,28,27.6   V615h165.3V67.5c0-29.9-24.1-53.9-53.7-53.9L1231.6,13.6z M264.7,113.8c0.1-16.7-13.5-28.6-28-28.6h-28v304.2h28   c14.6,0,28.1-11.6,28-28.2V113.8z M375.5,463.9H208.7V615h-165V13.6h332.9c29.8,0,53.1,24.2,53.1,54.2v341.9   C429.6,439.7,405.5,463.9,375.5,463.9"/>  <path fill="currentColor" d="M1812.3,389.5V112.6c-0.4-15.3-12.7-27.1-28.1-27.1c-15.2,0-27.8,12.2-28,27.5v276.5L1812.3,389.5z M1812.3,615V464h-56.1   v151h-165V67.5c0-29.9,24.1-53.9,53.7-53.9h278.7c29.6,0,53.7,24,53.7,53.9V615L1812.3,615z"/> </g> </svg> </span>
+      <span class="brand-text"><span class="kicker">North Pole</span><span class="name">Workshop</span></span>
+    </a>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="studio" aria-selected="true">Workshop</button>
       <button role="tab" data-tab="advent" aria-selected="false">24 Days of AI</button>
+      <button role="tab" data-tab="runs" aria-selected="false">Runs &amp; traces</button>
       <button role="tab" data-tab="gallery" aria-selected="false">Gallery</button>
     </nav>
     <div id="status" class="status"></div>
@@ -25,15 +25,37 @@
 
   <main>
     <section id="tab-studio" class="tab">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="slash"></span>Google ADK × Nano Banana · Holiday 2026</p>
+          <h1 class="display">Forever<br><em>Festive</em></h1>
+          <p class="sub">Five AI image workflows built with Google's Agent Development Kit. Pick one, watch a crew of elf agents brief, draw, judge and print it, and take home a card, a poster or a GIF.</p>
+          <div class="hero-actions">
+            <button class="primary" id="hero-demo">▶ Watch a demo run</button>
+            <button class="ghost" data-goto="advent">Open today's door</button>
+          </div>
+        </div>
+        <div class="showcase" id="showcase" aria-label="Recent creations"></div>
+      </div>
+      <h2 class="section-title"><span class="slash"></span>Pick a workflow</h2>
       <div id="cards" class="cards"></div>
     </section>
 
     <section id="tab-advent" class="tab" hidden>
-      <p class="lede">One preset per day. Each door opens a workflow with the fields filled in, so you can tweak or just press Make.</p>
+      <h2 class="section-title"><span class="slash"></span>24 Days of AI</h2>
+      <p class="lede">One preset per day. Each door opens a workflow with the fields filled in, so you can tweak it or just press Make.</p>
       <div id="advent" class="advent"></div>
     </section>
 
+    <section id="tab-runs" class="tab" hidden>
+      <h2 class="section-title"><span class="slash"></span>Runs &amp; traces</h2>
+      <p class="lede">Every run on this computer, with each agent's step, output and timing. Click one to replay it. For the full ADK view (events, state, graph and artifacts) open the same sessions in the ADK dev UI:</p>
+      <div class="adkbox"><code id="adk-cmd"></code><button class="ghost small" id="copy-adk">Copy</button></div>
+      <div id="runs" class="runs"></div>
+    </section>
+
     <section id="tab-gallery" class="tab" hidden>
+      <h2 class="section-title"><span class="slash"></span>Gallery</h2>
       <p class="lede">Everything you have made on this computer. Files live in your output folder: <code id="outdir"></code></p>
       <div id="gallery" class="gallery"></div>
     </section>
@@ -46,6 +68,7 @@
           <p id="run-tagline" class="tagline"></p>
         </div>
       </div>
+      <div id="replay-banner" class="banner" hidden></div>
       <div class="run-grid">
         <form id="form" class="panel form">
           <p id="run-blurb" class="blurb"></p>
@@ -57,11 +80,13 @@
           </label>
           <div class="actions">
             <button id="make" type="submit" class="primary">Make it</button>
+            <button id="demo" type="button" class="ghost" hidden>▶ Watch demo</button>
             <span id="cost" class="cost"></span>
           </div>
         </form>
 
         <div class="panel live">
+          <div id="progress" class="progress" aria-hidden="true"><span></span></div>
           <div id="timeline" class="timeline" aria-live="polite">
             <p class="empty">The elves are waiting for your order.</p>
           </div>
@@ -77,18 +102,19 @@
           <details id="behind" class="behind">
             <summary>Behind the AI</summary>
             <div class="behind-grid">
-              <div><h4>Pattern</h4><ul id="patterns"></ul></div>
+              <div><h4>ADK pattern</h4><ul id="patterns"></ul></div>
               <div><h4>Steps</h4><ol id="plan"></ol></div>
             </div>
             <h4>What each step produced</h4>
             <div id="trace" class="trace"></div>
             <p id="spend" class="spend"></p>
+            <p id="adk-hint" class="adk-hint" hidden></p>
           </details>
         </div>
       </div>
     </section>
   </main>
-  <footer class="foot">Fictional AI holiday creations. Local only: runs on your machine with your own Gemini key or Google Cloud credentials.</footer>
+  <footer class="foot">Internal PUMA holiday fun. Fictional AI creations, not products. Runs on your machine with your own Gemini key or Google Cloud credentials.</footer>
   <script src="app.js"></script>
 </body>
 </html>

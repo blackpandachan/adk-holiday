@@ -63,6 +63,33 @@ def _face(role: str, size: int):
     return ImageFont.load_default(size)
 
 
+_BRAND = Path(__file__).parent / "brand"
+
+
+@lru_cache(maxsize=16)
+def _logo(height: int, colour: str = "white") -> Image.Image | None:
+    """The PUMA wordmark at a given cap height (internal kit only, see brand/README.md)."""
+    path = _BRAND / f"puma-wordmark-{colour}.png"
+    if not path.exists():
+        return None
+    img = Image.open(path).convert("RGBA")
+    return img.resize((max(1, round(img.width * height / img.height)), height), Image.LANCZOS)
+
+
+def _campaign_mark(canvas: Image.Image, xy: tuple[int, int], font, colour=WHITE) -> int:
+    """Draw 'PUMA' (the wordmark when available) + 'NORTH POLE'; returns the width used."""
+    x, y = xy
+    d = ImageDraw.Draw(canvas)
+    logo = _logo(max(8, int(font.size * 1.05)))
+    if logo is None:
+        return _tracked(d, xy, CAMPAIGN, font, colour, 0.14)
+    canvas.alpha_composite(logo, (x, y - int(font.size * 0.02))) if canvas.mode == "RGBA" \
+        else canvas.paste(logo, (x, y - int(font.size * 0.02)), logo)
+    gap = int(font.size * 0.7)
+    w = _tracked(d, (x + logo.width + gap, y), "NORTH POLE", font, colour, 0.14)
+    return logo.width + gap + w
+
+
 def _has_ttf() -> bool:
     return isinstance(_face("body", 12), ImageFont.FreeTypeFont)
 
@@ -255,7 +282,7 @@ def render_card(artwork: bytes, spec: CardSpec, width: int = 900) -> bytes:
     # Kicker and collector number, top-left.
     kf = _face("label", int(width * 0.024))
     ky = int(pad * 0.75)
-    kw = _tracked(d, (pad, ky), CAMPAIGN, kf, WHITE, 0.14)
+    kw = _campaign_mark(card, (pad, ky), kf)
     if spec.kicker:  # accent slash + white text, readable on any backdrop colour
         sx = pad + kw + int(kf.size * 0.6)
         _slash(d, sx, ky + int(kf.size * 0.2), int(kf.size * 0.9), int(kf.size * 0.75), accent)
@@ -382,7 +409,7 @@ def render_poster(hero: bytes, thumbs: list[tuple[str, bytes]], *, title: str, t
     d = ImageDraw.Draw(poster)
 
     kf = _face("label", int(width * 0.026))
-    kw = _tracked(d, (pad, pad), CAMPAIGN, kf, WHITE, 0.16)
+    kw = _campaign_mark(poster, (pad, pad), kf)
     if kicker:
         sx = pad + kw + int(kf.size * 0.6)
         _slash(d, sx, pad + int(kf.size * 0.2), int(kf.size * 0.9), int(kf.size * 0.75), RED)

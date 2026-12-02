@@ -97,3 +97,23 @@ def test_card_text_without_fonts_drops_accents_not_letters(monkeypatch):
 def test_bundled_fonts_keep_accents():
     from forever_festive.render import safe_text
     assert safe_text("appliqué “bells”") == "appliqué “bells”"
+
+
+def test_persistent_run_is_saved_listed_and_replayable():
+    """With persistence on (the real default), runs land in SQLite + files, so `adk web` and the
+    Runs page can both show them afterwards."""
+    from tests.fakes import SchemaLlm
+    install_services()
+    with TestClient(create_app(model_for=lambda role: SchemaLlm(calls=[], answers=GLOBE), persist=True)) as c:
+        run_id = c.post("/api/runs", data={"workflow": "snow_globe", "form": "{}"}).json()["run_id"]
+        events, status = read_stream(c, run_id)
+        assert status == "done"
+        result = next(e for e in events if e["kind"] == "result")
+        art = result["result"]["artwork"]
+        assert c.get(result["files"][f"{art['filename']}@{art['version']}"]).status_code == 200
+        runs = c.get("/api/history").json()["runs"]
+        assert runs[0]["workflow"] == "snow_globe" and runs[0]["title"] == "Speedcat Snowfall"
+        full = c.get(f"/api/history/snow_globe/{run_id}").json()
+        assert [e["kind"] for e in full["events"]][-1] == "done"
+        assert "adk web --session_service_uri" in c.get("/api/info").json()["adk_web"]
+        assert c.get("/api/history/snow_globe/..%2F..%2Fetc").status_code == 404

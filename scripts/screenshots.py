@@ -136,7 +136,7 @@ def main() -> None:
         page.wait_for_selector("#ask:not([hidden]) .opt", timeout=args.timeout * 1000)
         page.wait_for_timeout(400)
         shoot(page, args.out, f"{len(RUNS) + 3:02d}-ugly-sweater-pick")
-        page.click("#ask-options .opt:has(.score:has-text('⭐'))")
+        page.click("#ask-options .opt:has(.score:has-text('★'))")
         wait_done(page, args.timeout)
         page.evaluate("document.querySelector('#behind').open = true")
         shoot(page, args.out, f"{len(RUNS) + 4:02d}-ugly-sweater-result")
