@@ -14,9 +14,13 @@ const FIELD_HINTS = {
   "sneaker_lab.scene": "Where the hero shot is staged: a stadium, a rooftop, a sled track and more.",
   "sneaker_lab.campaign": "Adds two colorway edits, Tinsel's launch copy, a poster and a 360 spin (3 more images, about 9 cents).",
   // Trading Cards
-  display_name: "The name printed on your card. Leave it empty and Tinsel invents one.",
-  archetype: "Your character class, like Spreadsheet Elf or IT Help-Desk Hero. It decides the pose and the stats.",
-  traits: "Two or three words, comma separated. Tinsel turns them into stats and a special ability.",
+  display_name: "The name printed on your card. Leave it empty for a surprise name.",
+  q_snow_day: "Quiz question 1 of 5. Your first three answers vote for your House (Frost, Ember, Tinsel or Evergreen).",
+  q_drink: "Quiz question 2 of 5. Votes for your House, which shapes your stats and type matchups.",
+  q_role: "Quiz question 3 of 5. The last House vote. Ties are broken alphabetically.",
+  q_move: "Your card's Ability, used once per fight in Snowball Showdown.",
+  q_spirit: "The creature that stars on your card (or rides along, if you add your own photo).",
+  "holiday_legends.art_style": "Series look matches the set cards in your binder. Or pick any style for a one-off.",
   // Multiverse
   universe: "One of 12 universe directors. The graph routes to exactly one of them; no model makes that choice.",
   brief: "Optional direction for the shot, like 'hero shot at the cookie castle gates'.",
@@ -40,10 +44,10 @@ const FIELD_HINTS = {
   "holiday_comic.style": "The drawing style: newspaper strip, manga, superhero and more.",
   "holiday_comic.department": "The team the comic is about.",
   // Card game
-  pack: "Daily pack: free once a day, the third card is Rare or better. Booster: any time.",
   collector: "Your name in the binder and on cards you trade.",
-  opponent: "A North Pole Boss, or a card file a coworker sent you.",
-  card_id: "Which of your cards fights. Empty picks your strongest.",
+  mode: "Friendly: one 3 v 3 match. Gauntlet: all four North Pole Bosses in a row, with a gift after each win.",
+  team: "Up to three card ids from your binder, comma separated. Empty picks your highest-rated cards.",
+  opponent: "Random: a wild team near your strength. Binder: the cards coworkers traded you. Or a North Pole Boss and its crew.",
   // Photo Booth
   edit: "A ready-made festive edit: Santa hats, snow, gingerbread, a North Pole backdrop and more. Ignored if you write your own below.",
   instruction: "Your own edit in plain words, like 'put my dog in a sleigh on my desk'. Jingle turns it into a precise instruction that keeps everything else the same.",

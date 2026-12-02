@@ -144,8 +144,8 @@ def check_result(page, base: str, wf: str, min_images: int = 1) -> dict[str, byt
 
 WORKFLOWS = [
     # (workflow, form fields, photo tiles, option to click when it pauses, min images)
-    ("holiday_legends", {"display_name": "Comet Corgi", "archetype": "spreadsheet elf", "department": "Finance",
-                         "traits": ["fearless", "cheerful"]}, {"star": "corgi.jpg", "place": "office.jpg"}, None, 1),
+    ("holiday_legends", {"display_name": "Comet Corgi", "department": "Finance", "q_move": "one huge snowball",
+                         "q_spirit": "fox"}, {"star": "corgi.jpg", "place": "office.jpg"}, None, 1),
     ("sneaker_lab", {"theme": "christmas", "palette": "candy cane", "campaign": True,
                      "description": "Santa's race-day sneakers"}, {}, None, 3),
     ("multiverse", {"universe": "gingerbread"}, {"place": "office.jpg"}, None, 1),
@@ -216,49 +216,53 @@ def test_photo_booth_edit_then_edit_again(page, server):
 
 def test_card_game_pack_showdown_trade(page, server):
     base, _ = server
-    page.goto(base + "cards.html")
-    page.click(".tabs button[data-tab='packs']")
-    page.click(".pack.booster")
-    page.wait_for_function("['Click a card to flip it', \"The pack wouldn't open\"].includes("
-                           "document.querySelector('#pack-title').textContent)", timeout=RUN_TIMEOUT)
-    assert page.text_content("#pack-title") == "Click a card to flip it", page.text_content("#reveal-hint")
-    page.click("text=Flip all")
-    page.wait_for_function("document.querySelectorAll('#reveal-row .flip.open').length === 3", timeout=10_000)
-    page.wait_for_function("[...document.querySelectorAll('#reveal-row img')].every(i => i.complete && i.naturalWidth > 0)")
+    page.goto(base + "cards.html#packs")
+    page.wait_for_selector("#open-pack:not([disabled])")
+    page.click("#open-pack")
+    page.click(".big-pack")
+    # The pack is printed (and the announcer hypes it); then five cards stack up to flip.
+    page.wait_for_selector(".scard, .opening-done:not([hidden])", timeout=RUN_TIMEOUT)
+    assert page.locator(".scard").count() == 5, page.inner_text("#opening")
+    page.click("text=Reveal all")
+    page.locator(".scard:not(.gone)").first.click()
+    page.wait_for_selector(".summary .sc img", timeout=30_000)
+    page.wait_for_function("[...document.querySelectorAll('.summary img')].every(i => i.complete && i.naturalWidth > 0)")
     binder = page.request.get(base + "api/cards/binder").json()
-    mine = [c for c in binder["cards"] if c.get("source") != "trade" and not c.get("boss")]
-    assert len(mine) >= 3, binder
-    card = mine[-1]
-    for kind in ("png", "holo", "reveal"):
+    assert len(binder["cards"]) >= 5 and binder["packs_opened"] >= 1, binder
+    card = binder["cards"][0]
+    for kind in ("png", "thumb", "holo", "reveal"):
         r = page.request.get(f"{base}api/cards/card/{card['card_id']}/{kind}?download=1")
         assert r.status == 200, (kind, r.status)
         check_image(r.body(), f"card/{kind}")
-    record("web", "card_pack", cards=[f"{c['name']} ({c['rarity']}, {c['house']})" for c in mine[-3:]])
+    record("web", "card_pack", cards=[f"{c['name']} ({c['rarity']} {c['variant_label']}, grade {c['grade']})"
+                                      for c in binder["cards"][:5]])
+    page.click("text=Close")
 
-    # Snowball Showdown against Krampus with the card we just pulled, clicking a move each round.
+    # Snowball Showdown: a 3 v 3 friendly against a wild team, clicking Throw each turn.
     page.click(".tabs button[data-tab='showdown']")
     page.wait_for_selector("#sd-rivals .pick")
-    page.locator("#sd-rivals .pick", has_text="Krampus").first.click()
     page.click("#sd-go")
-    rounds, end = 0, time.time() + 300
+    turns, end = 0, time.time() + 420
     while time.time() < end and page.is_hidden("#sd-result"):
-        if page.locator("#sd-moves.live button:not([disabled])").count():
-            page.locator("#sd-moves.live button:not([disabled])").first.click()
-            rounds += 1
-        page.wait_for_timeout(800)
+        live = page.locator("#sd-moves.live button:not([disabled])")
+        if live.count():
+            live.first.click()
+            turns += 1
+        page.wait_for_timeout(700)
     assert page.is_visible("#sd-result"), page.inner_text("#sd-feed")[:800]
-    assert 1 <= rounds <= 2, rounds  # rounds alternate: round 2 is the rival's call
+    assert turns >= 2, turns
     page.wait_for_function("document.querySelector('#sd-result img').naturalWidth > 0", timeout=30_000)
     href = page.locator("#sd-result a").first.get_attribute("href")
     r = page.request.get(base + href)
     assert r.status == 200
     check_image(r.body(), "showdown/replay.gif")
-    record("web", "snowball_showdown", rounds=rounds, title=page.inner_text("#sd-result h2"))
+    record("web", "snowball_showdown", turns=turns, title=page.inner_text("#sd-result h2"))
 
-    # Trade: a card file goes back in through the Trade tab's file input.
-    card_png = page.request.get(f"{base}api/cards/card/{card['card_id']}/png?download=1").body()
+    # Trade: trade a card away (it downloads and leaves the binder), then bring it back.
+    r = page.request.post(f"{base}api/cards/card/{card['card_id']}/trade")
+    assert r.status == 200
     trade = RUN_DIR / "trade-card.png"
-    trade.write_bytes(card_png)
+    trade.write_bytes(r.body())
     page.click(".tabs button[data-tab='trade']")
     page.set_input_files("#import-file", str(trade))
     page.wait_for_selector("#import-result h2, #import-result .err")

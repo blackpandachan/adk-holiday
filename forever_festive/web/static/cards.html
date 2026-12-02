@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Holiday Legends</title>
+  <title>Creatures of the North Pole</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
   <link rel="stylesheet" href="cards.css">
 </head>
@@ -13,109 +13,132 @@
     <a class="back" href="./">← North Pole Workshop</a>
     <div class="hero-row">
       <div>
-        <p class="kicker">PUMA North Pole <i></i> Trading card game</p>
-        <h1>Holiday <span>Legends</span></h1>
-        <p class="sub">Open packs, fill your binder, trade card files with coworkers and settle it in a Snowball Showdown. Every card is made by Google ADK workflows on your own machine.</p>
+        <p class="kicker">PUMA North Pole <i></i> Trading card game <i></i> Series 2</p>
+        <h1>Creatures of the <span>North Pole</span></h1>
+        <p class="sub">Rip packs, chase the Mythic black cat, battle three on three, beat the four bosses and build a binder worth showing off. Made by Google ADK workflows on your own machine.</p>
       </div>
-      <div class="me" id="me"></div>
+      <div class="wallet" id="wallet" aria-live="polite"></div>
     </div>
     <nav class="tabs" role="tablist">
-      <button data-tab="binder" aria-selected="true">Binder</button>
-      <button data-tab="packs">Open packs</button>
+      <button data-tab="packs" aria-selected="true">Open packs</button>
+      <button data-tab="binder">Binder</button>
       <button data-tab="showdown">Snowball Showdown</button>
+      <button data-tab="create">Make your card</button>
       <button data-tab="trade">Trade</button>
-      <button data-tab="rules">How it works</button>
+      <button data-tab="rules">How to play</button>
     </nav>
   </header>
 
   <main>
+    <!-- PACKS -->
+    <section id="tab-packs" class="tab">
+      <div class="pack-home" id="pack-home">
+        <button class="foil-pack" id="pack-btn" aria-label="Open a pack">
+          <span class="crimp top"></span>
+          <span class="pack-art"></span>
+          <span class="pack-label">
+            <small>PUMA North Pole · Series 2</small>
+            <b>Creatures of the North Pole</b>
+            <em>5 cards · 1 Rare or better</em>
+          </span>
+          <span class="crimp bottom"></span>
+        </button>
+        <div class="pack-side">
+          <h2 class="section">Rip a pack</h2>
+          <p class="lead">Five cards, revealed one at a time, best last. Every card is a real creature from a 25-card set, with a rolled finish and condition.</p>
+          <div class="pack-cta">
+            <button class="primary big" id="open-pack">Open a pack · 🎟 1</button>
+            <button class="ghost" id="claim-daily">Claim today's free ticket</button>
+          </div>
+          <div class="pity" id="pity"></div>
+          <div class="odds" id="odds"></div>
+          <p class="note">Packs are free to open: the set's art is already painted. Only an Alt Art pull (about 1 pack in 12) paints a brand-new picture, about 3 cents.</p>
+        </div>
+      </div>
+      <div class="run-panel" id="pack-run"></div>
+    </section>
+
     <!-- BINDER -->
-    <section id="tab-binder" class="tab">
-      <div class="statbar" id="statbar"></div>
-      <div class="houses" id="houses"></div>
-      <h2 class="section">Series 1: North Pole Office <small id="set-progress"></small></h2>
-      <div class="slots" id="slots"></div>
+    <section id="tab-binder" class="tab" hidden>
+      <div class="score-board" id="score-board"></div>
+      <h2 class="section">Showcase <small>your three proudest cards, on your share poster</small></h2>
+      <div class="showcase" id="showcase"></div>
+      <h2 class="section">The set <small id="set-progress"></small></h2>
+      <div class="set-grid" id="set-grid"></div>
       <h2 class="section">All your cards <small id="card-count"></small></h2>
       <div class="filters" id="filters"></div>
       <div class="grid" id="all-cards"></div>
-      <h2 class="section">Recent showdowns</h2>
+      <h2 class="section">Recent battles</h2>
       <div class="battles" id="battles"></div>
-    </section>
-
-    <!-- PACKS -->
-    <section id="tab-packs" class="tab" hidden>
-      <div class="pack-row">
-        <div class="packs">
-          <button class="pack daily" data-pack="daily">
-            <span class="pack-kicker">Free roll, once a day</span>
-            <span class="pack-name">Daily<br>Pack</span>
-            <span class="pack-foot">3 cards · 1 Rare or better</span>
-          </button>
-          <button class="pack booster" data-pack="booster">
-            <span class="pack-kicker">Any time</span>
-            <span class="pack-name">Booster<br>Pack</span>
-            <span class="pack-foot">3 cards · 1 Rare or better</span>
-          </button>
-        </div>
-        <form class="panel pack-form" id="pack-form">
-          <h3>Pack options</h3>
-          <label>Department on the cards <input name="department" placeholder="Finance" maxlength="60"></label>
-          <label>Art style <select name="art_style" id="pack-style"></select></label>
-          <label>Holiday <select name="season" id="pack-season"></select></label>
-          <p class="note">Each pack makes 3 portraits with Nano Banana 2.1, about 10 cents. One text call writes all three cards.</p>
-        </form>
-      </div>
-      <div id="pack-stage" class="stage" hidden>
-        <p class="stage-title" id="pack-title">Tearing the foil…</p>
-        <div class="reveal-row" id="reveal-row"></div>
-        <p class="hint" id="reveal-hint"></p>
-      </div>
-      <div class="run-panel" id="pack-run"></div>
     </section>
 
     <!-- SHOWDOWN -->
     <section id="tab-showdown" class="tab" hidden>
       <div id="sd-setup">
-        <h2 class="section">1. Pick your card</h2>
-        <div class="picker" id="sd-mine"></div>
-        <h2 class="section">2. Pick a rival <small>Beat all four bosses to become North Pole Champion</small></h2>
-        <div class="picker" id="sd-rivals"></div>
-        <div class="go"><button class="primary big" id="sd-go" disabled>Start the showdown ❄</button>
-          <span class="note">Text only: a few cheap model calls, no images. The replay GIF is drawn on your computer.</span></div>
+        <div class="modes" id="sd-modes">
+          <button class="mode" data-mode="friendly" aria-pressed="true">
+            <b>Friendly</b><span>One 3 v 3 match. Win for XP and a pack ticket (3 a day).</span></button>
+          <button class="mode" data-mode="gauntlet" aria-pressed="false">
+            <b>The Gauntlet</b><span>All four bosses in a row, a gift after each win. A ticket per boss, and each boss's Secret card the first time you beat it.</span></button>
+        </div>
+        <div id="sd-opp-wrap">
+          <h2 class="section">Pick a rival</h2>
+          <div class="picker" id="sd-rivals"></div>
+        </div>
+        <h2 class="section">Pick your team <small id="sd-team-note">tap up to three cards; empty picks your best</small></h2>
+        <div class="picker team" id="sd-mine"></div>
+        <div class="go"><button class="primary big" id="sd-go">Start the showdown ❄</button>
+          <span class="note">Text only: a few cheap model calls per match, no images.</span></div>
       </div>
       <div id="sd-arena" class="arena" hidden>
-        <div class="side you">
-          <div class="label">You</div>
-          <img id="sd-you-img" alt="">
-          <div class="moves" id="sd-moves"></div>
-          <label class="special"><input type="checkbox" id="sd-special"> Play my special (+15, once)</label>
+        <div class="arena-head"><span id="sd-title">Snowball Showdown</span><span id="sd-turn"></span></div>
+        <div class="row rival" id="sd-rival-row"></div>
+        <div class="pitch">
+          <div class="fighter rival" id="sd-rival-active"></div>
+          <div class="vs">VS</div>
+          <div class="fighter you" id="sd-you-active"></div>
         </div>
-        <div class="middle">
-          <div class="score" id="sd-score">0 <span>–</span> 0</div>
-          <div class="round" id="sd-round">Round 1</div>
-          <div class="feed" id="sd-feed" aria-live="polite"></div>
-        </div>
-        <div class="side rival">
-          <div class="label">Rival</div>
-          <img id="sd-rival-img" alt="">
-          <div class="edge" id="sd-edge"></div>
-        </div>
+        <div class="taunt" id="sd-taunt" hidden></div>
+        <div class="row you" id="sd-you-row"></div>
+        <div class="moves" id="sd-moves"></div>
+        <div class="feed" id="sd-feed" aria-live="polite"></div>
       </div>
       <div id="sd-result" class="sd-result" hidden></div>
       <div class="run-panel" id="sd-run"></div>
+    </section>
+
+    <!-- CREATE -->
+    <section id="tab-create" class="tab" hidden>
+      <div class="create">
+        <form class="quiz" id="quiz">
+          <h2 class="section">Make your own card</h2>
+          <p class="lead">Five quick questions. Your answers pick your House and Ability; the workshop rolls the Rarity and Rating, so anything from a scrappy Common to a 1 in 25 lucky god roll can happen.</p>
+          <div id="quiz-qs"></div>
+          <div class="quiz-extra">
+            <label>Name on the card <input name="display_name" maxlength="40" placeholder="Leave empty for a surprise"></label>
+            <label>Department <input name="department" maxlength="60" placeholder="Finance"></label>
+            <label>Art style <select name="art_style" id="quiz-style"></select></label>
+            <label class="photo">Star photo (optional): you, your pet or a toy <input type="file" name="photo_star" accept="image/*"></label>
+          </div>
+          <button class="primary big" type="submit">Print my card · about 3 cents</button>
+          <p class="note">Your photo stays on your machine and is only sent to the image model to paint your card.</p>
+        </form>
+        <div class="create-out" id="create-out"></div>
+      </div>
+      <div class="run-panel" id="create-run"></div>
     </section>
 
     <!-- TRADE -->
     <section id="tab-trade" class="tab" hidden>
       <div class="trade">
         <div class="panel">
-          <h3>Send a card</h3>
+          <h3>How trading works</h3>
           <ol>
-            <li>Open a card in your <a href="#binder">binder</a> and press <b>Download card file</b>.</li>
-            <li>Send the PNG to a coworker in chat or email. The card's data, stats and owner history ride inside the image.</li>
-            <li>They drop it on this page. It's theirs to battle with (you keep your copy: it's the holidays).</li>
+            <li>Open a card in your <a href="#binder">binder</a> and press <b>Trade away</b>. You get its card file (a PNG) and it leaves your binder, with 5 ❄ as a thank-you.</li>
+            <li>Send the PNG to a coworker in chat or email. The card's data, condition, level and owner history ride inside the image.</li>
+            <li>They drop it here. Their first trade-in each day earns a 🎟 friendship ticket.</li>
           </ol>
-          <p class="note">Edited card files are caught by the mint seal, and stats above the rarity's budget are confiscated by Krampus.</p>
+          <p class="note">Edited card files are caught by the mint seal, and stats that don't match the set list are confiscated by Krampus.</p>
         </div>
         <label class="drop" id="drop">
           <input type="file" id="import-file" accept="image/png" hidden>
@@ -131,6 +154,14 @@
       <div class="rules" id="rules"></div>
     </section>
   </main>
+
+  <div class="opening" id="opening" hidden>
+    <div class="flash" id="flash"></div>
+    <p class="opening-title" id="opening-title">Tear the foil</p>
+    <div class="opening-stage" id="opening-stage"></div>
+    <p class="opening-hint" id="opening-hint"></p>
+    <div class="opening-done" id="opening-done" hidden></div>
+  </div>
 
   <dialog id="modal" class="modal">
     <button class="close" id="modal-close" aria-label="Close">×</button>

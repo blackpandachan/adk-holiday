@@ -168,7 +168,7 @@ def test_every_app_is_listed_and_has_a_graph(adk):
 
 def test_holiday_legends_with_star_and_place(adk):
     app, sid = "holiday_legends", adk.session("holiday_legends")
-    events = adk.send(app, sid, json.dumps({"display_name": "Pixel Prancer", "archetype": "spreadsheet elf",
+    events = adk.send(app, sid, json.dumps({"display_name": "Pixel Prancer", "q_spirit": "reindeer",
                                             "department": "Finance", "photos": ["star", "place"]}),
                       ["corgi.jpg", "office.jpg"])
     assert any("in your binder" in t for t in texts(events)), texts(events)[-2:]
@@ -250,33 +250,33 @@ def test_photo_booth_compose_then_edit_again(adk):
     assert ok, why
 
 
-def test_card_pack_booster(adk):
+def test_card_pack_opens_five_cards(adk):
     app, sid = "card_pack", adk.session("card_pack")
-    events = adk.send(app, sid, json.dumps({"pack": "booster", "department": "Footwear"}))
+    events = adk.send(app, sid, json.dumps({"collector": "Live Elf"}))
     have = adk.artifacts(app, sid)
     cards = [a for a in have if a.startswith("card-") and a.endswith(".png")]
-    assert len(cards) == 3, f"expected three cards, got {have}; {texts(events)[-2:]}"
+    assert len(cards) == 5, f"expected five cards, got {have}; {texts(events)[-2:]}"
     for c in cards:
         check_image(adk.artifact_bytes(app, sid, c), f"{app}/{c}")
-    record("adk_web", app, session=sid, artifacts=have)
+    check_image(adk.artifact_bytes(app, sid, "pack.gif"), f"{app}/pack.gif")
+    record("adk_web", app, session=sid, artifacts=have, summary=texts(events)[-1][:400])
 
 
 def test_snowball_showdown_full_match(adk):
     app, sid = "snowball_showdown", adk.session("snowball_showdown")
-    events = adk.send(app, sid, json.dumps({"opponent": "krampus"}))
-    calls = ["aim special", "speed", "spirit", "wrap", "aim"]
-    rounds = 0
+    events = adk.send(app, sid, json.dumps({"opponent": "random"}))
+    turns = 0
     while is_paused(events):
-        assert rounds < 5, "the match never ended"
-        events = adk.answer(app, sid, events, calls[rounds])
-        rounds += 1
-    assert 1 <= rounds <= 2, rounds  # rounds alternate: round 2 is the rival's call
+        assert turns < 60, "the match never ended"
+        events = adk.answer(app, sid, events, "ability" if turns == 1 else "throw")
+        turns += 1
+    assert turns >= 2, turns
     assert any("Replay saved" in t for t in texts(events)), texts(events)[-2:]
     have = adk.artifacts(app, sid)
     gif = next((a for a in have if a.endswith(".gif")), None)
     assert gif, have
     check_image(adk.artifact_bytes(app, sid, gif), f"{app}/{gif}")
-    record("adk_web", app, session=sid, artifacts=have, rounds=rounds)
+    record("adk_web", app, session=sid, artifacts=have, turns=turns)
 
 
 def test_north_pole_router(adk):
