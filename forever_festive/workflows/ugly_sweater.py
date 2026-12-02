@@ -17,7 +17,8 @@ from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..nodes.paid_image import FriendlyStop, generate_artwork
-from ..outputs import describe_saved, save_output
+from ..motion import stamp_gif
+from ..outputs import save_motion, describe_saved, save_output
 from ..render import CardSpec, render_card
 from ..schemas.contracts import (ArtifactReference, LlmOutput, Concept, ConceptSelection, ConceptSet,
                                  CreationResult, CreativeBrief)
@@ -254,12 +255,15 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
             kicker="Ugly Sweater",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
+        score = ctx.state.get("sweater_score")
+        motion = await save_motion(ctx, CHALLENGE, "score-stamp.gif", lambda: stamp_gif(
+            art.inline_data.data, f"UGLINESS {score}/10" if score else "UGLY!"))
         version = card.version
         result = CreationResult(
             creation_id=ctx.session.id, challenge_id=CHALLENGE, title=chosen.title,
             description=chosen.description,
             artwork=ArtifactReference(filename="card.png", version=version, mime_type="image/png"),
-            extra_artifacts=[ref], image_operations_used=1,
+            extra_artifacts=[*motion, ref], image_operations_used=1,
         )
         yield Event(message=f"Your sweater '{chosen.title}' is ready.\nSaved to {describe_saved(CHALLENGE, ctx.session.id, card)}")
         yield Event(output=result.model_dump())

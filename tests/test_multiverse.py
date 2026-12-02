@@ -20,6 +20,7 @@ async def test_routes_to_exactly_one_director(universe):
     assert result["challenge_id"] == "multiverse" and result["review_status"] == "pass"
     assert len(seen) == 1 and multiverse.UNIVERSES[universe].split(":")[0] in str(seen[0])
     assert len(svc.images.calls) == 1 and svc.images.calls[0]["aspect_ratio"] == "16:9"
+    assert result["extra_artifacts"][0]["filename"] == "push-in.gif"
 
 
 async def test_invalid_universe_rejected_without_llm():

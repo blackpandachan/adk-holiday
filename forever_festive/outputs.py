@@ -50,3 +50,13 @@ def describe_saved(challenge: str, session_id: str, ref: ArtifactReference) -> s
         return str(path.resolve().relative_to(Path.cwd().resolve()))
     except ValueError:
         return str(path)
+
+
+async def save_motion(ctx: Context, challenge: str, filename: str, make) -> list[ArtifactReference]:
+    """Save a locally drawn GIF extra. Best effort: a failure never fails the run."""
+    try:
+        data = make()
+    except Exception as e:  # noqa: BLE001 - an extra must not break the creation
+        log.warning("could not draw %s: %s", filename, e)
+        return []
+    return [await save_output(ctx, challenge, filename, data, "image/gif")]

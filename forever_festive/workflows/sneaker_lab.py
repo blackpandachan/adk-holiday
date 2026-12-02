@@ -16,14 +16,14 @@ from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..nodes.paid_image import FriendlyStop, generate_artwork
-from ..outputs import describe_saved, save_output
+from ..outputs import save_motion, describe_saved, save_output
 from ..nodes.product_review import review_artwork
 from ..render import CardSpec, render_card, render_poster
 from ..review import Product, catalog, resolve_reference
 from ..schemas.contracts import ArtifactReference, CreationResult, CreativeBrief, LlmOutput
 from ..services import get_services
 from ..styles import PALETTES, SEASONS, SURPRISE, pick, rng_for
-from ..motion import TURNTABLE_PROMPT, slice_grid, spin_gif
+from ..motion import SHEET_ASPECT, TURNTABLE_PROMPT, cycle_gif, slice_grid, spin_gif
 from ..art_direction import CARD_FRAMING, culture_for, director_rules
 from .common import (UPLOAD_MIME, ModelFor, as_model, default_model_for, extract_upload,
                      make_agent, parse_form, uploaded_product)
@@ -290,9 +290,12 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                             body=f"{copy.launch_copy} Drops {copy.drop_date}.",
                             kicker="Design Studio")
         poster_ref = await save_output(ctx, CHALLENGE, "poster.png", png, "image/png")
+        motion = await save_motion(ctx, CHALLENGE, "colorways.gif", lambda: cycle_gif(
+            [hero_bytes, *(b for _, b in thumbs)], [name] + [f"{n} colorway" for n, _ in thumbs])) \
+            if thumbs else []
         result = result.model_copy(update={
             "artwork": poster_ref,
-            "extra_artifacts": [*result.extra_artifacts, result.artwork],
+            "extra_artifacts": [*motion, *result.extra_artifacts, result.artwork],
             "image_operations_used": result.image_operations_used + len(thumbs),
         })
         yield Event(state={"sneaker_result": result.model_dump()},
@@ -311,7 +314,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         hero_part = await ctx.load_artifact(hero.filename, version=hero.version)
         backdrop = ctx.state["sneaker_form"]["palette"][0]
         brief = CreativeBrief.model_validate(ctx.state["sneaker_brief"]).model_copy(update={
-            "image_prompt": TURNTABLE_PROMPT.format(backdrop=backdrop), "aspect_ratio": "16:9"})
+            "image_prompt": TURNTABLE_PROMPT.format(backdrop=backdrop), "aspect_ratio": SHEET_ASPECT})
         try:
             sheet = await generate_artwork(ctx, brief, slot="spin-sheet", challenge_id=CHALLENGE,
                                            references=[hero_part])
