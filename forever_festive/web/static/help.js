@@ -1,0 +1,55 @@
+// Hover help for the workflow pages. Keys are "workflow.field" (most specific) or "field".
+// Plain data: app.js shows these as a "?" tip beside each field label.
+const FIELD_HINTS = {
+  // shared
+  theme: "Which holiday sets the mood: lights, colours and props. Surprise me picks one of eight.",
+  season: "Which holiday sets the mood: lights, colours and props. Surprise me picks one of eight.",
+  palette: "The colour story Jingle designs with. Surprise me rolls one for you.",
+  art_style: "The look of the picture, from sports campaign photo to claymation or comic book.",
+  department: "Your team. It shows up on the card and gives the writers something to riff on.",
+  description: "Optional. A sentence in your own words. Jingle folds it into the creative brief.",
+  product_id: "A real PUMA silhouette from the catalog. Attach a photo below to use any product instead.",
+  // Design Studio
+  "sneaker_lab.product_id": "The real silhouette Stitch designs on. Attach your own shoe photo below to use that instead.",
+  "sneaker_lab.scene": "Where the hero shot is staged: a stadium, a rooftop, a sled track and more.",
+  "sneaker_lab.campaign": "Adds two colorway edits, Tinsel's launch copy, a poster and a 360 spin (3 more images, about 9 cents).",
+  // Trading Cards
+  display_name: "The name printed on your card. Leave it empty and Tinsel invents one.",
+  archetype: "Your character class, like Spreadsheet Elf or IT Help-Desk Hero. It decides the pose and the stats.",
+  traits: "Two or three words, comma separated. Tinsel turns them into stats and a special ability.",
+  // Multiverse
+  universe: "One of 12 universe directors. The graph routes to exactly one of them; no model makes that choice.",
+  brief: "Optional direction for the shot, like 'hero shot at the cookie castle gates'.",
+  // Ugly Sweater
+  wearer: "Who models the winning sweater: a corgi, a yeti, a robot, a mannequin and more.",
+  "ugly_sweater.style": "The knitting technique: chunky cable, fair isle, sequins and so on.",
+  absurdity: "1 is office-party safe. 5 is light-up tinsel mohawk territory.",
+  department_joke: "An in-joke for your team. The designers try to knit it in.",
+  // Snow Globe
+  "snow_globe.scene": "What sits inside the glass: an office, a stadium, a forest, a city street.",
+  who: "Optional. Who the tiny figurines are, like 'our team in ugly sweaters'.",
+  dedication: "Optional. Engraved on the base, like 'For the IT crew'.",
+  // Action Figure
+  figure_name: "The name on the box. Leave it empty for a surprise.",
+  job: "The figure's day job. The toy designer picks accessories to match.",
+  accessories: "Up to three, comma separated. Leave empty and Jingle picks them.",
+  packaging: "The box style: 80s retro card, deluxe window box, collector's tin and more.",
+  // Comic
+  premise: "The story in one line, like 'secret santa chaos'. Tinsel writes four panels from it.",
+  cast: "Who appears, comma separated. Leave empty for a cast of coworkers.",
+  "holiday_comic.style": "The drawing style: newspaper strip, manga, superhero and more.",
+  "holiday_comic.department": "The team the comic is about.",
+  // Card game
+  pack: "Daily pack: free once a day, the third card is Rare or better. Booster: any time.",
+  collector: "Your name in the binder and on cards you trade.",
+  opponent: "A North Pole Boss, or a card file a coworker sent you.",
+  card_id: "Which of your cards fights. Empty picks your strongest.",
+};
+
+const UI_HINTS = {
+  make: "Runs the workflow for real with your key: makes the images and saves everything to your output folder.",
+  demo: "Replays a recorded real run. No key needed and nothing is billed.",
+  photo: "Optional. Sent to the model as the reference image and saved only in your local output folder.",
+  behind: "The ADK pattern, the steps, and the structured output of every node in this run.",
+  graph: "The workflow's real ADK graph. Red: finished. Gold: running next. Dashed: a loop back.",
+};

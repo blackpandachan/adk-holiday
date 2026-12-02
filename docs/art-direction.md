@@ -93,7 +93,7 @@ is Google's open-source reference studio for Imagen, Veo and Gemini. Three ideas
 
 A free extra in the same spirit: every trading card also gets a holo-foil shine GIF.
 
-![360 spin](gallery/v2/sneaker-spin.gif) ![Holo card](gallery/v2/trading-card-holo.gif)
+![360 spin](../forever_festive/web/static/demos/sneaker_lab/spin.gif) ![Holo card](../forever_festive/web/static/demos/holiday_legends/card-holo.gif)
 
 ## 6. Words in the image: comics and toy boxes
 

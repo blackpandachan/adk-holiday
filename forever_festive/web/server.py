@@ -461,7 +461,9 @@ def create_app(model_for=None, persist: bool | None = None) -> FastAPI:
                     items.append({"workflow": f.parts[-3], "session": f.parts[-2], "name": f.name,
                                   "url": f"/out/{f.relative_to(root).as_posix()}",
                                   "mtime": f.stat().st_mtime,
-                                  "final": f.name.startswith(("card", "poster", "spin.", "spin-v"))})
+                                  "final": f.name.startswith(("card", "poster", "spin.", "spin-v", "comic-page",
+                                                               "figure-card"))
+                                  and not f.name.startswith(("card-holo", "card-reveal"))})
         items.sort(key=lambda i: i["mtime"], reverse=True)
         return {"items": items[:300]}
 

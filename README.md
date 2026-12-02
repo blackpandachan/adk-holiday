@@ -84,6 +84,8 @@ Using Google Cloud instead of an API key: `gcloud auth application-default login
   (dashed) are all visible.
 - **Presenter tour**: one button (or `#tour`) plays every recorded demo back to back with the
   graph lighting up. Arrow keys step, space pauses, Esc ends. Made for showing the kit to a room.
+- **Help**: a ? tip on every form field, and a Help & FAQ tab (`#help`) that explains each pane,
+  the elves, costs, files, photos and how to open a run in `adk web`.
 - **Behind the AI**: the graph's pattern, its steps, the structured output of every node, and
   what the run spent.
 - **Runs & traces**: every run on your computer, replayable with its full trace. Each run is also
@@ -162,6 +164,7 @@ uv run python scripts/screenshots.py            # replays the demos, writes docs
 - `forever_festive/render.py` deterministic card, poster and page rendering; `motion.py` the free GIFs
 - `forever_festive/art_direction.py` the house look every prompt follows; `fonts/` and `brand/` the bundled type and PUMA wordmark
 - `forever_festive/styles.py` the shared variety decks
+- `forever_festive/web/static/help.js` the hover tips for form fields (add a key when you add a field)
 - `scripts/rebuild_demo_gifs.py` redraws the demo GIFs from their stills after changing `motion.py` (free)
 - `agents/` one ADK app per workflow (`app` and `root_agent` in each `agent.py`) for `adk web`, plus `north_pole` for all of them behind one router
 - `docs/spike-report.md` what ADK 2.15.1 actually does; `docs/models-and-cost.md` models and cost
