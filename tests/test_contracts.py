@@ -14,17 +14,12 @@ BRIEF = {
     "visual_style": "clean product photography",
 }
 
-# Every contract each workflow spec (planning kit workflows/01-09) proposes.
+# Every contract the four in-scope challenge specs propose.
 SPEC_CONTRACTS = {
     "sneaker_lab": ["CreativeBrief", "ArtifactReference", "ProductReview", "CreationResult"],
     "ugly_sweater": ["ConceptSet", "ConceptSelection", "CreativeBrief", "CreationResult"],
     "holiday_legends": ["CharacterBrief", "PortraitResult", "Stats", "Lore", "CreationResult"],
-    "mascot_factory": ["MascotBrief", "ArtifactReference", "EditSelection", "CreationResult"],
-    "north_pole_games": ["SportBrief", "SportConcept", "EquipmentConcept", "EventBrief", "CreationResult"],
     "multiverse": ["MultiverseBrief", "CreativeBrief", "ArtifactReference", "ProductReview", "CreationResult"],
-    "north_pole_pictures": ["MovieConcept", "CreativeBrief", "ArtifactReference", "CreationResult"],
-    "time_machine": ["EraBrief", "ProductReference", "StyleGuide", "CreativeBrief", "CreationResult"],
-    "holiday_catalog": ["CatalogSelection", "EditorialBrief", "CoverArtifact", "CatalogResult"],
 }
 
 
@@ -76,17 +71,6 @@ def test_concept_set_needs_exactly_three():
         c.ConceptSet(concepts=_concepts().concepts[:2])
 
 
-def test_edit_selection_rules():
-    assert c.EditSelection(action="keep")
-    assert c.EditSelection(action="edit", edit_instruction="add a scarf", confirm_extra_credit=True)
-    with pytest.raises(ValidationError):
-        c.EditSelection(action="edit", edit_instruction="add a scarf")  # no credit confirmation
-    with pytest.raises(ValidationError):
-        c.EditSelection(action="edit", confirm_extra_credit=True)  # no instruction
-    with pytest.raises(ValidationError):
-        c.EditSelection(action="keep", confirm_extra_credit=True)
-
-
 # ---- holiday legends
 
 def _card(**portrait):
@@ -114,50 +98,13 @@ def test_stats_are_bounded():
         c.Stats(festive_spirit=100, sleigh_speed=1, gift_wrapping=1, snowball_accuracy=1, special_ability="x")
 
 
-# ---- north pole games
+# ---- multiverse
 
-def _sport(requires):
-    return c.SportConcept(name="Snowshoe Polo", summary="Polo on snowshoes.", requires_equipment=requires)
-
-
-def test_event_brief_equipment_matches_branch():
-    equip = c.EquipmentConcept(name="Candy mallet", description="Peppermint striped.")
-    assert c.EventBrief(sport=_sport(True), equipment=equip, rules=["No running"], poster=BRIEF)
-    assert c.EventBrief(sport=_sport(False), rules=["No running"], poster=BRIEF)
-    with pytest.raises(ValidationError):
-        c.EventBrief(sport=_sport(True), rules=["No running"], poster=BRIEF)
-    with pytest.raises(ValidationError):
-        c.EventBrief(sport=_sport(False), equipment=equip, rules=["No running"], poster=BRIEF)
-    with pytest.raises(ValidationError):
-        c.EventBrief(sport=_sport(False), rules=["x" * 161], poster=BRIEF)
-
-
-# ---- multiverse / time machine
-
-def test_invalid_universe_and_era_rejected():
+def test_invalid_universe_rejected():
     with pytest.raises(ValidationError):
         c.MultiverseBrief(product_id="p1", universe="underwater", style="s", brief="b")
+
+
+def test_out_of_scope_challenge_rejected():
     with pytest.raises(ValidationError):
-        c.EraBrief(product_id="p1", era="1960s", theme="t")
-
-
-def test_grounded_brief_carries_its_grounding():
-    g = c.GroundedCreativeBrief(**BRIEF, product_id="p1", era="1980s")
-    assert isinstance(g, c.CreativeBrief) and g.era == "1980s"
-    with pytest.raises(ValidationError):
-        c.GroundedCreativeBrief(**BRIEF, product_id="p1")
-
-
-# ---- catalog
-
-def test_catalog_selection_unique_entries():
-    with pytest.raises(ValidationError):
-        c.CatalogSelection(entry_ids=["a", "a"], editorial_theme="Winter")
-
-
-def test_catalog_publish_needs_approval():
-    base = dict(catalog_id="cat1", headline="Forever Festive", entries=[ART])
-    assert c.CatalogResult(**base).status == "pending_approval"
-    assert c.CatalogResult(**base, status="published", approved_by_admin=True)
-    with pytest.raises(ValidationError):
-        c.CatalogResult(**base, status="published")
+        c.ChallengeRequest(creation_id="x", challenge_id="mascot_factory", theme="t", style="s", description="d")
