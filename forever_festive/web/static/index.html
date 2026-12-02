@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>North Pole Workshop</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <header class="top">
+    <div class="brand">
+      <span class="kicker">Forever Festive</span>
+      <h1>North Pole Workshop</h1>
+      <p class="sub">Festive image workflows built with Google ADK. Pick a door, fill a form, watch the elves work.</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="studio" aria-selected="true">Workshop</button>
+      <button role="tab" data-tab="advent" aria-selected="false">24 Days of AI</button>
+      <button role="tab" data-tab="gallery" aria-selected="false">Gallery</button>
+    </nav>
+    <div id="status" class="status"></div>
+  </header>
+
+  <main>
+    <section id="tab-studio" class="tab">
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <section id="tab-advent" class="tab" hidden>
+      <p class="lede">One preset per day. Each door opens a workflow with the fields filled in, so you can tweak or just press Make.</p>
+      <div id="advent" class="advent"></div>
+    </section>
+
+    <section id="tab-gallery" class="tab" hidden>
+      <p class="lede">Everything you have made on this computer. Files live in your output folder: <code id="outdir"></code></p>
+      <div id="gallery" class="gallery"></div>
+    </section>
+
+    <section id="run" class="run" hidden>
+      <div class="run-head">
+        <button id="back" class="ghost">← All workflows</button>
+        <div>
+          <h2 id="run-title"></h2>
+          <p id="run-tagline" class="tagline"></p>
+        </div>
+      </div>
+      <div class="run-grid">
+        <form id="form" class="panel form">
+          <p id="run-blurb" class="blurb"></p>
+          <div id="fields"></div>
+          <label id="upload-wrap" class="field upload" hidden>
+            <span class="label">Your photo (optional)</span>
+            <input id="photo" type="file" accept="image/png,image/jpeg,image/webp">
+            <small id="upload-hint"></small>
+          </label>
+          <div class="actions">
+            <button id="make" type="submit" class="primary">Make it</button>
+            <span id="cost" class="cost"></span>
+          </div>
+        </form>
+
+        <div class="panel live">
+          <div id="timeline" class="timeline" aria-live="polite">
+            <p class="empty">The elves are waiting for your order.</p>
+          </div>
+          <div id="ask" class="ask" hidden>
+            <p id="ask-text"></p>
+            <div id="ask-options" class="ask-options"></div>
+            <form id="ask-form" class="ask-form">
+              <input id="ask-input" placeholder="or type a, b or c" autocomplete="off">
+              <button class="primary">Send</button>
+            </form>
+          </div>
+          <div id="result" class="result" hidden></div>
+          <details id="behind" class="behind">
+            <summary>Behind the AI</summary>
+            <div class="behind-grid">
+              <div><h4>Pattern</h4><ul id="patterns"></ul></div>
+              <div><h4>Steps</h4><ol id="plan"></ol></div>
+            </div>
+            <h4>What each step produced</h4>
+            <div id="trace" class="trace"></div>
+            <p id="spend" class="spend"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">Fictional AI holiday creations. Local only: runs on your machine with your own Gemini key or Google Cloud credentials.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

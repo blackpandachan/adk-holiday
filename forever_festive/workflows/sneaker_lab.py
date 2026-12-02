@@ -51,7 +51,6 @@ MAX_ATTEMPTS = 2
 
 
 class CampaignCopy(LlmOutput):
-    product_name: str = Field(max_length=60)
     tagline: str = Field(max_length=90)
     launch_copy: str = Field(max_length=300)
     drop_date: str = Field(max_length=40)
@@ -215,7 +214,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                     state={"sneaker_result": result.model_dump()})
         campaign = ctx.state["sneaker_form"].get("campaign", True)
         if campaign:
-            yield Event(message="Now the campaign: two more colorways, a product name and copy, "
+            yield Event(message="Now the campaign: two more colorways, launch copy "
                                 "and a poster (2 more images).")
         yield Event(output=result.model_dump(), route="campaign" if campaign else "done")
 
@@ -247,8 +246,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         output_schema=CampaignCopy, output_key="sneaker_copy",
         instruction=(
             "You are Tinsel, copywriter of the North Pole Design Studio. The user message holds a "
-            "fictional limited-edition holiday sneaker concept. Write a playful product name (up "
-            "to four words), a tagline (up to eight words) in the spirit of 'Even Santa needs a "
+            "fictional limited-edition holiday sneaker concept; keep its name exactly as given. "
+            "Write a tagline (up to eight words) in the spirit of 'Even Santa needs a "
             "performance upgrade', two sentences of tongue-in-cheek launch copy, and a fictional "
             "'drop date' on a holiday. It is a fictional concept: never claim it is for sale."
         ),
@@ -267,17 +266,18 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                 ref = ArtifactReference.model_validate(cw["artwork"])
                 part = await ctx.load_artifact(ref.filename, version=ref.version)
                 thumbs.append((cw["name"], part.inline_data.data))
-        png = render_poster(hero_bytes, thumbs, title=copy.product_name, tagline=copy.tagline,
+        result = CreationResult.model_validate(ctx.state["sneaker_result"])
+        name = result.title  # the card's name, so the card and the poster agree
+        png = render_poster(hero_bytes, thumbs, title=name, tagline=copy.tagline,
                             body=f"{copy.launch_copy} Drops {copy.drop_date}.",
                             kicker="NORTH POLE DESIGN STUDIO")
         poster_ref = await save_output(ctx, CHALLENGE, "poster.png", png, "image/png")
-        result = CreationResult.model_validate(ctx.state["sneaker_result"])
         result = result.model_copy(update={
-            "title": copy.product_name[:80], "artwork": poster_ref,
+            "artwork": poster_ref,
             "extra_artifacts": [*result.extra_artifacts, result.artwork],
             "image_operations_used": result.image_operations_used + len(thumbs),
         })
-        yield Event(message=f"Campaign poster for '{copy.product_name}' is ready.\nSaved to "
+        yield Event(message=f"Campaign poster for '{name}' is ready.\nSaved to "
                             f"{describe_saved(CHALLENGE, ctx.session.id, poster_ref)}")
         yield Event(output=result.model_dump())
 

@@ -24,3 +24,9 @@ async def test_plain_text_works_and_surprises_a_product():
     h = Harness(snow_globe.build(model_for=lambda r: SchemaLlm(calls=[], answers=ANSWERS)))
     result = final_output(await h.start("my team at a holiday party"))
     assert result is not None and len(svc.images.calls) == 1
+
+
+def test_plaque_lines_splits_comma_joined_verses():
+    from forever_festive.workflows.snow_globe import plaque_lines
+    assert plaque_lines("A\nB\n") == "A / B"
+    assert plaque_lines("The screens are dark, We sled down, the hill") == "The screens are dark / We sled down, the hill"

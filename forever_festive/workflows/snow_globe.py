@@ -8,6 +8,7 @@ reference image (catalog product or your own photo) carried into the generation.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from google.adk import Context, Event, Workflow
@@ -58,6 +59,14 @@ class GlobeForm(BaseModel):
 class Plaque(LlmOutput):
     title: str = Field(max_length=40)
     rhyme: str = Field(max_length=200)
+
+
+def plaque_lines(rhyme: str) -> str:
+    """Verse lines joined with ' / '. Models sometimes join lines with ', ' instead of newlines."""
+    lines = [ln.strip() for ln in rhyme.splitlines() if ln.strip()]
+    if len(lines) == 1:
+        lines = [ln.strip() for ln in re.split(r"[,;]\s+(?=[A-Z])", lines[0])]
+    return " / ".join(lines)
 
 
 def _product(state) -> Product:
@@ -117,7 +126,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         instruction=(
             "You are Tinsel, the plaque engraver. For the snow globe in the user message, write a "
             "short title for the brass plaque and a warm, funny four-line rhyme (AABB) about the "
-            "scene. Include the dedication if one is given. Keep it kind and inclusive."
+            "scene, one line per verse line separated by newlines. Include the dedication if one is given. Keep it kind and inclusive."
         ),
     )
     join = JoinNode(name=f"{p}_join")
@@ -138,7 +147,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         form = ctx.state["globe_form"]
         png = render_card(img.inline_data.data, CardSpec(
             title=plaque.title, subtitle=form.get("dedication") or f"{product.name} - {form['season'].title()}",
-            body=plaque.rhyme.replace("\n", " / "), footer="Shake gently. Contents: 100% festive.",
+            body=plaque_lines(plaque.rhyme), footer="Shake gently. Contents: 100% festive.",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         result = CreationResult(

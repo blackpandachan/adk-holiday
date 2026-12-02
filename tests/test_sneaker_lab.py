@@ -76,7 +76,7 @@ async def test_unknown_product_rejected_before_any_model_call():
 async def test_campaign_adds_two_colorways_copy_and_poster():
     svc, h = setup([review("pass")])
     result = final_output(await h.start('{"product_id": "palermo"}'))
-    assert result["title"] == "Sleigh Speedcat"
+    assert result["title"] == "Frostbite Suede"  # poster keeps the card name
     assert result["artwork"]["filename"] == "poster.png"
     cw = [c for c in svc.images.calls if "colorway" in c["operation_key"]]
     assert len(cw) == 2 and all(c["n_refs"] == 1 for c in cw)

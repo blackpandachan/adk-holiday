@@ -138,7 +138,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                 "user message) invent ONE ugly holiday sweater concept. Your angle: "
                 f"{{sweater_angle_{slot}}}. Match "
                 "the absurdity level (1 tame, 5 outrageous). A department joke, if given, must stay "
-                "light and kind. Title up to six words; description up to three short sentences, under 300 characters."
+                "light and kind. Title up to six words; description up to three short sentences, under 300 characters, "
+                "describing only the sweater (its knit motifs and decorations), not who wears it or the setting."
             ),
         )
         for slot in SLOTS
@@ -185,7 +186,8 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
                          "Reply with concept_id a, b or c, or cancel."),
                 # No response_schema on purpose: adk web sends free text, which a schema would
                 # reject before this node sees it. _parse_reply validates instead.
-                payload={"options": options.model_dump(), "favourite": judging.favourite},
+                payload={"options": options.model_dump(), "favourite": judging.favourite,
+                         "verdicts": [v.model_dump() for v in judging.verdicts]},
             )
             return
         selection = _parse_reply(reply)
