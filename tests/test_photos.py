@@ -84,7 +84,8 @@ async def test_snow_globe_with_catalog_product_and_figurine_photo():
     events = await run(h, msg({"product_id": "speedcat", "photos": ["figurines"]}, "team"))
     assert final_output(events) is not None
     call = svc.images.calls[0]
-    assert call["n_refs"] == 1 and call["labels"][0].startswith("The FIGURINES")
+    # The Speedcat's bundled packshot comes first, then the figurines photo.
+    assert call["n_refs"] == 2 and call["labels"][1].startswith("The FIGURINES")
     assert "the figurines around it" in call["prompt"]
 
 

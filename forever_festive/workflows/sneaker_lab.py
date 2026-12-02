@@ -29,7 +29,6 @@ from ..photos import INSPIRATION, PRODUCT, extract_photos, load_references, save
 from .common import (ModelFor, as_model, default_model_for,
                      make_agent, parse_form, uploaded_product)
 
-DEFAULT_PRODUCT = "suede-classic"
 
 MATERIAL_DECK = ["crushed velvet", "faux fur trim", "knitted wool", "metallic leather",
                  "candy-cane striped suede", "glitter TPU", "quilted puffer nylon", "cork and felt",
@@ -110,8 +109,9 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         if "product" in photos and form.product_id is None:
             state["sneaker_upload"] = saved["product"]
             form = form.model_copy(update={"product_id": "upload"})
-        elif form.product_id is None:
-            form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
+        elif form.product_id is None:  # Surprise me: any catalog product, seeded per run
+            form = form.model_copy(update={
+                "product_id": rng_for(ctx.session.id, "sneaker-product").choice(sorted(catalog()))})
         rnd = rng_for(ctx.session.id, "sneaker")
         palette = form.palette
         if isinstance(palette, str):

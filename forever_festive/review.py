@@ -19,6 +19,8 @@ from pydantic import BaseModel
 from .schemas.contracts import ProductReview
 
 CATALOG_FILE = Path(__file__).resolve().parent / "catalog" / "products.json"
+# Reference packshots ship in the repo, so a fresh clone has them. FESTIVE_CATALOG_DIR overrides.
+CATALOG_IMAGES = CATALOG_FILE.parent / "images"
 
 
 class Product(BaseModel):
@@ -27,6 +29,10 @@ class Product(BaseModel):
     category: str
     silhouette_notes: str
     reference_file: str | None = None
+    culture: str | None = None        # the sport or street culture directors build scenes from
+    colorway: str | None = None       # as sold on puma.com; workflows restyle it
+    style_number: str | None = None
+    source_url: str | None = None
 
 
 @lru_cache
@@ -45,13 +51,21 @@ async def resolve_reference(ctx, upload_state_key: str, product: Product) -> typ
     return reference_part(product)
 
 
-def reference_part(product: Product) -> types.Part | None:
-    """Approved reference image from FESTIVE_CATALOG_DIR, by allowlisted catalog name only."""
-    root = os.environ.get("FESTIVE_CATALOG_DIR")
-    if not root or not product.reference_file:
+def catalog_image(product: Product) -> Path | None:
+    if not product.reference_file:
         return None
-    path = (Path(root) / product.reference_file).resolve()
-    if Path(root).resolve() not in path.parents or not path.is_file():
+    root = Path(os.environ.get("FESTIVE_CATALOG_DIR") or CATALOG_IMAGES).resolve()
+    path = (root / product.reference_file).resolve()
+    return path if root in path.parents and path.is_file() else None
+
+
+def reference_part(product: Product) -> types.Part | None:
+    """The product's reference image, by allowlisted catalog name only.
+
+    Looks in FESTIVE_CATALOG_DIR when it is set, else in the bundled catalog/images folder.
+    """
+    path = catalog_image(product)
+    if path is None:
         return None
     mime = "image/jpeg" if path.suffix.lower() in (".jpg", ".jpeg") else "image/png"
     return types.Part.from_bytes(data=path.read_bytes(), mime_type=mime)

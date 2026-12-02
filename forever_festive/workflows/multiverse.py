@@ -26,7 +26,6 @@ from ..art_direction import WIDE_FRAMING, culture_for, director_rules
 from ..photos import PLACE, PRODUCT, extract_photos, load_references, save_photos, state_key
 from .common import ModelFor, default_model_for, make_agent, parse_form, uploaded_product
 
-DEFAULT_PRODUCT = "rs-x"
 
 
 def _product(state) -> Product:
@@ -95,8 +94,9 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         if "product" in photos and form.product_id is None:
             state["multiverse_upload"] = saved["product"]
             form = form.model_copy(update={"product_id": "upload"})
-        elif form.product_id is None:
-            form = form.model_copy(update={"product_id": DEFAULT_PRODUCT})
+        elif form.product_id is None:  # Surprise me: any catalog product, seeded per run
+            form = form.model_copy(update={
+                "product_id": rng_for(ctx.session.id, "multiverse-product").choice(sorted(catalog()))})
         if form.universe == SURPRISE:
             form = form.model_copy(update={
                 "universe": rng_for(ctx.session.id, "multiverse").choice(sorted(UNIVERSES))})
