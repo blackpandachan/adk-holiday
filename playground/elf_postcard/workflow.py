@@ -34,7 +34,7 @@ WORKFLOW_ID = "elf_postcard"  # also the output folder: out/elf_postcard/<sessio
 # 1. The form. Every field has a default, so plain text (which lands in `description`) works too.
 class PostcardForm(BaseModel):
     model_config = ConfigDict(extra="forbid")  # unknown JSON keys are an error, not ignored
-    to: str = Field(default="the whole office", max_length=60)
+    to: str = Field(default="", max_length=60)  # empty: the writer works it out from the idea
     description: str = Field(default="a cosy holiday greeting", max_length=300)
     image: bool = False  # off by default so experimenting costs almost nothing
 
@@ -56,7 +56,7 @@ def build(model_for: ModelFor = default_model_for, name: str = WORKFLOW_ID) -> W
         except ValueError as e:
             yield Event(message=f"{e} Nothing was spent.", route="invalid")
             return
-        yield Event(message=f"Writing a postcard for {form.to}.",
+        yield Event(message=f"Writing a postcard for {form.to or 'you'}: {form.description}",
                     state={"postcard_form": form.model_dump()})
         yield Event(route="ok", output=form.model_dump_json())  # the agents see this JSON
 
@@ -64,8 +64,9 @@ def build(model_for: ModelFor = default_model_for, name: str = WORKFLOW_ID) -> W
     writer = make_agent(
         f"{name}_writer", role="copywriter", model_for=model_for, output_schema=Greeting,
         instruction="You are Tinsel, the North Pole's card writer. The user message is JSON with "
-                    "'to' (who the card is for) and 'description' (the idea). Write a short, kind, "
-                    "funny holiday headline and a two-sentence message.",
+                    "'to' (who the card is for; if empty, work it out from the idea) and "
+                    "'description' (the idea). Write a short, kind, funny holiday headline and a "
+                    "two-sentence message.",
     )
     art_director = make_agent(
         f"{name}_art_director", role="art_director", model_for=model_for,
