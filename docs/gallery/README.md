@@ -1,22 +1,22 @@
 # Gallery
 
-## Recorded demos (2026-12-02, Nano Banana 2.1)
+## Recorded demos (Nano Banana 2.1, refreshed 2026-12-03)
 
-One real run of each workflow, recorded by `scripts/record_demos.py` (11 images, about 37 cents).
+One real run of each workflow, recorded by `scripts/record_demos.py` (about 13 images, about 40 cents for the set).
 The web app replays these from its **Demo** buttons, so anyone can watch a run without a key.
 
 | | |
 |---|---|
 | ![Office Holiday Comic](../../holiday_workshop/web/static/demos/holiday_comic/comic-page.jpg) | ![Holiday Action Figure](../../holiday_workshop/web/static/demos/action_figure/figure-card.jpg) |
-| **New:** Office Holiday Comic. Tinsel writes four panels, Jingle sets the look, and Nano Banana 2.1 draws and letters the page | Holiday Action Figure: a corgi photo turned into Biscuit Blitz, with the owner's flair (antlers, scarf, gold high-tops), slogan and box colours |
+| **New:** Office Holiday Comic. Tinsel writes four panels, Jingle sets the look, and Nano Banana 2.1 draws and letters the page | Holiday Action Figure: a corgi photo turned into Biscuit Blitz, with the owner's flair (antlers, scarf, gold high-tops), slogan and box colours. Re-recorded 2026-12-03 so the head and body face the same way |
 | ![Trading card](../../holiday_workshop/web/static/demos/holiday_legends/card.jpg) | ![Design Studio poster](../../holiday_workshop/web/static/demos/sneaker_lab/poster.jpg) |
-| Holiday Trading Cards: an Epic IT help-desk hero | North Pole Design Studio: the Speedcat campaign poster |
+| Make Your Own Card: the quiz turns an IT help-desk owl into Comet Kowalski, a playable Epic Frost card | North Pole Design Studio: the Speedcat campaign poster |
 | ![Ugly sweater](../../holiday_workshop/web/static/demos/ugly_sweater/card.jpg) | ![Snow globe](../../holiday_workshop/web/static/demos/snow_globe/card.jpg) |
 | Ugly Sweater Championship: Frost's favourite, worn by a corgi | Snow Globe Maker: a Palermo in a floodlit stadium |
 
-![Multiverse](../../holiday_workshop/web/static/demos/multiverse/card.jpg)
-
-The PUMA Multiverse: an RS-X at the Gingerbread Kingdom's sprint track.
+| ![Multiverse](../../holiday_workshop/web/static/demos/multiverse/card.jpg) | ![Santa's Gift Check](../../holiday_workshop/web/static/demos/nice_list/certificate.jpg) |
+|---|---|
+| The PUMA Multiverse: an RS-X at the Gingerbread Kingdom's sprint track | **New:** Santa's Gift Check. Maya's story, its picture, and the Decisions API's verdict: 62% nice, and the elves' basketball shoes swapped for football boots |
 
 ### Motion (all drawn locally from the run's images, except the spin's one contact sheet)
 
@@ -26,6 +26,8 @@ The PUMA Multiverse: an RS-X at the Gingerbread Kingdom's sprint track.
 | Comic, panel by panel | Action figure unboxing | 360 spin from one 12-view sheet |
 | ![Holo](../../holiday_workshop/web/static/demos/holiday_legends/card-holo.gif) | ![Shake](../../holiday_workshop/web/static/demos/snow_globe/shake.gif) | ![Stamp](../../holiday_workshop/web/static/demos/ugly_sweater/score-stamp.gif) |
 | Holo card | Snow globe shake | Frost's ugliness stamp |
+| ![Nice-o-Meter](../../holiday_workshop/web/static/demos/nice_list/nice-o-meter.gif) | ![Verdict stamp](../../holiday_workshop/web/static/demos/nice_list/verdict-stamp.gif) | |
+| Gift Check's Nice-o-Meter | Santa's verdict stamp | |
 
 ## The workshop, start to finish
 
@@ -47,7 +49,7 @@ the recorded demos above, so it is free and needs no key: `uv run python scripts
 | **Before you run**: the form with a ? tip on every field, the idle agent graph and "How does this work?" | **While it runs**: graph nodes turn red as they finish and gold for what runs next; the timeline names each elf and its time |
 | ![Result](ui/05-result-and-downloads.jpg) | ![Behind the AI](ui/06-behind-the-ai.jpg) |
 | **The result**: the poster, its GIFs, every image and a download button for each | **Behind the AI**: the ADK pattern, the steps and the structured output of every node |
-| ![Your pick](ui/08-ugly-sweater-your-pick.jpg) | ![Saved run](ui/19-saved-run-replay.jpg) |
+| ![Your pick](ui/08-ugly-sweater-your-pick.jpg) | ![Saved run](ui/20-saved-run-replay.jpg) |
 | **Human in the loop**: Frost scores three designs and waits for your pick; nothing is spent until you choose | **A saved run**: reopened from Runs & traces, with a link straight to the session in `adk web` |
 
 ### 3. Every workflow, finished (full pages)
@@ -58,31 +60,45 @@ the recorded demos above, so it is free and needs no key: `uv run python scripts
 | North Pole Design Studio | Ugly Sweater Championship | Holiday Trading Cards |
 | ![Action Figure](ui/11-action-figure-full-run.jpg) | ![Comic](ui/12-holiday-comic-full-run.jpg) | ![Snow Globe](ui/13-snow-globe-full-run.jpg) |
 | Holiday Action Figure | Office Holiday Comic | Snow Globe Maker |
-| ![Multiverse](ui/14-multiverse-full-run.jpg) | ![Photo Booth](ui/16-photo-booth-full-run.jpg) | |
-| The PUMA Multiverse (router to 12 universe directors) | Elf Photo Booth: an office photo plus a corgi photo, composed into one edit | |
+| ![Multiverse](ui/14-multiverse-full-run.jpg) | ![Gift Check](ui/15-nice-list-full-run.jpg) | ![Photo Booth](ui/17-photo-booth-full-run.jpg) |
+| The PUMA Multiverse (router to 12 universe directors) | Santa's Gift Check (story, picture, Decisions API) | Elf Photo Booth: an office photo plus a corgi photo, composed into one edit |
 
 ### 3b. Your photos
 
 | | |
 |---|---|
-| ![Photo tiles](ui/15-your-photos.jpg) | ![Edit again](ui/17-photo-booth-edit-again.jpg) |
+| ![Photo tiles](ui/16-your-photos.jpg) | ![Edit again](ui/18-photo-booth-edit-again.jpg) |
 | **Photo tiles**: one per image the workflow can use (here the star and the place); each says what the model will do with it | **Edit this again**: any result opens in the Photo Booth with the image already loaded |
 
 ### 4. Afterwards, and help
 
 | | |
 |---|---|
-| ![Runs and traces](ui/18-runs-and-traces.jpg) | ![Gallery](ui/20-gallery.jpg) |
+| ![Runs and traces](ui/19-runs-and-traces.jpg) | ![Gallery](ui/21-gallery.jpg) |
 | **Runs & traces**: every run on this computer, the recorded demos and the `adk web` command | **Gallery**: everything you have made, with downloads |
-| ![Help and FAQ](ui/21-help-and-faq.jpg) | ![Presenter tour](ui/22-presenter-tour.jpg) |
+| ![Help and FAQ](ui/22-help-and-faq.jpg) | ![Presenter tour](ui/23-presenter-tour.jpg) |
 | **Help & FAQ**: how it works, every pane explained, the elves and common questions | **Presenter tour**: every demo back to back; arrow keys, space and Esc |
 
 ### 5. On a phone, and in ADK's own dev UI
 
 | | | |
 |---|---|---|
-| ![Phone home](ui/23-phone-home.jpg) | ![Phone result](ui/24-phone-result.jpg) | ![ADK dev UI](ui/adk-dev-ui.jpg) |
+| ![Phone home](ui/24-phone-home.jpg) | ![Phone result](ui/25-phone-result.jpg) | ![ADK dev UI](ui/adk-dev-ui.jpg) |
 | Home on a phone | A result on a phone | A web-app run opened in `adk web` (events, state, artifacts). Captured by hand |
+
+## Santa's Gift Check (2026-12-03)
+
+Story by Flash-Lite, picture by Nano Banana 2.1, then one Gemini Decisions API request judges both
+together. How it works is in the [README](../../README.md#santas-gift-check-gemini-decisions-api).
+
+| | |
+|---|---|
+| ![Tile](nice-list/01-tile.jpg) | ![Form and graph](nice-list/02-form-graph-and-tip.jpg) |
+| The workshop tile | The form, the agent graph and a tip |
+| ![Probabilities](nice-list/03-decision-probabilities.jpg) | ![Readout](../../holiday_workshop/web/static/demos/nice_list/readout.jpg) |
+| Behind the AI: every question with its calibrated probabilities and the route it picked | The readout that ships with the certificate |
+| ![FAQ](nice-list/06-faq.jpg) | ![Phone](nice-list/07-phone-probabilities.jpg) |
+| The FAQ entry on the Decisions API | The probabilities on a phone |
 
 ## Your photos: edits and composition
 

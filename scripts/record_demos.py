@@ -28,9 +28,10 @@ DEMOS = ROOT / "holiday_workshop" / "web" / "static" / "demos"
 from holiday_workshop.motion import encode_gif  # noqa: E402 (needs ROOT on sys.path)
 
 FORMS = {
-    "holiday_legends": {"display_name": "Comet Kowalski", "archetype": "it help-desk hero",
-                        "department": "IT", "art_style": "sports campaign", "season": "christmas",
-                        "traits": ["calm", "lightning fast"]},
+    "holiday_legends": {"display_name": "Comet Kowalski", "department": "IT help desk",
+                        "q_snow_day": "ski the steepest run", "q_drink": "peppermint iced latte",
+                        "q_role": "spots the mistake", "q_move": "freeze them mid-throw",
+                        "q_spirit": "snow owl"},
     "action_figure": {"figure_name": "Biscuit Blitz", "job": "IT help desk",
                       "accessories": ["tiny headset", "chew-toy keyboard", "golden bone trophy"],
                       "flair": "red knitted scarf, light-up reindeer antlers, tiny gold high-top sneakers",
