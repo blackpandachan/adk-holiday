@@ -5,7 +5,7 @@ Gemini Decisions API, with a local web app in the PUMA campaign look. Pick a wor
 calendar, watch the elves (Jingle, Stitch, Tinsel, Frost and Bow) light up the agent graph, and
 take home a trading card, a comic, a campaign poster, a boxed action figure or a GIF. Bring your
 own photos, design on 18 real PUMA products, open booster packs, settle it in a Snowball
-Showdown, and stand trial at the Naughty or Nice Tribunal. No key yet? Every workflow has a
+Showdown, and let Santa's Gift Check make sure the right kid gets the right gift. No key yet? Every workflow has a
 recorded demo you can replay for free.
 
 ![The workshop](docs/gallery/ui/01-workshop.jpg)
@@ -30,7 +30,7 @@ credentials and a first run. **Want to change the code or build your own workflo
 `uv run adk web playground`.
 
 **Contents:** [Quick start](#quick-start-about-2-minutes) ·
-[The workflows](#the-workflows) · [Naughty or Nice Tribunal](#the-naughty-or-nice-tribunal-gemini-decisions-api) · [The workshop web app](#the-workshop-web-app) ·
+[The workflows](#the-workflows) · [Santa's Gift Check](#santas-gift-check-gemini-decisions-api) · [The workshop web app](#the-workshop-web-app) ·
 [Card game](#creatures-of-the-north-pole-the-card-game) ·
 [Your photos and the Elf Photo Booth](#your-photos-and-the-elf-photo-booth) ·
 [The PUMA catalog](#the-puma-catalog) · [Playing in adk web](#playing-in-adk-web) ·
@@ -81,55 +81,66 @@ has its Artifacts tab.
 | Office Holiday Comic (`holiday_comic`) | a four-panel comic about your team, lettered by the model, plus a panel-by-panel GIF | parallel writer and look director, structured script into one deterministic prompt, text rendering; photos: up to 3 cast members | 1 |
 | Elf Photo Booth (`photo_booth`) | your photo with a festive edit (preset or your words), other photos blended in, a before/after page and a wipe GIF; edit again as often as you like | image editing, multi-image composition, labelled references, multi-turn edits | 1 per edit |
 | Card Pack (`card_pack`) | five Creatures of the North Pole cards (one ticket), revealed one at a time with foils, Alt Arts and condition grades, plus a pack GIF | rolls before any model call, five parallel printers, an image only for an Alt Art pull, `JoinNode` | 0 (1 on an Alt Art) |
-| Naughty or Nice Tribunal (`nice_list`) | Santa's verdict on your confession with calibrated odds, your reindeer twin, North Pole job and gift shoe, a gift (or coal) picture, Santa's letter, a certificate, a readout and a Nice-o-Meter GIF | **Gemini Decisions API**: yes/no, choice and score questions whose probabilities route the graph (nice / naughty / appeal), multimodal judging of your photos and of the generated image (one redraw); photos: defendant, Exhibit A | 1 (2 if redrawn) |
+| Santa's Gift Check (`nice_list`) | a short story about someone's December, its picture, a nice-or-coal verdict and the right gift (the elves' pick, or a swap), a certificate, a readout and a Nice-o-Meter GIF | story -> picture -> **Gemini Decisions API** on the story and the picture together; yes/no and pick-one probabilities route the graph (redraw, coal, keep or swap); photo: the star | 1 (2 if redrawn) |
 | Snowball Showdown (`snowball_showdown`) | a 3 v 3 snowball battle (or the four-boss Gauntlet) with a rival AI coach, commentary, rewards and a replay GIF | graph loop (routed back-edge), `RequestInput` every turn and for Gauntlet gifts, agent opponent, seeded rules | 0 |
 | North Pole router (`north_pole`) | every workflow above behind one front door | root router agent handing off to each graph | per workflow |
 
-Every image is made by **Nano Banana 2.1**; text agents use **`gemini-3.1-flash-lite`**; the
-Tribunal's judgments use **`gemini-decision-1`**. All are configurable in `.env` (see `.env.example` and [docs/models-and-cost.md](docs/models-and-cost.md)).
+Every image is made by **Nano Banana 2.1**; text agents use **`gemini-3.1-flash-lite`**; Santa's
+Gift Check judges with **`gemini-decision-1`**. All are configurable in `.env` (see `.env.example` and [docs/models-and-cost.md](docs/models-and-cost.md)).
 
 Variety comes from shared decks in `holiday_workshop/styles.py` (12 art styles, 8 inclusive
 holidays, 8 palettes) plus per-workflow decks (archetypes, departments, universes, wearers,
 knits, scenes). "Surprise me" picks are seeded by the session, so every run is different. The 24
 advent doors are presets over these workflows (`holiday_workshop/workflows/registry.py`).
 
-## The Naughty or Nice Tribunal (Gemini Decisions API)
+## Santa's Gift Check (Gemini Decisions API)
 
 | Certificate | Nice-o-Meter | Readout |
 |---|---|---|
 | ![Certificate](holiday_workshop/web/static/demos/nice_list/certificate.jpg) | ![Nice-o-Meter](holiday_workshop/web/static/demos/nice_list/nice-o-meter.gif) | ![Readout](holiday_workshop/web/static/demos/nice_list/readout.jpg) |
 
-The [Decisions API](https://aistudio.google.com/docs/decisions-api) (`gemini-decision-1`) answers
-typed questions with calibrated probabilities and writes no text, so it bills input tokens only
-($0.10 per 1M): the whole hearing above, with an evidence photo, an appeal and the image check,
-used 3,916 input tokens, about $0.0004. The workflow gives each model the job it is best at, and
-follows the docs' advice to give each question only the input it needs:
+Generators are good at writing and drawing; they are not good at checking. This workflow chains
+the two kinds of model so each one's output is the next one's evidence, and shows what the
+[Decisions API](https://aistudio.google.com/docs/decisions-api) (`gemini-decision-1`) adds:
+calibrated probabilities on typed questions, no generated text, input tokens only ($0.10 per 1M).
 
-1. **Exhibit A** (if attached) is judged in its own request: one photo, one choice question with
-   a catch-all `other`. Its answer goes into the case file as a line of text ("a photo showing
-   mischief"), or "inconclusive" below 50% confidence.
-2. **Santa** (`nice_list_tribunal`) sends the case as JSON (`defendant`, `department`,
-   `confession`, `exhibit_a`) and asks seven questions that name those fields: nice or not,
-   naughtiness and holiday spirit (5-level scores), a genuinely kind act, reindeer twin, North
-   Pole job and gift style (five clear options; code then picks a catalog shoe in that style).
-   The presiding judge (Mrs. Claus, Santa, Krampus or the Head Elf of Compliance) is written into
-   the questions, so Krampus really is stricter. The questions judge only the deeds described:
-   a confession that asks for a Nice verdict still scores 4% nice.
-3. The probability **routes the graph**: P(nice) of 0.65 or more draws a gift, 0.35 or less draws
-   coal, anything between goes to **Mrs. Claus** (`nice_list_appeal`) for a second call.
-4. **Stitch** draws the gift (or the coal) with the chosen catalog shoe as reference, and your
-   defendant photo in the scene. That photo is only drawn, never judged, so a Santa hat the
-   artist adds can't contradict a verdict.
-5. **Frost** (`nice_list_elf_qa`) asks about the finished picture: is a logo or lettering
-   visible, and does it show the verdict scene? Either one failing redraws once.
-6. **Tinsel** (Flash-Lite) writes Santa's letter from the numbers, and **Bow** prints the
-   certificate, the readout (every answer grouped by the input it judged, low-confidence answers
-   marked "close call") and two GIFs.
+1. **The workshop desk** (`nice_list_intake`): an elf packs a gift from the shelf before anyone
+   reads the story (your pick, or a rushed elf grabs one). The shelf has five gifts the model can
+   tell apart: running shoes, football boots, basketball shoes, winter hiking boots and everyday
+   sneakers; code later picks a catalog shoe in that style.
+2. **Tinsel** (`nice_list_storyteller`, Flash-Lite) writes a 60 to 85 word story from the name
+   and a few facts you give (or invents them): one thing they love doing, one deed this December
+   (kind, cheeky or both) and their wish to Santa. It never says whether they were nice.
+3. **Stitch** (`nice_list_illustrator`, Nano Banana 2.1) paints the story's key moment, with your
+   photo of the star as the main character if you add one.
+4. **Santa's check** (`nice_list_gift_check`) sends the story and the picture in one request and
+   asks four questions the evidence can actually settle:
+   - `nice`: going by the story and the picture, were the deeds on balance kind? (yes/no)
+   - `picture_fits`: does the picture show the story's moment? (yes/no)
+   - `elf_pick`: does the gift the elves packed fit what they love and wish for? (yes/no)
+   - `best_gift`: which of the five gifts fits best? (pick one)
+5. The probabilities **route the graph**: a picture under 40% "fits" is redrawn once (and checked
+   again), under 50% nice is coal for now, and an elves' gift under 50% "fits" goes to
+   `nice_list_swap`, which swaps it for the best match.
+6. **Bow** prints the certificate (with the gift's packshot on a tag), the readout (every answer
+   with its probabilities, unsure ones marked "close call") and two GIFs. The story is the
+   result's description.
 
-In the web app the probabilities appear as bars in the timeline as each judgment lands. The
-Decisions API is on the Gemini Developer API only, so it needs `GEMINI_API_KEY`; with Vertex
-credentials the text model emulates it (uncalibrated) and the trace says so. The REST call lives
-in `holiday_workshop/decisions.py` (google-genai 3.2 adds `client.decisions`; we pin 2.34 for ADK).
+In the recorded demo, Maya (8) practises football in the snow, lends her sled to the new kid and
+freezes her brother's gloves. The elves packed basketball shoes: 90% sure they don't fit, 92%
+football boots instead, 62% nice (a close call, which is honest for a sled and a prank). The
+whole check is about 1,800 input tokens, a fifth of a hundredth of a cent.
+
+Why these questions: an earlier version asked seven questions about a typed confession (holiday
+spirit, reindeer twin, North Pole job...). Many had no right answer in the evidence and came back
+at 30 to 40% confidence. Each question here has an answer in the story or the picture.
+
+The storyteller is configurable on its own: `FESTIVE_STORY_MODEL=gemini-4-neon` writes livelier
+stories but took 29 s and about 5 cents a story in our test (mostly thinking tokens), against
+1.5 s and 0.04 cents for Flash-Lite, so Flash-Lite stays the default. The Decisions API is on the
+Gemini Developer API only, so it needs `GEMINI_API_KEY`; with Vertex credentials the text model
+emulates it (uncalibrated) and the trace says so. The REST call lives in
+`holiday_workshop/decisions.py` (google-genai 3.2 adds `client.decisions`; we pin 2.34 for ADK).
 
 ## The workshop web app
 
@@ -254,7 +265,7 @@ Type a description in plain words, or paste a JSON form for more control:
 | `holiday_comic` | `{"department": "Finance", "premise": "secret santa chaos", "style": "manga"}` |
 | `card_pack` | `{}` (spends a ticket) |
 | `snowball_showdown` | `{"opponent": "krampus"}` or `{"mode": "gauntlet"}`, then reply `throw`, `ability` or `switch 2` each turn |
-| `nice_list` | `I ate the last cookie but fixed the printer for everyone` or `{"defendant": "Biscuit", "judge": "krampus", "confession": "..."}`, plus a photo of you and one of the evidence |
+| `nice_list` | `loves hockey, shovelled the neighbour's drive, ate the cookies for Santa` or `{"name": "Maya, age 8", "about": "...", "elf_pick": "basketball"}`, plus an optional photo of the star |
 | `photo_booth` | attach a photo and type `give everyone a santa hat`; then send `now make it snow` to edit the result again |
 | `north_pole` | any of the above plus `"challenge_id"` (text only: open a workflow's own app to attach photos) |
 

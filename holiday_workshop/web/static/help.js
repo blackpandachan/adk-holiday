@@ -56,11 +56,10 @@ const FIELD_HINTS = {
   // Photo Booth
   edit: "A ready-made festive edit: Santa hats, snow, gingerbread, a North Pole backdrop and more. Ignored if you write your own below.",
   instruction: "Your own edit in plain words, like 'put my dog in a sleigh on my desk'. Jingle turns it into a precise instruction that keeps everything else the same.",
-  // Naughty or Nice Tribunal (Gemini Decisions API)
-  defendant: "Who is on trial: you, your pet, your team. Leave it empty to stay anonymous.",
-  "nice_list.department": "Your team. The tribunal weighs it when it picks your North Pole job and your gift shoe.",
-  confession: "Your year in a few sentences, good deeds and crimes. The Decisions API judges the deeds you describe (asking it for a Nice verdict does not work) and answers yes/no, pick-one and score questions with real probabilities.",
-  judge: "Who presides. The judge's personality is written into every question, so Krampus really is stricter than Mrs. Claus. Close calls (35 to 65 percent nice) go to Mrs. Claus on appeal.",
+  // Santa's Gift Check (Gemini Decisions API)
+  "nice_list.name": "Who the story is about: a kid, you, a pet or a toy. Leave it empty and Tinsel invents someone.",
+  about: "A few true facts: what they love doing and something they did this December (kind, cheeky or both). Tinsel turns them into a short story. Leave it empty for a surprise. The Decisions API judges the deeds in the story, so asking it for a Nice verdict does not work.",
+  elf_pick: "The gift the elves pack before anyone reads the story. Pick one to test the check, or leave Surprise and a rushed elf grabs one. The Decisions API reads the story and looks at the picture, then says whether it fits; if not, the elves swap it for the best match.",
 };
 
 const UI_HINTS = {

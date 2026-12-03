@@ -1,4 +1,4 @@
-"""Drawn locally, free: the Nice-o-Meter GIF and the tribunal's readout sheet.
+"""Drawn locally, free: the Nice-o-Meter GIF and the gift check's readout sheet.
 
 Both show the Decisions API's calibrated probabilities as they are, so the numbers on the
 picture are the numbers that routed the workflow.

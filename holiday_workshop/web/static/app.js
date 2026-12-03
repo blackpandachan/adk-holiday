@@ -391,10 +391,9 @@ function addEvent(ev) {
   if (TOUR.on && current.replay) (ev.kind === "result" ? $("#result") : tl.lastElementChild)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-// Gemini Decisions API answers (nice_list): every judgment with its calibrated probabilities.
-const DECISION_LABELS = { exhibit: "What the photo shows", nice: "Nice list?", naughtiness: "Naughtiness", kind_act: "A kind act?",
-  spirit: "Holiday spirit", reindeer: "Reindeer twin", elf_job: "North Pole job", gift_style: "Gift style",
-  nice_on_appeal: "Nice on appeal?", mercy: "Grounds for mercy", lettering: "Logo or lettering visible?", on_brief: "Shows the verdict scene?" };
+// Gemini Decisions API answers (nice_list, Santa's Gift Check): every judgment with its calibrated probabilities.
+const DECISION_LABELS = { nice: "Deeds on balance kind?", picture_fits: "Picture shows the story?",
+  elf_pick: "The elves' gift fits?", best_gift: "Best gift on the shelf" };
 // Below this confidence an answer is shown as a close call (yes/no: 65%, others: 50%).
 const closeCall = a => a.confidence < (a.type === "noul" ? 0.65 : 0.5);
 function decisionBars(out) {

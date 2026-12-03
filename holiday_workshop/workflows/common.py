@@ -21,7 +21,8 @@ PROMPTS = Path(__file__).resolve().parents[1] / "prompts"
 
 
 def default_model_for(role: str) -> str:
-    return get_services().settings.text_model
+    settings = get_services().settings
+    return settings.story_model if role == "storyteller" else settings.text_model
 
 
 def global_instruction() -> str:

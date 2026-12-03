@@ -1,445 +1,199 @@
 {
- "id": "2cd67310-b034-45c6-9f4e-1ca3da78e20b",
+ "id": "a3fa0af4-65e7-4f91-9f62-b81c17eba7ae",
  "workflow": "nice_list",
- "session_id": "2cd67310-b034-45c6-9f4e-1ca3da78e20b",
+ "session_id": "a3fa0af4-65e7-4f91-9f62-b81c17eba7ae",
  "form": {
-  "defendant": "Biscuit",
-  "department": "IT help desk",
-  "judge": "krampus",
-  "confession": "I ate the last gingerbread cookie in the office kitchen and blamed the printer. But I also fixed the printer, refilled the coffee machine every morning and wrapped my teammate's secret santa gift.",
-  "photos": [
-   "defendant",
-   "evidence"
-  ]
+  "name": "Maya, age 8",
+  "elf_pick": "basketball",
+  "about": "Practises football in the snow every day. Shared her sled with the new kid next door, but hid her big brother's gloves in the freezer."
  },
- "started": 1796254440.3216143,
+ "started": 1796326904.6237411,
  "status": "done",
  "events": [
   {
    "seq": 0,
    "kind": "message",
-   "t": 0.05,
+   "t": 0.04,
    "node": "intake",
-   "text": "Court is in session: Krampus presiding over the case of Biscuit. The Decisions API judges first (a fraction of a cent), then 1 image (about 3 cents, 7 if the elves redo it)."
+   "text": "Sprocket packed basketball shoes for Maya, age 8 before anyone read the story. Tinsel writes the story, Stitch paints it (about 3 cents), then the Decisions API checks the gift and the list from both (a fraction of a cent)."
   },
   {
    "seq": 1,
-   "kind": "artifact",
-   "t": 0.05,
-   "node": "intake",
-   "filename": "your-defendant.jpg",
-   "version": 0,
-   "url": "/api/runs/2cd67310-b034-45c6-9f4e-1ca3da78e20b/files/your-defendant.jpg?version=0",
-   "file": "/out/nice_list/2cd67310/your-defendant-v0.jpg"
-  },
-  {
-   "seq": 2,
-   "kind": "artifact",
-   "t": 0.05,
-   "node": "intake",
-   "filename": "your-evidence.jpg",
-   "version": 0,
-   "url": "/api/runs/2cd67310-b034-45c6-9f4e-1ca3da78e20b/files/your-evidence.jpg?version=0",
-   "file": "/out/nice_list/2cd67310/your-evidence-v0.jpg"
-  },
-  {
-   "seq": 3,
    "kind": "step",
-   "t": 0.06,
+   "t": 0.04,
    "node": "intake",
    "who": "Workshop desk",
    "what": "Reads your order and rolls any surprises",
-   "ms": 56,
-   "output": "{\"defendant\": \"Biscuit\", \"department\": \"IT help desk\", \"confession\": \"I ate the last gingerbread cookie in the office kitchen and blamed the printer. But I also fixed the printer, refilled the coffee machine every morning and wrapped my teammate's secret santa gift.\", \"judge\": \"krampus\"}"
+   "ms": 43,
+   "output": "{\"name\": \"Maya, age 8\", \"about\": \"Practises football in the snow every day. Shared her sled with the new kid next door, but hid her big brother's gloves in the freezer.\"}"
+  },
+  {
+   "seq": 2,
+   "kind": "step",
+   "t": 1.69,
+   "node": "nice_list_storyteller",
+   "who": "Tinsel",
+   "what": "Storyteller",
+   "ms": 1646,
+   "output": "{\n \"title\": \"Maya's Snowy Soccer Season\",\n \"story\": \"Maya spent every afternoon perfecting her goal kicks in the thick drifts of her backyard, her boots leaving deep patterns in the ice. To welcome the new neighbor, she cheerfully offered her wooden sled for hours, yet couldn't resist a bit of mischief by freezing her brother\\u2019s winter gloves solid. As the stars twinkled above her frozen pitch, she whispered to the crisp night air, \\\"Please bring me a pair of sturdy cleats for better traction on the ice.\\\"\",\n \"scene\": \"A young girl in a colorful parka kicks a ball across a snowy lawn while a sled sits nearby, with a pair of frozen gloves peeking out from an open freezer door in the background.\"\n}"
+  },
+  {
+   "seq": 3,
+   "kind": "artifact",
+   "t": 20.96,
+   "node": "nice_list_illustrator",
+   "filename": "story.jpg",
+   "version": 0,
+   "file": "demos/nice_list/story.jpg"
   },
   {
    "seq": 4,
-   "kind": "message",
-   "t": 1.33,
-   "node": "nice_list_tribunal",
-   "text": "The Nice-o-Meter reads 47% nice: too close to call, so the case goes to Mrs. Claus on appeal."
+   "kind": "step",
+   "t": 20.96,
+   "node": "nice_list_illustrator",
+   "who": "Stitch",
+   "what": "Story illustrator",
+   "ms": 19273,
+   "output": "{\n \"image\": \"story.jpg\",\n \"version\": 0,\n \"attempt\": 1,\n \"scene\": \"A young girl in a colorful parka kicks a ball across a snowy lawn while a sled sits nearby, with a pair of frozen gloves peeking out from an open freezer door in the background.\"\n}"
   },
   {
    "seq": 5,
+   "kind": "message",
+   "t": 22.59,
+   "node": "nice_list_gift_check",
+   "text": "62% nice, but Sprocket's basketball shoes don't fit the story (90% sure). Swapping for football boots."
+  },
+  {
+   "seq": 6,
    "kind": "step",
-   "t": 1.33,
-   "node": "nice_list_tribunal",
+   "t": 22.6,
+   "node": "nice_list_gift_check",
    "who": "Santa",
-   "what": "Verdict (Decisions API)",
-   "ms": 1276,
+   "what": "Nice list and gift check (Decisions API)",
+   "ms": 1637,
    "output": {
     "decisions": {
      "model": "gemini-decision-1",
-     "input_tokens": 2231,
-     "usd": 0.000223,
+     "input_tokens": 1805,
+     "usd": 0.00018,
      "answers": {
-      "exhibit": {
-       "type": "choice",
-       "confidence": 0.582,
-       "choice": "mischief",
-       "probabilities": {
-        "mischief": 0.582,
-        "other": 0.325,
-        "good_deeds": 0.074,
-        "festive": 0.011
-       }
-      },
-      "elf_job": {
-       "type": "choice",
-       "confidence": 0.365,
-       "choice": "sleigh_mechanic",
-       "probabilities": {
-        "sleigh_mechanic": 0.365,
-        "cookie_qa": 0.236,
-        "toy_tester": 0.188,
-        "wrapping": 0.109
-       }
-      },
-      "kind_act": {
-       "type": "noul",
-       "confidence": 0.977,
-       "p_yes": 0.977
-      },
-      "spirit": {
-       "type": "score",
-       "confidence": 0.401,
-       "score": 2.56,
-       "level": "jolly",
-       "probabilities": {
-        "jolly": 0.401,
-        "seasonally adequate": 0.35,
-        "elf-level cheer": 0.139,
-        "a bit Scrooge": 0.098
-       }
-      },
-      "reindeer": {
-       "type": "choice",
-       "confidence": 0.645,
-       "choice": "vixen",
-       "probabilities": {
-        "vixen": 0.645,
-        "rudolph": 0.105,
-        "cupid": 0.061,
-        "comet": 0.05
-       }
-      },
-      "gift_style": {
-       "type": "choice",
-       "confidence": 0.796,
-       "choice": "street_style",
-       "probabilities": {
-        "street_style": 0.796,
-        "running": 0.099,
-        "outdoors": 0.057,
-        "football": 0.025
-       }
-      },
-      "naughtiness": {
-       "type": "score",
-       "confidence": 0.433,
-       "score": 2.09,
-       "level": "mischievous",
-       "probabilities": {
-        "mischievous": 0.433,
-        "properly naughty": 0.25,
-        "mostly nice": 0.232,
-        "coal-worthy": 0.061
-       }
-      },
       "nice": {
        "type": "noul",
-       "confidence": 0.532,
-       "p_yes": 0.468
+       "confidence": 0.62,
+       "p_yes": 0.62
+      },
+      "picture_fits": {
+       "type": "noul",
+       "confidence": 0.899,
+       "p_yes": 0.899
+      },
+      "best_gift": {
+       "type": "choice",
+       "confidence": 0.924,
+       "choice": "football",
+       "probabilities": {
+        "football": 0.924,
+        "outdoors": 0.051,
+        "street_style": 0.009,
+        "basketball": 0.008
+       }
+      },
+      "elf_pick": {
+       "type": "noul",
+       "confidence": 0.9,
+       "p_yes": 0.1
       }
      }
     },
     "labels": {
-     "dasher": "Dasher",
-     "dancer": "Dancer",
-     "prancer": "Prancer",
-     "vixen": "Vixen",
-     "comet": "Comet",
-     "cupid": "Cupid",
-     "donner": "Donner",
-     "blitzen": "Blitzen",
-     "rudolph": "Rudolph",
-     "toy_tester": "Toy tester",
-     "wrapping": "Wrapping department",
-     "cookie_qa": "Cookie quality assurance",
-     "sleigh_mechanic": "Sleigh mechanic",
-     "list_keeper": "Keeper of the List",
-     "reindeer_stylist": "Reindeer stylist",
-     "cheer_officer": "Chief Cheer Officer",
-     "suede-classic": "Suede Classic",
-     "palermo": "Palermo",
-     "speedcat": "Speedcat OG",
-     "rs-x": "RS-X",
-     "suede-xl": "Suede XL",
-     "speedcat-ballet": "Speedcat Ballet",
-     "clyde": "Clyde",
-     "mostro": "Mostro",
-     "inhale": "Inhale",
-     "deviate-nitro-4": "Deviate NITRO 4",
-     "deviate-nitro-elite-4": "Deviate NITRO Elite 4",
-     "magmax-nitro-2": "MagMax NITRO 2",
-     "voyage-nitro-4-gtx": "Voyage NITRO 4 GTX",
-     "future-10-ultimate": "FUTURE 10 Ultimate",
-     "king-ultimate": "KING Ultimate",
-     "mb06": "MB.06",
-     "all-pro-nitro-2": "All-Pro NITRO 2",
-     "desierto-v3": "Desierto v3 Puretex",
-     "good_deeds": "good deeds",
-     "mischief": "mischief",
-     "cute": "just cute",
-     "festive": "decorations",
-     "other": "nothing conclusive",
-     "running": "running",
-     "football": "football",
-     "basketball": "basketball",
-     "outdoors": "winter outdoors",
-     "street_style": "street style",
-     "kindness": "a kind act",
-     "intentions": "good intentions",
-     "honesty": "an honest confession",
-     "cookies": "stale cookies",
-     "none": "no mercy"
+     "running": "running shoes",
+     "football": "football boots",
+     "basketball": "basketball shoes",
+     "outdoors": "winter hiking boots",
+     "street_style": "everyday sneakers"
     },
     "about": {
-     "exhibit": "Exhibit A photo",
-     "elf_job": "your confession",
-     "kind_act": "your confession",
-     "spirit": "your confession",
-     "reindeer": "your confession",
-     "gift_style": "your confession",
-     "naughtiness": "your confession",
-     "nice": "your confession"
+     "nice": "the story and the picture",
+     "picture_fits": "the story and the picture",
+     "best_gift": "the story and the picture",
+     "elf_pick": "the story and the picture"
     },
-    "route": "appeal",
-    "why": "P(nice) = 0.47; the appeal band is 0.35 to 0.65"
+    "route": "swap",
+    "why": "P(nice) = 0.62 (gift at 0.5+), P(elves' gift fits) = 0.10 (swap below 0.5)"
    }
-  },
-  {
-   "seq": 6,
-   "kind": "message",
-   "t": 1.89,
-   "node": "nice_list_appeal",
-   "text": "Mrs. Claus rules NICE on appeal (75% for mercy: they did something kind for someone else)."
   },
   {
    "seq": 7,
    "kind": "step",
-   "t": 1.9,
-   "node": "nice_list_appeal",
-   "who": "Mrs. Claus",
-   "what": "Appeals court (Decisions API)",
-   "ms": 562,
-   "output": {
-    "decisions": {
-     "model": "gemini-decision-1",
-     "input_tokens": 346,
-     "usd": 3.5e-05,
-     "answers": {
-      "nice_on_appeal": {
-       "type": "noul",
-       "confidence": 0.749,
-       "p_yes": 0.749
-      },
-      "mercy": {
-       "type": "choice",
-       "confidence": 0.9,
-       "choice": "kindness",
-       "probabilities": {
-        "kindness": 0.9,
-        "honesty": 0.04,
-        "intentions": 0.035,
-        "none": 0.021
-       }
-      }
-     }
-    },
-    "labels": {
-     "dasher": "Dasher",
-     "dancer": "Dancer",
-     "prancer": "Prancer",
-     "vixen": "Vixen",
-     "comet": "Comet",
-     "cupid": "Cupid",
-     "donner": "Donner",
-     "blitzen": "Blitzen",
-     "rudolph": "Rudolph",
-     "toy_tester": "Toy tester",
-     "wrapping": "Wrapping department",
-     "cookie_qa": "Cookie quality assurance",
-     "sleigh_mechanic": "Sleigh mechanic",
-     "list_keeper": "Keeper of the List",
-     "reindeer_stylist": "Reindeer stylist",
-     "cheer_officer": "Chief Cheer Officer",
-     "suede-classic": "Suede Classic",
-     "palermo": "Palermo",
-     "speedcat": "Speedcat OG",
-     "rs-x": "RS-X",
-     "suede-xl": "Suede XL",
-     "speedcat-ballet": "Speedcat Ballet",
-     "clyde": "Clyde",
-     "mostro": "Mostro",
-     "inhale": "Inhale",
-     "deviate-nitro-4": "Deviate NITRO 4",
-     "deviate-nitro-elite-4": "Deviate NITRO Elite 4",
-     "magmax-nitro-2": "MagMax NITRO 2",
-     "voyage-nitro-4-gtx": "Voyage NITRO 4 GTX",
-     "future-10-ultimate": "FUTURE 10 Ultimate",
-     "king-ultimate": "KING Ultimate",
-     "mb06": "MB.06",
-     "all-pro-nitro-2": "All-Pro NITRO 2",
-     "desierto-v3": "Desierto v3 Puretex",
-     "good_deeds": "good deeds",
-     "mischief": "mischief",
-     "cute": "just cute",
-     "festive": "decorations",
-     "other": "nothing conclusive",
-     "running": "running",
-     "football": "football",
-     "basketball": "basketball",
-     "outdoors": "winter outdoors",
-     "street_style": "street style",
-     "kindness": "a kind act",
-     "intentions": "good intentions",
-     "honesty": "an honest confession",
-     "cookies": "stale cookies",
-     "none": "no mercy"
-    },
-    "about": {
-     "nice_on_appeal": "your confession, on appeal",
-     "mercy": "your confession, on appeal"
-    },
-    "route": "nice"
-   }
+   "t": 22.61,
+   "node": "nice_list_swap",
+   "who": "Elf",
+   "what": "Swaps the gift",
+   "ms": 14,
+   "output": "{\n \"from\": \"basketball shoes\",\n \"to\": \"football boots\",\n \"gift\": \"KING Ultimate\",\n \"best_gift_confidence\": 0.924\n}"
   },
   {
    "seq": 8,
-   "kind": "artifact",
-   "t": 20.61,
-   "node": "nice_list_gift_art",
-   "filename": "verdict.jpg",
-   "version": 0,
-   "file": "demos/nice_list/verdict.jpg"
+   "kind": "message",
+   "t": 24.5,
+   "node": "nice_list_finish",
+   "text": "Nice list: Gift: KING Ultimate. Sprocket packed basketball shoes; the story said football boots, so the elves swapped it."
   },
   {
    "seq": 9,
-   "kind": "step",
-   "t": 20.62,
-   "node": "nice_list_gift_art",
-   "who": "Stitch",
-   "what": "Gift artist",
-   "ms": 18721,
-   "output": "{\n \"image\": \"verdict.jpg\",\n \"version\": 0,\n \"attempt\": 1,\n \"gift\": \"Speedcat OG\"\n}"
-  },
-  {
-   "seq": 10,
-   "kind": "step",
-   "t": 22.05,
-   "node": "nice_list_elf_qa",
-   "who": "Frost",
-   "what": "Image check (Decisions API)",
-   "ms": 1428,
-   "output": {
-    "decisions": {
-     "model": "gemini-decision-1",
-     "input_tokens": 1339,
-     "usd": 0.000134,
-     "answers": {
-      "lettering": {
-       "type": "noul",
-       "confidence": 0.914,
-       "p_yes": 0.086
-      },
-      "on_brief": {
-       "type": "noul",
-       "confidence": 0.923,
-       "p_yes": 0.923
-      }
-     }
-    },
-    "about": {
-     "lettering": "the finished picture",
-     "on_brief": "the finished picture"
-    },
-    "route": "ok",
-    "letter_brief": "{\"defendant\": \"Biscuit\", \"department\": \"IT help desk\", \"confession\": \"I ate the last gingerbread cookie in the office kitchen and blamed the printer. But I also fixed the printer, refilled the coffee machine every morning and wrapped my teammate's secret santa gift.\", \"judge\": \"krampus\", \"verdict\": \"Nice on Appeal\", \"nice_meter_percent\": 47, \"appeal_percent\": 75, \"mercy_reason\": \"they did something kind for someone else\", \"naughtiness\": \"mischievous\", \"holiday_spirit\": \"jolly\", \"kind_act_percent\": 98, \"reindeer\": \"vixen (cheeky and clever, mischief with charm)\", \"north_pole_job\": \"Sleigh mechanic: fixes anything with a wrench and a song\", \"gift_shoe\": \"Speedcat OG (street style)\", \"exhibit_a\": \"a photo showing mischief: crumbs, a mess, a prank or something broken\"}"
-   }
-  },
-  {
-   "seq": 11,
-   "kind": "step",
-   "t": 23.47,
-   "node": "nice_list_letter",
-   "who": "Tinsel",
-   "what": "Santa's letter",
-   "ms": 1421,
-   "output": "{\n \"title\": \"A Very Biscuit Verdict\",\n \"letter\": \"Dearest Biscuit, my Nice-o-Meter read 47 percent initially, but your appeal jumped to 75 percent! Your kindness saved the day. As our gifted Sleigh Mechanic, you remind me of Vixen. Since you were so jolly, enjoy your new Speedcat OG shoes! Keep those sleighs running smooth, and maybe leave the gingerbread for everyone else next time.\",\n \"ps\": \"The printers are watching your behavior now!\"\n}"
-  },
-  {
-   "seq": 12,
-   "kind": "message",
-   "t": 25.61,
-   "node": "nice_list_finish",
-   "text": "Verdict delivered: Nice on Appeal."
-  },
-  {
-   "seq": 13,
    "kind": "artifact",
-   "t": 25.61,
+   "t": 24.5,
    "node": "nice_list_finish",
    "filename": "certificate.png",
    "version": 0,
    "file": "demos/nice_list/certificate.jpg"
   },
   {
-   "seq": 14,
+   "seq": 10,
    "kind": "artifact",
-   "t": 25.61,
+   "t": 24.5,
    "node": "nice_list_finish",
    "filename": "nice-o-meter.gif",
    "version": 0,
    "file": "demos/nice_list/nice-o-meter.gif"
   },
   {
-   "seq": 15,
+   "seq": 11,
    "kind": "artifact",
-   "t": 25.61,
+   "t": 24.5,
    "node": "nice_list_finish",
    "filename": "verdict-stamp.gif",
    "version": 0,
    "file": "demos/nice_list/verdict-stamp.gif"
   },
   {
-   "seq": 16,
+   "seq": 12,
    "kind": "artifact",
-   "t": 25.61,
+   "t": 24.5,
    "node": "nice_list_finish",
    "filename": "readout.png",
    "version": 0,
    "file": "demos/nice_list/readout.jpg"
   },
   {
-   "seq": 17,
+   "seq": 13,
    "kind": "step",
-   "t": 25.62,
+   "t": 24.5,
    "node": "nice_list_finish",
    "who": "Bow",
    "what": "Assembly",
-   "ms": 2149,
-   "output": "{\n \"creation_id\": \"2cd67310-b034-45c6-9f4e-1ca3da78e20b\",\n \"challenge_id\": \"nice_list\",\n \"title\": \"A Very Biscuit Verdict\",\n \"description\": \"Dearest Biscuit, my Nice-o-Meter read 47 percent initially, but your appeal jumped to 75 percent! Your kindness saved the day. As our gifted Sleigh Mechanic, you remind me of Vixen. Since you were so jolly, enjoy your new Speedcat OG shoes! Keep those sleighs running smooth, and maybe leave the gingerbread for everyone else next time.\\nP.S. The printers are watching your behavior now!\",\n \"artwork\": {\n  \"filename\": \"certificate.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"nice-o-meter.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"verdict-stamp.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"readout.png\",\n   \"version\": 0,\n   \"mime_type\": \"image/png\"\n  },\n  {\n   \"filename\": \"verdict.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+   "ms": 1888,
+   "output": "{\n \"creation_id\": \"a3fa0af4-65e7-4f91-9f62-b81c17eba7ae\",\n \"challenge_id\": \"nice_list\",\n \"title\": \"Maya's Snowy Soccer Season\",\n \"description\": \"Maya spent every afternoon perfecting her goal kicks in the thick drifts of her backyard, her boots leaving deep patterns in the ice. To welcome the new neighbor, she cheerfully offered her wooden sled for hours, yet couldn't resist a bit of mischief by freezing her brother\\u2019s winter gloves solid. As the stars twinkled above her frozen pitch, she whispered to the crisp night air, \\\"Please bring me a pair of sturdy cleats for better traction on the ice.\\\"\",\n \"artwork\": {\n  \"filename\": \"certificate.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"nice-o-meter.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"verdict-stamp.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"readout.png\",\n   \"version\": 0,\n   \"mime_type\": \"image/png\"\n  },\n  {\n   \"filename\": \"story.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA \u2026"
   },
   {
-   "seq": 18,
+   "seq": 14,
    "kind": "result",
-   "t": 25.62,
+   "t": 24.5,
    "result": {
-    "creation_id": "2cd67310-b034-45c6-9f4e-1ca3da78e20b",
+    "creation_id": "a3fa0af4-65e7-4f91-9f62-b81c17eba7ae",
     "challenge_id": "nice_list",
-    "title": "A Very Biscuit Verdict",
-    "description": "Dearest Biscuit, my Nice-o-Meter read 47 percent initially, but your appeal jumped to 75 percent! Your kindness saved the day. As our gifted Sleigh Mechanic, you remind me of Vixen. Since you were so jolly, enjoy your new Speedcat OG shoes! Keep those sleighs running smooth, and maybe leave the gingerbread for everyone else next time.\nP.S. The printers are watching your behavior now!",
+    "title": "Maya's Snowy Soccer Season",
+    "description": "Maya spent every afternoon perfecting her goal kicks in the thick drifts of her backyard, her boots leaving deep patterns in the ice. To welcome the new neighbor, she cheerfully offered her wooden sled for hours, yet couldn't resist a bit of mischief by freezing her brother\u2019s winter gloves solid. As the stars twinkled above her frozen pitch, she whispered to the crisp night air, \"Please bring me a pair of sturdy cleats for better traction on the ice.\"",
     "artwork": {
      "filename": "certificate.png",
      "version": 0,
@@ -462,7 +216,7 @@
       "mime_type": "image/png"
      },
      {
-      "filename": "verdict.jpg",
+      "filename": "story.jpg",
       "version": 0,
       "mime_type": "image/jpeg"
      }
@@ -476,13 +230,13 @@
     "nice-o-meter.gif@0": "demos/nice_list/nice-o-meter.gif",
     "verdict-stamp.gif@0": "demos/nice_list/verdict-stamp.gif",
     "readout.png@0": "demos/nice_list/readout.jpg",
-    "verdict.jpg@0": "demos/nice_list/verdict.jpg"
+    "story.jpg@0": "demos/nice_list/story.jpg"
    }
   },
   {
-   "seq": 19,
+   "seq": 15,
    "kind": "done",
-   "t": 25.63,
+   "t": 24.51,
    "spend": {
     "images": 1,
     "models": [

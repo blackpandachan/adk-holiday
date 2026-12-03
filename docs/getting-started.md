@@ -41,7 +41,7 @@ so everyone runs exactly the same code. Prefix every command with `uv run` (or a
 GEMINI_API_KEY=your-key-here
 ```
 
-The Naughty or Nice Tribunal's Decisions API only exists on the API key route; with Vertex it
+Santa's Gift Check uses the Decisions API, which only exists on the API key route; with Vertex it
 falls back to an emulation and says so in its trace.
 
 **B. Google Cloud with Application Default Credentials (ADC).** Use this when your company gives

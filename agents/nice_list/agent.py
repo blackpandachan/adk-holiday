@@ -1,4 +1,4 @@
-"""`adk web agents/` entry for the Naughty or Nice Tribunal (Gemini Decisions API)."""
+"""`adk web agents/` entry for Santa's Gift Check (story, picture, Gemini Decisions API)."""
 from google.adk.apps.app import App, ResumabilityConfig
 
 from holiday_workshop.workflows import nice_list

@@ -8,7 +8,7 @@ input (text and images) and a map of questions. Each question is one of:
 - ``score``: an ordered scale. The score is the probability-weighted mean level (0-based).
 
 The model (``gemini-decision-1``) writes no output tokens, so a request costs only its input
-tokens ($0.10 per 1M on the paid tier, free on the free tier): a whole tribunal with a photo is
+tokens ($0.10 per 1M on the paid tier, free on the free tier): a whole gift check with a picture is
 a few hundredths of a cent. It is on the Gemini Developer API only (v1beta, API key).
 
 google-genai 3.2 adds ``client.decisions.create``; this repo pins 2.34 for ADK, so we call the
@@ -188,7 +188,7 @@ class GeminiDecider:
             log.warning("decisions API %s: %s", r.status_code, str(err.get("message"))[:300])
             if code in ("safety", "prohibited_content", "blocklist", "image_safety", "content_blocked"):
                 raise DecisionError("The decision desk declined to judge this (safety filter). "
-                                    "Try a different confession or photo.")
+                                    "Try a different story or photo.")
             if r.status_code in (401, 403):
                 raise DecisionError("Your API key was refused by the Decisions API.")
             raise DecisionError(f"The Decisions API failed ({r.status_code}). Try again in a moment.")

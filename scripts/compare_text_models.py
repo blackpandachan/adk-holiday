@@ -41,7 +41,7 @@ CASES = [
     ("snow_globe", "snow_globe_plaque_poet", "intake", "rhyming plaque"),
     ("action_figure", "action_figure_box_copywriter", "intake", "toy box copy and slogan"),
     ("sneaker_lab", "sneaker_lab_copywriter", "sneaker_lab_finish", "launch copy"),
-    ("nice_list", "nice_list_letter", "nice_list_elf_qa", "Santa's letter"),
+    ("nice_list", "nice_list_storyteller", "intake", "Santa's Gift Check story"),
 ]
 
 
