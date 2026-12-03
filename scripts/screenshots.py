@@ -30,7 +30,7 @@ from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-DEMOS = ROOT / "forever_festive" / "web" / "static" / "demos"
+DEMOS = ROOT / "holiday_workshop" / "web" / "static" / "demos"
 # Finished-run pages for the workflows the main walkthrough (Design Studio) doesn't cover.
 OTHERS = ["holiday_legends", "action_figure", "holiday_comic", "snow_globe", "multiverse", "nice_list"]
 KEEP = {"adk-dev-ui.jpg"}  # captured by hand from `adk web` (see docs/gallery/README.md)
@@ -125,7 +125,7 @@ def main() -> None:
     os.environ["FESTIVE_OUTPUT_DIR"] = str(tmp)
     seed_outputs(tmp)
 
-    from forever_festive.web.server import create_app
+    from holiday_workshop.web.server import create_app
     from tests.fakes import SchemaLlm, install_services
     install_services()
     app = create_app(model_for=lambda role: SchemaLlm(calls=[], answers={}))

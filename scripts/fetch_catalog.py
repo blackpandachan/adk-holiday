@@ -3,9 +3,9 @@
     uv run python scripts/fetch_catalog.py            # refresh every product
     uv run python scripts/fetch_catalog.py mb06 clyde  # just these
 
-Reads each product's source_url in forever_festive/catalog/products.json, takes the product's
+Reads each product's source_url in holiday_workshop/catalog/products.json, takes the product's
 schema.org JSON-LD (colorway, style number) and downloads its side-view image as a 640 px JPEG
-into forever_festive/catalog/images/. Hand-written fields (name, category, silhouette_notes,
+into holiday_workshop/catalog/images/. Hand-written fields (name, category, silhouette_notes,
 culture) are left alone. To add a product, add an entry with a source_url and run this.
 """
 from __future__ import annotations
@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-CATALOG = Path(__file__).resolve().parents[1] / "forever_festive" / "catalog"
+CATALOG = Path(__file__).resolve().parents[1] / "holiday_workshop" / "catalog"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 SIZE = "f_jpg,q_80,b_rgb:fafafa,w_640,h_640"
 

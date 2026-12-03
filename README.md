@@ -1,4 +1,4 @@
-# Forever Festive: the PUMA North Pole Workshop
+# The PUMA North Pole Workshop
 
 Eleven festive AI workflows built on Google ADK 2.x graph workflows, Nano Banana 2.1 and the
 Gemini Decisions API, with a local web app in the PUMA campaign look. Pick a workflow or a door on the 24 Days of AI
@@ -12,26 +12,36 @@ recorded demo you can replay for free.
 
 | Holiday Trading Cards | Holiday Action Figure | Office Holiday Comic |
 |---|---|---|
-| ![Trading card](forever_festive/web/static/demos/holiday_legends/card.jpg) | ![Action figure](forever_festive/web/static/demos/action_figure/figure-card.jpg) | ![Comic](forever_festive/web/static/demos/holiday_comic/comic-page.jpg) |
+| ![Trading card](holiday_workshop/web/static/demos/holiday_legends/card.jpg) | ![Action figure](holiday_workshop/web/static/demos/action_figure/figure-card.jpg) | ![Comic](holiday_workshop/web/static/demos/holiday_comic/comic-page.jpg) |
 | **North Pole Design Studio** | **Ugly Sweater Championship** | **Snow Globe Maker** |
-| ![Design Studio poster](forever_festive/web/static/demos/sneaker_lab/poster.jpg) | ![Ugly sweater](forever_festive/web/static/demos/ugly_sweater/card.jpg) | ![Snow globe](forever_festive/web/static/demos/snow_globe/card.jpg) |
+| ![Design Studio poster](holiday_workshop/web/static/demos/sneaker_lab/poster.jpg) | ![Ugly sweater](holiday_workshop/web/static/demos/ugly_sweater/card.jpg) | ![Snow globe](holiday_workshop/web/static/demos/snow_globe/card.jpg) |
 
 | 360 spin (one image, sliced) | Comic, panel by panel | Unboxing |
 |---|---|---|
-| ![Spin](forever_festive/web/static/demos/sneaker_lab/spin.gif) | ![Panels](forever_festive/web/static/demos/holiday_comic/panels.gif) | ![Unboxing](forever_festive/web/static/demos/action_figure/unboxing.gif) |
+| ![Spin](holiday_workshop/web/static/demos/sneaker_lab/spin.gif) | ![Panels](holiday_workshop/web/static/demos/holiday_comic/panels.gif) | ![Unboxing](holiday_workshop/web/static/demos/action_figure/unboxing.gif) |
 
 These are the recorded demos: one real run of each workflow on Nano Banana 2.1, made by
 `scripts/record_demos.py`. The full tour, screen by screen, is in
 [docs/gallery](docs/gallery/README.md); the house look is in [docs/art-direction.md](docs/art-direction.md).
+
+**New here?** [Getting started](docs/getting-started.md) walks a fresh machine through setup,
+credentials and a first run. **Want to change the code or build your own workflow?** Read the
+[developer guide](docs/developer-guide.md) and open the starter workflow with
+`uv run adk web playground`.
 
 **Contents:** [Quick start](#quick-start-about-2-minutes) ·
 [The workflows](#the-workflows) · [Naughty or Nice Tribunal](#the-naughty-or-nice-tribunal-gemini-decisions-api) · [The workshop web app](#the-workshop-web-app) ·
 [Card game](#creatures-of-the-north-pole-the-card-game) ·
 [Your photos and the Elf Photo Booth](#your-photos-and-the-elf-photo-booth) ·
 [The PUMA catalog](#the-puma-catalog) · [Playing in adk web](#playing-in-adk-web) ·
-[Cost](#what-it-costs) · [Tests](#tests-demos-and-screenshots) · [Layout](#layout)
+[Cost](#what-it-costs) · [Tests](#tests-demos-and-screenshots) · [Layout](#layout) ·
+[For developers](#for-developers)
 
 ## Quick start (about 2 minutes)
+
+You need [git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/)
+(uv installs Python 3.13 for you). Step by step, with troubleshooting:
+[docs/getting-started.md](docs/getting-started.md).
 
 ```bash
 git clone https://github.com/blackpandachan/adk-holiday && cd adk-holiday
@@ -78,16 +88,16 @@ has its Artifacts tab.
 Every image is made by **Nano Banana 2.1**; text agents use **`gemini-3.1-flash-lite`**; the
 Tribunal's judgments use **`gemini-decision-1`**. All are configurable in `.env` (see `.env.example` and [docs/models-and-cost.md](docs/models-and-cost.md)).
 
-Variety comes from shared decks in `forever_festive/styles.py` (12 art styles, 8 inclusive
+Variety comes from shared decks in `holiday_workshop/styles.py` (12 art styles, 8 inclusive
 holidays, 8 palettes) plus per-workflow decks (archetypes, departments, universes, wearers,
 knits, scenes). "Surprise me" picks are seeded by the session, so every run is different. The 24
-advent doors are presets over these workflows (`forever_festive/workflows/registry.py`).
+advent doors are presets over these workflows (`holiday_workshop/workflows/registry.py`).
 
 ## The Naughty or Nice Tribunal (Gemini Decisions API)
 
 | Certificate | Nice-o-Meter | Readout |
 |---|---|---|
-| ![Certificate](forever_festive/web/static/demos/nice_list/certificate.jpg) | ![Nice-o-Meter](forever_festive/web/static/demos/nice_list/nice-o-meter.gif) | ![Readout](forever_festive/web/static/demos/nice_list/readout.jpg) |
+| ![Certificate](holiday_workshop/web/static/demos/nice_list/certificate.jpg) | ![Nice-o-Meter](holiday_workshop/web/static/demos/nice_list/nice-o-meter.gif) | ![Readout](holiday_workshop/web/static/demos/nice_list/readout.jpg) |
 
 The [Decisions API](https://aistudio.google.com/docs/decisions-api) (`gemini-decision-1`) answers
 typed questions with calibrated probabilities and writes no text, so it bills input tokens only
@@ -119,7 +129,7 @@ follows the docs' advice to give each question only the input it needs:
 In the web app the probabilities appear as bars in the timeline as each judgment lands. The
 Decisions API is on the Gemini Developer API only, so it needs `GEMINI_API_KEY`; with Vertex
 credentials the text model emulates it (uncalibrated) and the trace says so. The REST call lives
-in `forever_festive/decisions.py` (google-genai 3.2 adds `client.decisions`; we pin 2.34 for ADK).
+in `holiday_workshop/decisions.py` (google-genai 3.2 adds `client.decisions`; we pin 2.34 for ADK).
 
 ## The workshop web app
 
@@ -205,7 +215,7 @@ lifestyle (Suede Classic, Suede XL, Palermo, Speedcat OG, Speedcat Ballet, Clyde
 Mostro), running (Deviate NITRO 4, Deviate NITRO Elite 4, MagMax NITRO 2, Voyage NITRO 4 GTX),
 football (FUTURE 10 Ultimate, KING Ultimate), basketball (MB.06, All-Pro NITRO 2) and a winter
 boot (Desierto v3 Puretex). Each one's side-view packshot is bundled in
-`forever_festive/catalog/images/`, so the model gets a real reference on a fresh clone, and each
+`holiday_workshop/catalog/images/`, so the model gets a real reference on a fresh clone, and each
 brings its own sport culture to the scene (a breaking cypher for the Suede, a snowy marathon start
 for the Deviate). **Surprise me** picks any of them.
 
@@ -215,7 +225,7 @@ for the Deviate). **Surprise me** picks any of them.
 | Live runs: MB.06 in the Gingerbread multiverse, a Desierto boot in a snow globe, a Deviate NITRO Elite 4 from the Design Studio | The product picker shows the packshot, the colorway as sold and a puma.com link |
 
 To add a product, append an entry with its `source_url` to
-`forever_festive/catalog/products.json` and run `uv run python scripts/fetch_catalog.py`.
+`holiday_workshop/catalog/products.json` and run `uv run python scripts/fetch_catalog.py`.
 
 ## Playing in adk web
 
@@ -227,7 +237,7 @@ uv run adk web agents          # then open http://127.0.0.1:8000 and pick an app
 (`from . import agent`) and `agent.py` exporting `app` (an `App` with resumability on, which
 `adk web` prefers) and `root_agent`. `north_pole` is the all-in-one router; every other folder is
 one workflow. `adk web` puts `agents/` first on `sys.path`, so an agent folder must never share a
-name with an importable package (that is why the router is `north_pole`, not `forever_festive`);
+name with an importable package (an `agents/holiday_workshop` folder would hide the `holiday_workshop` package);
 `tests/test_root.py` loads every app the way `adk web` does to catch that. `.env` in the repo root
 is found by ADK walking up from each agent folder.
 
@@ -301,22 +311,36 @@ on placeholder images for a few cents.
 
 ## Layout
 
-- `forever_festive/workflows/` one graph per workflow, the root router and the web registry (advent presets)
-- `forever_festive/web/` the local web app (FastAPI + Server-Sent Events, no build step); `static/demos/` holds the recorded demo runs, `static/help.js` the field tips (add a key when you add a field)
-- `forever_festive/cards/` the card game: the set list (`sets.py`), rules (`game.py`), binder economy, bosses, card visuals and the committed base art (`assets/`)
-- `forever_festive/catalog/` the 18 PUMA products (`products.json`) and their packshots (`images/`)
-- `forever_festive/photos.py` photo slots (star, place, product...), upload parsing and labelled references
-- `forever_festive/nodes/paid_image.py` the only code that spends image credits; `ledger.py` the transactional spending ledger (SQLite)
-- `forever_festive/images.py` image provider boundary (Gemini, fake); labels each input image by position
-- `forever_festive/review.py` Frost, the multimodal reviewer, and the catalog loader
-- `forever_festive/decisions.py` the Gemini Decisions API client (REST), its Vertex emulation and the test fake; `nice_meter.py` the Nice-o-Meter GIF and readout
-- `forever_festive/render.py` deterministic card, poster and page rendering; `motion.py` the free GIFs
-- `forever_festive/art_direction.py` the house look every prompt follows; `fonts/` and `brand/` the bundled type and PUMA wordmark
-- `forever_festive/styles.py` the shared variety decks
+How it all fits together, how to change a workflow and how to add one:
+[docs/developer-guide.md](docs/developer-guide.md).
+
+- `holiday_workshop/` the Python package; all real code lives here (it was called `forever_festive`
+  after the original planning notes, see [the name](docs/developer-guide.md#where-the-name-forever-festive-came-from))
+- `holiday_workshop/workflows/` one graph per workflow, the root router and the web registry (advent presets)
+- `holiday_workshop/web/` the local web app (FastAPI + Server-Sent Events, no build step); `static/demos/` holds the recorded demo runs, `static/help.js` the field tips (add a key when you add a field)
+- `holiday_workshop/cards/` the card game: the set list (`sets.py`), rules (`game.py`), binder economy, bosses, card visuals and the committed base art (`assets/`)
+- `holiday_workshop/catalog/` the 18 PUMA products (`products.json`) and their packshots (`images/`)
+- `holiday_workshop/photos.py` photo slots (star, place, product...), upload parsing and labelled references
+- `holiday_workshop/nodes/paid_image.py` the only code that spends image credits; `ledger.py` the transactional spending ledger (SQLite)
+- `holiday_workshop/images.py` image provider boundary (Gemini, fake); labels each input image by position
+- `holiday_workshop/review.py` Frost, the multimodal reviewer, and the catalog loader
+- `holiday_workshop/decisions.py` the Gemini Decisions API client (REST), its Vertex emulation and the test fake; `nice_meter.py` the Nice-o-Meter GIF and readout
+- `holiday_workshop/render.py` deterministic card, poster and page rendering; `motion.py` the free GIFs
+- `holiday_workshop/art_direction.py` the house look every prompt follows; `fonts/` and `brand/` the bundled type and PUMA wordmark
+- `holiday_workshop/styles.py` the shared variety decks
 - `agents/` one ADK app per workflow for `adk web`, plus `north_pole` for all of them behind one router
+- `playground/` `elf_postcard`, a small commented workflow to copy and experiment with (`uv run adk web playground`)
 - `tests/` the offline suite; `tests/live/` the opt-in live suite
 - `scripts/` demo recording, screenshots, GIF rebuilds, photo samples and the catalog fetcher
-- `docs/` [gallery](docs/gallery/README.md), [art direction](docs/art-direction.md), [card game](docs/card-game.md), [models and cost](docs/models-and-cost.md), [what ADK 2.15.1 actually does](docs/spike-report.md)
+- `docs/` [getting started](docs/getting-started.md), [developer guide](docs/developer-guide.md), [gallery](docs/gallery/README.md), [art direction](docs/art-direction.md), [card game](docs/card-game.md), [models and cost](docs/models-and-cost.md), [what ADK 2.15.1 actually does](docs/spike-report.md)
+
+## For developers
+
+- [Getting started](docs/getting-started.md): prerequisites, API key or ADC, the doctor, a first run, troubleshooting.
+- [Developer guide](docs/developer-guide.md): architecture, the anatomy of a workflow, the ADK
+  features each workflow shows, how to change or add a workflow, experimenting, tests, ADK gotchas.
+- `playground/elf_postcard/workflow.py`: the shape of every workflow in about 100 commented lines.
+- `uv run pytest` before every push; `tests/test_root.py` tells you if a new workflow is not wired up everywhere.
 
 ## Assumptions to confirm (Kelby's calls)
 
@@ -326,7 +350,7 @@ on placeholder images for a few cents.
   out on purpose.
 - **Fonts and logos**: open-licence stand-ins are bundled (Anton, Barlow; SIL OFL). PUMA's
   licensed fonts can be dropped into `FESTIVE_FONT_DIR`. The PUMA wordmark is drawn on cards and in
-  the web app because this kit is internal only (see `forever_festive/brand/README.md`); image
+  the web app because this kit is internal only (see `holiday_workshop/brand/README.md`); image
   prompts still ask for unbranded products so the model never invents garbled marks.
 - **Local only**: people run this on their own machine with their own key or project. There is
   no hosting, SSO, shared gallery or shared ledger.

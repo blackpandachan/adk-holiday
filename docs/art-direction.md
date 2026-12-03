@@ -30,14 +30,14 @@ Sources (read 2026-12-02):
 
 ## 2. The look
 
-`forever_festive/art_direction.py` holds the house look that every director instruction ends
+`holiday_workshop/art_direction.py` holds the house look that every director instruction ends
 with. In short: a sports-campaign image first, festive second. Motion and mid-action moments,
 low hero angles, wide lenses close in, hard flash or stadium light. Two or three saturated
 colours against black or one seamless colour. Real materials and grain. The holiday arrives as
 one clever twist (a candy-cane race kerb, a gingerbread stadium), not as clutter.
 
 Each product brings its own culture, so the shoes stop landing in the same generic scene. The
-culture lives on each entry in `forever_festive/catalog/products.json` (`culture`); a few examples:
+culture lives on each entry in `holiday_workshop/catalog/products.json` (`culture`); a few examples:
 
 | Product | Culture the scene draws on |
 |---|---|
@@ -64,7 +64,7 @@ product shot under hard light instead of beside a fireplace.
 - Stats as match-day blocks, a slanted badge chip, and accent colour per workflow or rarity.
 - The poster is a 4:5 full-bleed hero with the drop name, tagline, copy, and colorway tiles.
 
-Fonts are bundled open-licence stand-ins (SIL OFL, licences in `forever_festive/fonts/`):
+Fonts are bundled open-licence stand-ins (SIL OFL, licences in `holiday_workshop/fonts/`):
 Anton for headlines and Barlow / Barlow Condensed, a DIN-like grotesk, for everything else.
 If PUMA's licensed fonts are approved, set `FESTIVE_FONT_DIR` to a folder with `Heading.ttf`,
 `Body.ttf` and optionally `Label.ttf`.
@@ -92,13 +92,13 @@ is Google's open-source reference studio for Imagen, Veo and Gemini. Three ideas
 - **360 spin, cheaply.** Its "R2V Orbital Render" asks Veo for a 360 orbit video, which costs
   dollars per clip. Sneaker Lab instead asks Nano Banana 2.1 for ONE turntable contact sheet
   (8 views at 45-degree steps in a 2x4 grid, about 3 cents) and loops the slices into a GIF
-  locally (`forever_festive/motion.py`). It runs after the poster; `"spin": false` skips it.
+  locally (`holiday_workshop/motion.py`). It runs after the poster; `"spin": false` skips it.
 - **Structured prompt fields.** Its prompt rewriter fills subject, scene, style, photography
   and constraints fields. That matches the order `PROMPT_RECIPE` already enforces.
 
 A free extra in the same spirit: every trading card also gets a holo-foil shine GIF.
 
-![360 spin](../forever_festive/web/static/demos/sneaker_lab/spin.gif) ![Holo card](../forever_festive/web/static/demos/holiday_legends/card-holo.gif)
+![360 spin](../holiday_workshop/web/static/demos/sneaker_lab/spin.gif) ![Holo card](../holiday_workshop/web/static/demos/holiday_legends/card-holo.gif)
 
 ## 6. Words in the image: comics and toy boxes
 

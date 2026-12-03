@@ -7,14 +7,14 @@ The web app replays these from its **Demo** buttons, so anyone can watch a run w
 
 | | |
 |---|---|
-| ![Office Holiday Comic](../../forever_festive/web/static/demos/holiday_comic/comic-page.jpg) | ![Holiday Action Figure](../../forever_festive/web/static/demos/action_figure/figure-card.jpg) |
+| ![Office Holiday Comic](../../holiday_workshop/web/static/demos/holiday_comic/comic-page.jpg) | ![Holiday Action Figure](../../holiday_workshop/web/static/demos/action_figure/figure-card.jpg) |
 | **New:** Office Holiday Comic. Tinsel writes four panels, Jingle sets the look, and Nano Banana 2.1 draws and letters the page | Holiday Action Figure: a corgi photo turned into Biscuit Blitz, with the owner's flair (antlers, scarf, gold high-tops), slogan and box colours |
-| ![Trading card](../../forever_festive/web/static/demos/holiday_legends/card.jpg) | ![Design Studio poster](../../forever_festive/web/static/demos/sneaker_lab/poster.jpg) |
+| ![Trading card](../../holiday_workshop/web/static/demos/holiday_legends/card.jpg) | ![Design Studio poster](../../holiday_workshop/web/static/demos/sneaker_lab/poster.jpg) |
 | Holiday Trading Cards: an Epic IT help-desk hero | North Pole Design Studio: the Speedcat campaign poster |
-| ![Ugly sweater](../../forever_festive/web/static/demos/ugly_sweater/card.jpg) | ![Snow globe](../../forever_festive/web/static/demos/snow_globe/card.jpg) |
+| ![Ugly sweater](../../holiday_workshop/web/static/demos/ugly_sweater/card.jpg) | ![Snow globe](../../holiday_workshop/web/static/demos/snow_globe/card.jpg) |
 | Ugly Sweater Championship: Frost's favourite, worn by a corgi | Snow Globe Maker: a Palermo in a floodlit stadium |
 
-![Multiverse](../../forever_festive/web/static/demos/multiverse/card.jpg)
+![Multiverse](../../holiday_workshop/web/static/demos/multiverse/card.jpg)
 
 The PUMA Multiverse: an RS-X at the Gingerbread Kingdom's sprint track.
 
@@ -22,9 +22,9 @@ The PUMA Multiverse: an RS-X at the Gingerbread Kingdom's sprint track.
 
 | | | |
 |---|---|---|
-| ![Panels](../../forever_festive/web/static/demos/holiday_comic/panels.gif) | ![Unboxing](../../forever_festive/web/static/demos/action_figure/unboxing.gif) | ![Spin](../../forever_festive/web/static/demos/sneaker_lab/spin.gif) |
+| ![Panels](../../holiday_workshop/web/static/demos/holiday_comic/panels.gif) | ![Unboxing](../../holiday_workshop/web/static/demos/action_figure/unboxing.gif) | ![Spin](../../holiday_workshop/web/static/demos/sneaker_lab/spin.gif) |
 | Comic, panel by panel | Action figure unboxing | 360 spin from one 12-view sheet |
-| ![Holo](../../forever_festive/web/static/demos/holiday_legends/card-holo.gif) | ![Shake](../../forever_festive/web/static/demos/snow_globe/shake.gif) | ![Stamp](../../forever_festive/web/static/demos/ugly_sweater/score-stamp.gif) |
+| ![Holo](../../holiday_workshop/web/static/demos/holiday_legends/card-holo.gif) | ![Shake](../../holiday_workshop/web/static/demos/snow_globe/shake.gif) | ![Stamp](../../holiday_workshop/web/static/demos/ugly_sweater/score-stamp.gif) |
 | Holo card | Snow globe shake | Frost's ugliness stamp |
 
 ## The workshop, start to finish
@@ -99,16 +99,16 @@ AI-generated stand-ins for phone snapshots, so the repo holds no real person or 
 |---|---|
 | ![Santa hat edit](photos/booth-santa-hat-before-after-1.jpg) | ![Edited again](photos/booth-santa-hat-again-before-after-1.jpg) |
 | **Photo Booth, edit**: preset "santa hat" on the corgi photo. Everything else stays put | **Edit again**: the result, sent back with "now make it a snowy night with warm string lights" |
-| ![Sleigh](../../forever_festive/web/static/demos/photo_booth/before-after-1.jpg) | ![Trading card](photos/legends-corgi-office-card.jpg) |
+| ![Sleigh](../../holiday_workshop/web/static/demos/photo_booth/before-after-1.jpg) | ![Trading card](photos/legends-corgi-office-card.jpg) |
 | **Photo Booth, composition**: office photo + corgi photo + "put the dog in a tiny sleigh pulled by staplers" | **Trading Cards**: the corgi as the star, the office as the place |
 | ![Snow globe](photos/globe-corgi-office-globe.jpg) | ![Sweater](photos/sweater-corgi-card.jpg) |
 | **Snow Globe**: a Speedcat, the corgi as a figurine and the office as the diorama (three images in one) | **Ugly Sweater**: the corgi models the winning sweater |
 
 | Wipe GIFs (drawn locally) | | |
 |---|---|---|
-| ![Wipe](photos/booth-santa-hat-wipe-1.gif) | ![Wipe again](photos/booth-santa-hat-again-wipe-1.gif) | ![Sleigh wipe](../../forever_festive/web/static/demos/photo_booth/wipe-1.gif) |
+| ![Wipe](photos/booth-santa-hat-wipe-1.gif) | ![Wipe again](photos/booth-santa-hat-again-wipe-1.gif) | ![Sleigh wipe](../../holiday_workshop/web/static/demos/photo_booth/wipe-1.gif) |
 
-How it works: each workflow declares photo slots in `PHOTO_SLOTS` (`forever_festive/photos.py`).
+How it works: each workflow declares photo slots in `PHOTO_SLOTS` (`holiday_workshop/photos.py`).
 The provider puts the images first and opens the prompt with one line per image, such as
 `- Image 1: The STAR: a person, pet or toy. Keep their face, markings and likeness...`, then
 `- Task: ...`, as Google's consistent-imagery notebook does. Edits send no aspect ratio, so the
@@ -116,7 +116,7 @@ result keeps the photo's shape.
 
 ## The PUMA catalog (2026-12-02)
 
-18 real products from us.puma.com, each with its packshot bundled in `forever_festive/catalog/images/`.
+18 real products from us.puma.com, each with its packshot bundled in `holiday_workshop/catalog/images/`.
 
 ![The 18 products](catalog/contact-sheet.jpg)
 

@@ -6,13 +6,13 @@ import random
 import pytest
 from PIL import Image
 
-from forever_festive.cards import binder, game
-from forever_festive.cards.bosses import BOSSES, boss_card, boss_png
-from forever_festive.cards.game import (HOUSES, PITY_PACKS, RATING_RANGE, active, fight_winner,
+from holiday_workshop.cards import binder, game
+from holiday_workshop.cards.bosses import BOSSES, boss_card, boss_png
+from holiday_workshop.cards.game import (HOUSES, PITY_PACKS, RATING_RANGE, active, fight_winner,
                                         parse_move, quiz_result, resolve_turn, roll_pack, seal_for, side,
                                         stats_for, validate_card)
-from forever_festive.cards.sets import ABILITIES, LEGENDS, SET_SIZE
-from forever_festive.workflows import card_pack, snowball_showdown
+from holiday_workshop.cards.sets import ABILITIES, LEGENDS, SET_SIZE
+from holiday_workshop.workflows import card_pack, snowball_showdown
 from tests.fakes import Harness, SchemaLlm, final_output, install_services, messages, pending_requests
 
 
@@ -303,7 +303,7 @@ async def test_unknown_opponent_is_refused():
 def test_card_game_page_and_api():
     from fastapi.testclient import TestClient
 
-    from forever_festive.web.server import create_app
+    from holiday_workshop.web.server import create_app
 
     install_services()
     with TestClient(create_app(model_for=lambda role: llm())) as c:

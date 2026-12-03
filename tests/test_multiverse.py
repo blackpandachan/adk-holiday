@@ -1,8 +1,8 @@
 import pytest
 
-from forever_festive.review import FakeReviewer
-from forever_festive.schemas.contracts import ProductReview
-from forever_festive.workflows import multiverse
+from holiday_workshop.review import FakeReviewer
+from holiday_workshop.schemas.contracts import ProductReview
+from holiday_workshop.workflows import multiverse
 from tests.fakes import Harness, SchemaLlm, final_output, install_services
 
 BRIEF = {"title": "Neon Sleigh", "description": "RS-X in a neon city.", "image_prompt": "edit",
@@ -32,7 +32,7 @@ async def test_invalid_universe_rejected_without_llm():
 
 
 async def test_reference_image_is_sent_when_catalog_has_it(tmp_path, monkeypatch):
-    from forever_festive.images import tiny_png
+    from holiday_workshop.images import tiny_png
     (tmp_path / "rs-x.jpg").write_bytes(tiny_png("ref"))
     monkeypatch.setenv("FESTIVE_CATALOG_DIR", str(tmp_path))
     svc = install_services()

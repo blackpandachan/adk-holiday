@@ -1,9 +1,8 @@
 """Runtime configuration. Everything cost-relevant comes from the environment.
 
-Model policy (from the project owner): use the Nano Banana *lite* image model for
-testing. Steps that need reference images or editing (Sneaker Lab, Multiverse) use
-Nano Banana 2.1, approved by Kelby on 2026-12-02 because it costs the same as Lite.
-Nano Banana 2 stays available as a fallback. See docs/budget-and-models.md.
+Model policy: every image workflow defaults to Nano Banana 2.1 (same price as Lite, better
+at references and edits); text agents use gemini-3.1-flash-lite. Every model and cap can be
+overridden with a FESTIVE_* environment variable (see .env.example and docs/models-and-cost.md).
 """
 from __future__ import annotations
 
@@ -58,7 +57,7 @@ class Settings:
     max_llm_calls_per_invocation: int = field(
         default_factory=lambda: int(_env("FESTIVE_MAX_LLM_CALLS", "10"))
     )
-    # 5 planned images across challenges 01-04 + 3 retries (docs/budget-and-models.md).
+    # Max images per run of the app (FESTIVE_MAX_IMAGES; FESTIVE_IMAGE_CREDITS is the old name).
     image_credits_per_employee: int = field(
         default_factory=lambda: int(os.environ.get("FESTIVE_MAX_IMAGES")
                                     or _env("FESTIVE_IMAGE_CREDITS", "40"))

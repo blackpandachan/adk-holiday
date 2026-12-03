@@ -1,6 +1,6 @@
-from forever_festive.review import FakeReviewer
-from forever_festive.schemas.contracts import ProductReview
-from forever_festive.workflows import sneaker_lab
+from holiday_workshop.review import FakeReviewer
+from holiday_workshop.schemas.contracts import ProductReview
+from holiday_workshop.workflows import sneaker_lab
 from tests.fakes import Harness, SchemaLlm, final_output, install_services, messages
 
 BRIEF = {"title": "Frostbite Suede", "description": "Velvet suede with fur trim.",
@@ -102,7 +102,7 @@ async def test_campaign_can_be_turned_off():
 
 def test_drop_date_never_carries_a_year():
     # Seen live: the copywriter dated a December 2026 drop "January 1st, 2025".
-    from forever_festive.workflows.sneaker_lab import CampaignCopy
+    from holiday_workshop.workflows.sneaker_lab import CampaignCopy
 
     for raw, want in [("January 1st, 2025", "January 1st"), ("Dec 24 2026", "Dec 24"), ("Christmas Eve", "Christmas Eve")]:
         assert CampaignCopy(tagline="t", launch_copy="c", drop_date=raw).drop_date == want

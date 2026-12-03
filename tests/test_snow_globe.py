@@ -1,4 +1,4 @@
-from forever_festive.workflows import snow_globe
+from holiday_workshop.workflows import snow_globe
 from tests.fakes import Harness, SchemaLlm, final_output, install_services
 
 ANSWERS = {
@@ -28,6 +28,6 @@ async def test_plain_text_works_and_surprises_a_product():
 
 
 def test_plaque_lines_splits_comma_joined_verses():
-    from forever_festive.workflows.snow_globe import plaque_lines
+    from holiday_workshop.workflows.snow_globe import plaque_lines
     assert plaque_lines("A\nB\n") == "A / B"
     assert plaque_lines("The screens are dark, We sled down, the hill") == "The screens are dark / We sled down, the hill"

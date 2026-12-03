@@ -22,12 +22,12 @@ from google.adk.sessions import InMemorySessionService
 from google.adk.utils._function_call_names import REQUEST_INPUT_FUNCTION_CALL_NAME
 from google.genai import types
 
-from forever_festive.images import GeminiImageProvider
-from forever_festive.ledger import Ledger
-from forever_festive.review import GeminiReviewer
-from forever_festive.services import Services, set_services
-from forever_festive.settings import get_settings
-from forever_festive.workflows import holiday_legends, multiverse, snow_globe, sneaker_lab, ugly_sweater
+from holiday_workshop.images import GeminiImageProvider
+from holiday_workshop.ledger import Ledger
+from holiday_workshop.review import GeminiReviewer
+from holiday_workshop.services import Services, set_services
+from holiday_workshop.settings import get_settings
+from holiday_workshop.workflows import holiday_legends, multiverse, snow_globe, sneaker_lab, ugly_sweater
 
 FORMS = {
     "holiday_legends": (holiday_legends, '{"display_name": "Aurora Dash", "archetype": "spreadsheet elf", "department": "Finance", "traits": ["fearless", "cheerful"]}'),
@@ -65,7 +65,7 @@ async def run_one(cid: str) -> None:
 
 
 async def main(ids: list[str]) -> None:
-    from forever_festive.auth import configure_auth
+    from holiday_workshop.auth import configure_auth
 
     status = configure_auth()
     if not status.ok:

@@ -4,7 +4,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from forever_festive.web.server import create_app
+from holiday_workshop.web.server import create_app
 from tests.fakes import install_services
 from tests.test_snow_globe import ANSWERS as GLOBE
 from tests.test_ugly_sweater import make_llm
@@ -90,13 +90,13 @@ def test_rejects_unknown_workflow_and_bad_photo(client_for):
 
 
 def test_card_text_without_fonts_drops_accents_not_letters(monkeypatch):
-    from forever_festive import render
+    from holiday_workshop import render
     monkeypatch.setattr(render, "_has_ttf", lambda: False)
     assert render.safe_text("appliqué “bells” — naïve…") == 'applique "bells"  -  naive...'
 
 
 def test_bundled_fonts_keep_accents():
-    from forever_festive.render import safe_text
+    from holiday_workshop.render import safe_text
     assert safe_text("appliqué “bells”") == "appliqué “bells”"
 
 
@@ -122,8 +122,8 @@ def test_persistent_run_is_saved_listed_and_replayable():
 
 def test_graph_endpoint_is_the_real_adk_graph(client_for):
     """The web app draws Workflow.graph: every node and edge, loops set aside as back edges."""
-    from forever_festive.workflows.registry import WORKFLOWS
-    from forever_festive.workflows import sneaker_lab
+    from holiday_workshop.workflows.registry import WORKFLOWS
+    from holiday_workshop.workflows import sneaker_lab
     from tests.fakes import SchemaLlm
     c = client_for(SchemaLlm(calls=[], answers={}))
     for wf in WORKFLOWS:
@@ -142,8 +142,8 @@ def test_graph_endpoint_is_the_real_adk_graph(client_for):
 
 def test_photo_slots_are_sent_by_name_and_reach_the_model(client_for):
     """photo_<slot> fields arrive as labelled references, in the order the slots are declared."""
-    from forever_festive.images import tiny_png
-    from forever_festive.services import get_services
+    from holiday_workshop.images import tiny_png
+    from holiday_workshop.services import get_services
     from tests.fakes import SchemaLlm
     from tests.test_photos import BOOTH
     with client_for(SchemaLlm(calls=[], answers=BOOTH)) as c:
@@ -167,7 +167,7 @@ def test_every_form_field_has_a_hover_tip(client_for):
     import re
     from pathlib import Path
     from tests.fakes import SchemaLlm
-    static = Path(__file__).resolve().parents[1] / "forever_festive" / "web" / "static"
+    static = Path(__file__).resolve().parents[1] / "holiday_workshop" / "web" / "static"
     keys = set(re.findall(r'^\s*"?([a-z_.]+)"?:\s*"', (static / "help.js").read_text(), re.M))
     c = client_for(SchemaLlm(calls=[], answers={}))
     missing = [f"{w['id']}.{f['name']}" for w in c.get("/api/info").json()["workflows"]
@@ -182,7 +182,7 @@ def test_every_workshop_tile_has_hero_art(client_for):
     import re
     from pathlib import Path
     from tests.fakes import SchemaLlm
-    js = (Path(__file__).resolve().parents[1] / "forever_festive" / "web" / "static" / "app.js").read_text()
+    js = (Path(__file__).resolve().parents[1] / "holiday_workshop" / "web" / "static" / "app.js").read_text()
     fallback = dict(re.findall(r'(\w+): "(api/cards/bosses/[^"]+)"', js.split("const ART_FALLBACK", 1)[1].split("};", 1)[0]))
     c = client_for(SchemaLlm(calls=[], answers={}))
     info = c.get("/api/info").json()

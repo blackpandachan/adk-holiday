@@ -2,7 +2,7 @@ import itertools
 
 import pytest
 
-from forever_festive.workflows import ugly_sweater
+from holiday_workshop.workflows import ugly_sweater
 from tests.fakes import Harness, SchemaLlm, final_output, install_services, pending_requests
 
 

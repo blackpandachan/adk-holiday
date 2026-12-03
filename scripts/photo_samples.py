@@ -57,7 +57,7 @@ async def main() -> None:
     tmp = Path(tempfile.mkdtemp(prefix="festive-photos-"))
     os.environ["FESTIVE_OUTPUT_DIR"] = str(tmp)
     os.environ.setdefault("FESTIVE_BUDGET_USD", "1.0")
-    from forever_festive.web.server import Workshop
+    from holiday_workshop.web.server import Workshop
     shop = Workshop(persist=True)
     if not shop.auth.ok:
         sys.exit(f"No credentials: {shop.auth.detail}")

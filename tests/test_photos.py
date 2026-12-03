@@ -4,9 +4,9 @@ import json
 import pytest
 from google.genai import types
 
-from forever_festive.images import build_prompt, tiny_png
-from forever_festive.photos import PLACE, SIDEKICK, STAR, extract_photos
-from forever_festive.workflows import (action_figure, holiday_comic, holiday_legends, photo_booth,
+from holiday_workshop.images import build_prompt, tiny_png
+from holiday_workshop.photos import PLACE, SIDEKICK, STAR, extract_photos
+from holiday_workshop.workflows import (action_figure, holiday_comic, holiday_legends, photo_booth,
                                        snow_globe, ugly_sweater)
 from tests.fakes import Harness, SchemaLlm, final_output, install_services, messages
 

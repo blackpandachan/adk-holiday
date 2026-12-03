@@ -6,12 +6,12 @@ Defaults (all overridable in `.env`, see `.env.example`):
 |---|---|---|
 | Text agents, reviewer | `gemini-3.1-flash-lite` | fractions of a cent per call |
 | Naughty or Nice Tribunal judgments (Decisions API) | `gemini-decision-1` | $0.10 per 1M input tokens, 0 output: about $0.0007 per hearing |
-| All five workflows (Nano Banana 2.1) | `gemini-nano-banana-2.1` | about $0.034 |
+| Every image workflow (Nano Banana 2.1) | `gemini-nano-banana-2.1` | about $0.034 |
 | Cheap testing (`FESTIVE_TEST_ALL_LITE=1`) | `gemini-3.1-flash-lite-image` | about $0.034 |
 | Not used by default | `gemini-3.1-flash-image` (Nano Banana 2) | about $0.067 |
 
 Prices are the public Gemini Developer API list prices checked on 2026-12-02; Vertex and contract
-pricing can differ. A typical creation costs 3 to 7 cents. The storybook makes 5 images (about 17 cents).
+pricing can differ. A typical creation costs 3 to 7 cents; the Design Studio makes 3 or 4 images (10 to 14 cents).
 
 Spend guards, per run of the app:
 

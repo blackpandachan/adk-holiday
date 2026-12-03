@@ -3,8 +3,8 @@ import json
 
 from google.genai import types
 
-from forever_festive.images import AmbiguousImageOutcome, ImagePolicyBlock, ImageProviderError, tiny_png
-from forever_festive.workflows import holiday_legends, multiverse, sneaker_lab, ugly_sweater
+from holiday_workshop.images import AmbiguousImageOutcome, ImagePolicyBlock, ImageProviderError, tiny_png
+from holiday_workshop.workflows import holiday_legends, multiverse, sneaker_lab, ugly_sweater
 from tests.fakes import Harness, SchemaLlm, final_output, install_services, messages, pending_requests
 from tests.test_holiday_legends import ANSWERS as LEGENDS
 from tests.test_sneaker_lab import BRIEF as SNEAKER_BRIEF

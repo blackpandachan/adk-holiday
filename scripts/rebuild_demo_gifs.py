@@ -1,6 +1,6 @@
 """Redraw the recorded demos' GIFs from their stills with the current motion code (free).
 
-The GIFs are drawn locally from the generated images, so after improving forever_festive/motion.py
+The GIFs are drawn locally from the generated images, so after improving holiday_workshop/motion.py
 there is no need to re-record (and re-pay for) a demo: run this instead.
 
     uv run python scripts/rebuild_demo_gifs.py
@@ -14,13 +14,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-DEMOS = ROOT / "forever_festive" / "web" / "static" / "demos"
+DEMOS = ROOT / "holiday_workshop" / "web" / "static" / "demos"
 
-from forever_festive.cards.fx import holo_for  # noqa: E402
+from holiday_workshop.cards.fx import holo_for  # noqa: E402
 from scripts.record_demos import shrink_gif  # noqa: E402
 
 MAX_BYTES = 2_500_000  # keep the repo light; bigger GIFs are redrawn 400 px wide
-from forever_festive.motion import (cycle_gif, panels_gif, push_in_gif, shake_gif, slice_grid,  # noqa: E402
+from holiday_workshop.motion import (cycle_gif, panels_gif, push_in_gif, shake_gif, slice_grid,  # noqa: E402
                                     spin_gif, stamp_gif, unbox_gif)
 
 

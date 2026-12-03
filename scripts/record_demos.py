@@ -5,7 +5,7 @@
 
 Runs each workflow through the web app's own Workshop (real models, real ADK sessions in a
 temporary folder), then copies the run's trace and its images into
-forever_festive/web/static/demos/<workflow>/ as small JPEG/GIF files, rewrites the file links
+holiday_workshop/web/static/demos/<workflow>/ as small JPEG/GIF files, rewrites the file links
 and updates demos/index.json. The "Watch demo" buttons replay these events in the browser.
 """
 from __future__ import annotations
@@ -23,9 +23,9 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-DEMOS = ROOT / "forever_festive" / "web" / "static" / "demos"
+DEMOS = ROOT / "holiday_workshop" / "web" / "static" / "demos"
 
-from forever_festive.motion import encode_gif  # noqa: E402 (needs ROOT on sys.path)
+from holiday_workshop.motion import encode_gif  # noqa: E402 (needs ROOT on sys.path)
 
 FORMS = {
     "holiday_legends": {"display_name": "Comet Kowalski", "archetype": "it help-desk hero",
@@ -158,7 +158,7 @@ async def main(names: list[str]) -> None:
     tmp = Path(tempfile.mkdtemp(prefix="festive-demos-"))
     os.environ["FESTIVE_OUTPUT_DIR"] = str(tmp)
     os.environ.setdefault("FESTIVE_BUDGET_USD", "1.5")
-    from forever_festive.web.server import Workshop
+    from holiday_workshop.web.server import Workshop
 
     shop = Workshop(persist=True)
     if not shop.auth.ok:

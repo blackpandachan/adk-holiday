@@ -1,6 +1,6 @@
 import pytest
 
-from forever_festive.workflows import holiday_legends
+from holiday_workshop.workflows import holiday_legends
 from tests.fakes import Harness, SchemaLlm, final_output, install_services
 
 ANSWERS = {
@@ -34,7 +34,7 @@ async def test_parallel_fan_out_join_renders_card_with_one_image(llm):
     card = await h.artifact("card.png", result["artwork"]["version"])
     assert card.inline_data.data[:8] == b"\x89PNG\r\n\x1a\n"
     # The quiz card is a real, playable binder card that carries its own painted art.
-    from forever_festive.cards import binder
+    from holiday_workshop.cards import binder
 
     [mine] = binder.all_cards()
     assert mine.legend_id == "custom" and mine.ability == "blizzard" and mine.name == "Kringle"

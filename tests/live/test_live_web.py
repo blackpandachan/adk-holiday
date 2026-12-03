@@ -39,7 +39,7 @@ def _free_port() -> int:
 def server(live_env):
     import uvicorn
 
-    from forever_festive.web.server import create_app
+    from holiday_workshop.web.server import create_app
 
     app = create_app()  # the same app `festive-web` serves: real credentials, persisted runs
     assert app.state.shop.auth.ok, app.state.shop.auth.detail
@@ -333,7 +333,7 @@ def test_web_run_opens_in_adk_dev_ui(page, server):
     run = REPORT["web"].get("holiday_legends", {}).get("run")
     if not run:
         pytest.skip("needs the holiday_legends web run first")
-    from forever_festive.web.server import artifact_dir, session_db_url
+    from holiday_workshop.web.server import artifact_dir, session_db_url
 
     port = _free_port()
     log = open(RUN_DIR / "adk_web_for_web_runs.log", "w")

@@ -1,6 +1,6 @@
 """The only code path that spends image credits.
 
-Order of operations (docs/03 "Image generation service"):
+Order of operations:
   1. reserve employee credit + event budget in one transaction (idempotent key)
   2. if that key already completed, return the saved artifact (resume/replay safe)
   3. mark dispatched, call the provider once, no automatic retry
