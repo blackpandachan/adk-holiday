@@ -324,8 +324,8 @@ async def test_live_max_llm_calls_enforced():
 @live
 async def test_live_lite_image_generate_then_reference_edit():
     """Sneaker Lab / Multiverse path: generate, then edit with the result as reference (2 lite images)."""
-    from forever_festive.images import GeminiImageProvider
-    from forever_festive.settings import NANO_BANANA_2_LITE
+    from holiday_workshop.images import GeminiImageProvider
+    from holiday_workshop.settings import NANO_BANANA_2_LITE
     p = GeminiImageProvider()
     first = await p.generate(prompt='Flat illustration of an ugly holiday sweater with 8-bit penguins, navy background, no text',
                              aspect_ratio='1:1', model=NANO_BANANA_2_LITE, operation_key='spike-gen')

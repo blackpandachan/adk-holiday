@@ -25,9 +25,9 @@ from google.adk.runners import Runner  # noqa: E402
 from google.adk.sessions import InMemorySessionService  # noqa: E402
 from google.genai import types  # noqa: E402
 
-from forever_festive.auth import configure_auth  # noqa: E402
+from holiday_workshop.auth import configure_auth  # noqa: E402
 
-DEMOS = ROOT / "forever_festive" / "web" / "static" / "demos"
+DEMOS = ROOT / "holiday_workshop" / "web" / "static" / "demos"
 # USD per 1M tokens, Standard tier (ai.google.dev pricing, read 2026-12-02). Thinking bills as output.
 PRICES = {"gemini-3.1-flash-lite": (0.25, 1.50), "gemini-3.5-flash-lite": (0.30, 2.50),
           "gemini-4-hydrogen": (1.50, 7.50), "gemini-4-neon": (3.00, 15.00)}
@@ -55,7 +55,7 @@ def recorded_input(workflow: str, step: str):
 
 def agent_for(workflow: str, node: str, model: str):
     """`model@level` sets the thinking level (e.g. gemini-4-hydrogen@low)."""
-    from forever_festive.workflows.registry import builder
+    from holiday_workshop.workflows.registry import builder
 
     name, _, level = model.partition("@")
     graph = builder(workflow)(model_for=lambda role: name).graph

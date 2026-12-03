@@ -3,9 +3,9 @@ import json
 
 from google.genai import types
 
-from forever_festive.decisions import FakeDecider, parse_answer, score
-from forever_festive.images import tiny_png
-from forever_festive.workflows import nice_list
+from holiday_workshop.decisions import FakeDecider, parse_answer, score
+from holiday_workshop.images import tiny_png
+from holiday_workshop.workflows import nice_list
 from tests.fakes import Harness, SchemaLlm, final_output, install_services
 
 LETTER = {"SantaLetter": {"title": "Dear Comet Kowalski", "letter": "My Nice-o-Meter read 83 percent.",
@@ -16,7 +16,9 @@ FORM = {"defendant": "Comet", "department": "IT", "confession": "I fixed the pri
 
 def _run(overrides, form=FORM, photos=()):
     svc = install_services()
-    svc.decider = FakeDecider(overrides=overrides)
+    # Pin Frost's "on brief" check: unpinned, the fake hashes the (random) product name and about
+    # 1 run in 7 drew an off-brief score, a redraw and an extra decider call (a flaky test).
+    svc.decider = FakeDecider(overrides={"on_brief": 0.9, **overrides})
     llm = SchemaLlm(calls=[], answers=LETTER)
     h = Harness(nice_list.build(model_for=lambda r: llm))
     return svc, llm, h
@@ -105,7 +107,7 @@ def test_readout_groups_answers_by_the_input_they_judged():
 
 
 def test_an_unsure_exhibit_is_reported_as_inconclusive():
-    from forever_festive.decisions import Decision
+    from holiday_workshop.decisions import Decision
     d = Decision(answers={"exhibit": parse_answer({"type": "choice", "probabilities": {"mischief": 0.4, "cute": 0.35, "other": 0.25}},
                                                   nice_list.EXHIBIT_QUESTION["exhibit"])})
     assert nice_list.exhibit_summary(d) == "a photo was submitted, but it is inconclusive"

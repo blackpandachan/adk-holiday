@@ -39,7 +39,7 @@ def judge(question: str, *images: bytes) -> tuple[bool, str]:
     from google import genai
     from google.genai import types
 
-    from forever_festive.settings import get_settings
+    from holiday_workshop.settings import get_settings
 
     parts = []
     for i, data in enumerate(images, 1):

@@ -5,7 +5,7 @@ All typography, stats and the fictional label are drawn here, never by the image
 Design (2026-12 refresh): sports-campaign graphics instead of a generic festive frame.
 Full-bleed art, a huge condensed headline slanted forward for speed, black/white with one
 hot accent, stat blocks like a match-day graphic. Fonts are bundled open-licence (SIL OFL)
-stand-ins in forever_festive/fonts: Anton for headlines, Barlow / Barlow Condensed (a
+stand-ins in holiday_workshop/fonts: Anton for headlines, Barlow / Barlow Condensed (a
 DIN-like grotesk) for everything else. To use PUMA's licensed fonts instead, point
 FESTIVE_FONT_DIR at a folder with Heading.ttf, Body.ttf and optionally Label.ttf.
 No logos are drawn; the kicker names the campaign in plain type.

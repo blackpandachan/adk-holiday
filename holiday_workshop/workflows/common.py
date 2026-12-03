@@ -62,7 +62,7 @@ def parse_form(raw: Any, model: type[T], *, text_field: str = "description",
             parsed = None
         if isinstance(parsed, dict):
             data.update(parsed)
-            data.pop("photos", None)  # slot names of attached images (forever_festive/photos.py)
+            data.pop("photos", None)  # slot names of attached images (holiday_workshop/photos.py)
         else:
             data[text_field] = text[:500]
     try:

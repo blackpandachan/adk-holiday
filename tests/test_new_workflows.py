@@ -1,4 +1,4 @@
-from forever_festive.workflows import action_figure, holiday_comic
+from holiday_workshop.workflows import action_figure, holiday_comic
 from tests.fakes import Harness, SchemaLlm, final_output, install_services
 
 PANELS = [{"scene": f"wide shot of the office, beat {i}", "speaker": "PM", "line": f"Line {i}!"} for i in range(1, 5)]
@@ -53,7 +53,7 @@ async def test_action_figure_takes_your_flair_and_a_pet_sidekick():
     """Your slogan and box colours are used word for word; pose, finish, flair and photos reach the prompt."""
     import json
     from google.genai import types
-    from forever_festive.images import tiny_png
+    from holiday_workshop.images import tiny_png
     svc = install_services()
     llm = SchemaLlm(calls=[], answers=FIGURE)
     h = Harness(action_figure.build(model_for=lambda r: llm))

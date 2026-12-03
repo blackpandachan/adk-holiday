@@ -1,8 +1,8 @@
-"""Typed data contracts for the four in-scope challenges.
+"""Typed data contracts shared by every workflow.
 
-Scope (Kelby, 2026-12-02): Santa's Sneaker Lab, PUMA Legends: Holiday Edition,
-The PUMA Multiverse and The Ugly Sweater Championship. Contracts for the other
-kit challenges were dropped; add them back only if those come into scope.
+"Challenge" is the original name for a workflow (see docs/developer-guide.md#glossary):
+ChallengeId lists every workflow id, and each one must also be wired up as described in
+docs/developer-guide.md#add-a-new-workflow.
 
 Rules:
 - Images never travel through these models as bytes; use ArtifactReference.

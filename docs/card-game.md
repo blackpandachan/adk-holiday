@@ -3,7 +3,7 @@
 A collectible card game that runs entirely on your own machine, built on the workshop's ADK
 workflows. Open it from the workshop (**🃏 Card game**) or go straight to
 <http://127.0.0.1:8080/cards.html>. The **How to play** tab answers every rules question with
-the live numbers from `forever_festive/cards/game.py`.
+the live numbers from `holiday_workshop/cards/game.py`.
 
 ![Pack opening](gallery/cards/pack-opening.gif)
 
@@ -77,13 +77,13 @@ In `adk web`, send `{}` to `card_pack`. For `snowball_showdown` send `{"opponent
 
 ## Code
 
-- `forever_festive/cards/sets.py` the set list and the ten abilities
-- `forever_festive/cards/game.py` rules: Rating, stats, houses, packs, grades, quiz, battle turns
-- `forever_festive/cards/binder.py` the local binder, the economy, card files and the mint seal
-- `forever_festive/cards/fx.py` card face, finishes, condition wear, card back, GIFs and the poster
-- `forever_festive/cards/art.py`, `bosses.py` art prompts and the four bosses
-- `forever_festive/workflows/card_pack.py`, `snowball_showdown.py`, `holiday_legends.py` the workflows
-- `forever_festive/web/cards_api.py`, `web/static/cards.*` the game page
+- `holiday_workshop/cards/sets.py` the set list and the ten abilities
+- `holiday_workshop/cards/game.py` rules: Rating, stats, houses, packs, grades, quiz, battle turns
+- `holiday_workshop/cards/binder.py` the local binder, the economy, card files and the mint seal
+- `holiday_workshop/cards/fx.py` card face, finishes, condition wear, card back, GIFs and the poster
+- `holiday_workshop/cards/art.py`, `bosses.py` art prompts and the four bosses
+- `holiday_workshop/workflows/card_pack.py`, `snowball_showdown.py`, `holiday_legends.py` the workflows
+- `holiday_workshop/web/cards_api.py`, `web/static/cards.*` the game page
 
 The binder lives in `out/binder/` (or `$FESTIVE_OUTPUT_DIR/binder/`). Delete it to start over.
 A Series 1 binder is converted automatically: old cards become custom Series 2 cards.

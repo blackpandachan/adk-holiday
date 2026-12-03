@@ -7,7 +7,10 @@ Run offline: `uv run pytest tests/spike`. Live (about $0.07): `uv run pytest tes
 
 Total live spend for the spike: 4 lite images, 1 Nano Banana 2.1 image, plus a handful of flash-lite text calls, under $0.20 at public rates.
 
-## Results against the checklist (docs/06)
+## Results against the checklist
+
+The checklist came from the original planning notes ("Forever Festive", see
+[developer-guide.md](developer-guide.md#where-the-name-forever-festive-came-from)); they are not part of this repo.
 
 | Checklist item | Result | Notes |
 |---|---|---|

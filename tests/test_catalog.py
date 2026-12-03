@@ -1,10 +1,10 @@
 """The bundled PUMA catalog: real products, packshots in the repo, wired into workflows and the UI."""
 from fastapi.testclient import TestClient
 
-from forever_festive.art_direction import UPLOAD_CULTURE, culture_for
-from forever_festive.review import CATALOG_IMAGES, catalog, catalog_image, reference_part
-from forever_festive.web.server import create_app
-from forever_festive.workflows import multiverse
+from holiday_workshop.art_direction import UPLOAD_CULTURE, culture_for
+from holiday_workshop.review import CATALOG_IMAGES, catalog, catalog_image, reference_part
+from holiday_workshop.web.server import create_app
+from holiday_workshop.workflows import multiverse
 from tests.fakes import Harness, SchemaLlm, final_output, install_services
 from tests.test_multiverse import BRIEF
 

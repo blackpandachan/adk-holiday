@@ -1,4 +1,4 @@
-from forever_festive.workflows import root
+from holiday_workshop.workflows import root
 from tests.fakes import Harness, SchemaLlm, final_output, install_services, messages
 from tests.test_holiday_legends import ANSWERS
 
@@ -24,12 +24,13 @@ async def test_unknown_challenge_rejected():
 AGENTS_DIR = __import__("pathlib").Path(__file__).resolve().parents[1] / "agents"
 
 
-def test_adk_web_discovers_and_loads_every_app():
-    """Load every app the way `adk web agents` does, in a fresh interpreter.
+def _load_like_adk_web(folder):
+    """{app folder: App.name} for every app in `folder`, loaded in a fresh interpreter.
 
-    ADK's AgentLoader puts agents/ first on sys.path, so an agent folder named like a real
-    package (agents/forever_festive once did) shadows it and every app fails to import.
-    Importing `agents.<name>.agent` from pytest would not catch that, hence the subprocess.
+    ADK's AgentLoader puts the folder first on sys.path, so an agent folder named like a real
+    package (agents/forever_festive once did, before the package was renamed) shadows it and
+    every app fails to import. Importing `agents.<name>.agent` from pytest would not catch that,
+    hence the subprocess.
     """
     import json, subprocess, sys
     code = (
@@ -44,16 +45,46 @@ def test_adk_web_discovers_and_loads_every_app():
         "print(json.dumps(out))\n"
     )
     env = {**__import__("os").environ, "FESTIVE_FAKE_IMAGES": "1"}
-    res = subprocess.run([sys.executable, "-c", code, str(AGENTS_DIR)], capture_output=True,
+    res = subprocess.run([sys.executable, "-c", code, str(folder)], capture_output=True,
                          text=True, env=env, cwd="/", timeout=120)
     assert res.returncode == 0, res.stderr[-2000:]
-    apps = json.loads(res.stdout.strip().splitlines()[-1])
-    expected = {"north_pole", "sneaker_lab", "holiday_legends", "multiverse", "ugly_sweater",
-                "snow_globe", "holiday_comic", "action_figure", "card_pack", "snowball_showdown",
-                "photo_booth", "nice_list"}
-    assert set(apps) == expected
+    return json.loads(res.stdout.strip().splitlines()[-1])
+
+
+def test_adk_web_discovers_and_loads_every_app():
+    """`uv run adk web agents` lists exactly these apps, and each one imports cleanly."""
+    apps = _load_like_adk_web(AGENTS_DIR)
+    assert set(apps) == {"north_pole", *root.BUILDERS}
     # Each folder exports an App whose name matches the folder, so sessions line up in adk web.
     assert all(apps[n] == n for n in apps), apps
+
+
+def test_adk_web_loads_the_playground():
+    """`uv run adk web playground` (the starter workflow in docs/developer-guide.md)."""
+    apps = _load_like_adk_web(AGENTS_DIR.parent / "playground")
+    assert apps == {"elf_postcard": "elf_postcard"}
+
+
+def test_every_workflow_is_wired_everywhere():
+    """A new workflow needs an entry in each of these places (docs/developer-guide.md#add-a-new-workflow).
+
+    root.BUILDERS is the source of truth; this names whatever was forgotten.
+    """
+    from typing import get_args
+    from holiday_workshop.schemas.contracts import ChallengeId
+    from holiday_workshop.settings import DEFAULT_IMAGE_MODEL_BY_CHALLENGE
+    from holiday_workshop.workflows.registry import WORKFLOWS
+
+    ids = set(root.BUILDERS)
+    places = {
+        "agents/<id>/ folder (adk web)": {p.name for p in AGENTS_DIR.iterdir() if (p / "agent.py").exists()} - {"north_pole"},
+        "registry.WORKFLOWS (web app form)": {w["id"] for w in WORKFLOWS},
+        "contracts.ChallengeId": set(get_args(ChallengeId)),
+        "settings.DEFAULT_IMAGE_MODEL_BY_CHALLENGE": set(DEFAULT_IMAGE_MODEL_BY_CHALLENGE),
+    }
+    problems = [f"{place}: missing {sorted(ids - got)}, extra {sorted(got - ids)}"
+                for place, got in places.items() if got != ids]
+    assert not problems, "\n".join(problems)
 
 
 def test_agent_folders_follow_adk_layout():

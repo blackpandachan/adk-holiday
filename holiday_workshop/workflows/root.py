@@ -51,4 +51,4 @@ def build(model_for: ModelFor = default_model_for) -> Workflow:
         yield Event(output=json.dumps(data), route=challenge)
 
     challenges = {cid: b(model_for=model_for) for cid, b in BUILDERS.items()}
-    return Workflow(name="forever_festive", edges=[("START", dispatch), (dispatch, challenges)])
+    return Workflow(name="north_pole", edges=[("START", dispatch), (dispatch, challenges)])

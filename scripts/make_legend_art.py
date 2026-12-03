@@ -3,7 +3,7 @@
     uv run python scripts/make_legend_art.py              # skips creatures that already have art
     uv run python scripts/make_legend_art.py --only midnight --force
 
-Writes forever_festive/cards/assets/legends/<id>.jpg. The art is committed, so opening a pack
+Writes holiday_workshop/cards/assets/legends/<id>.jpg. The art is committed, so opening a pack
 never pays for these; only Alt Art pulls paint something new.
 """
 from __future__ import annotations
@@ -18,11 +18,11 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from forever_festive.art_direction import CARD_FRAMING, UNBRANDED  # noqa: E402
-from forever_festive.auth import configure_auth  # noqa: E402
-from forever_festive.cards.art import LEGEND_ASSETS, legend_prompt  # noqa: E402
-from forever_festive.cards.sets import LEGENDS  # noqa: E402
-from forever_festive.services import get_services  # noqa: E402
+from holiday_workshop.art_direction import CARD_FRAMING, UNBRANDED  # noqa: E402
+from holiday_workshop.auth import configure_auth  # noqa: E402
+from holiday_workshop.cards.art import LEGEND_ASSETS, legend_prompt  # noqa: E402
+from holiday_workshop.cards.sets import LEGENDS  # noqa: E402
+from holiday_workshop.services import get_services  # noqa: E402
 
 
 async def one(svc, model, lid: str, force: bool, sem) -> None:

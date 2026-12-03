@@ -3,7 +3,7 @@
     uv run python scripts/make_boss_art.py            # skips bosses that already have art
     uv run python scripts/make_boss_art.py --force
 
-Writes forever_festive/cards/assets/bosses/<id>.jpg (committed, so players never pay for them).
+Writes holiday_workshop/cards/assets/bosses/<id>.jpg (committed, so players never pay for them).
 """
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from forever_festive.art_direction import CARD_FRAMING, HOUSE_LOOK, UNBRANDED  # noqa: E402
-from forever_festive.auth import configure_auth  # noqa: E402
-from forever_festive.cards.bosses import ASSETS, BOSSES  # noqa: E402
-from forever_festive.services import get_services  # noqa: E402
+from holiday_workshop.art_direction import CARD_FRAMING, HOUSE_LOOK, UNBRANDED  # noqa: E402
+from holiday_workshop.auth import configure_auth  # noqa: E402
+from holiday_workshop.cards.bosses import ASSETS, BOSSES  # noqa: E402
+from holiday_workshop.services import get_services  # noqa: E402
 
 
 async def main(force: bool) -> None:

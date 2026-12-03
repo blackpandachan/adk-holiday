@@ -406,7 +406,7 @@ def create_app(model_for=None, persist: bool | None = None) -> FastAPI:
     @app.post("/api/runs")
     async def start(request: Request):
         # Multipart: workflow, form (JSON) and photos. Each photo field is photo_<slot>, e.g.
-        # photo_star, photo_place (forever_festive/photos.py); a plain "photo" is the first slot.
+        # photo_star, photo_place (holiday_workshop/photos.py); a plain "photo" is the first slot.
         fields = await request.form()
         workflow = str(fields.get("workflow") or "")
         wf = next((w for w in WORKFLOWS if w["id"] == workflow), None)

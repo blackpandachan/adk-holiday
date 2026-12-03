@@ -2,9 +2,9 @@
 
 The source of truth for spend. ADK session state is never used as a wallet.
 
-The spike uses SQLite (``BEGIN IMMEDIATE`` serializes writers). The same
-transitions map onto the Postgres schema in the planning kit with row locks
-or conditional ``UPDATE ... WHERE`` statements; see docs/spike-report.md.
+It uses SQLite (``BEGIN IMMEDIATE`` serializes writers). The same transitions would map
+onto Postgres with row locks or conditional ``UPDATE ... WHERE`` statements if this were
+ever hosted for many people; see docs/spike-report.md.
 
 Transitions:
     reserve  -> reserved   (employee credit + event budget held atomically)
@@ -67,7 +67,7 @@ class Operation:
 
 
 class Ledger:
-    def __init__(self, path: str = ":memory:", event_id: str = "forever-festive-2026"):
+    def __init__(self, path: str = ":memory:", event_id: str = "north-pole-2026"):
         self.event_id = event_id
         self._lock = threading.Lock()  # one connection; serialize use across threads
         self._db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)

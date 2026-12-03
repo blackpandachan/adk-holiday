@@ -37,7 +37,7 @@ doubled the "P.S." prefix in Santa's letter.
 
 None of these differences fix a problem anyone has reported, so the speed and cost are not
 justified. Switch per role later if a specific step needs it: `FESTIVE_TEXT_MODEL` sets every
-text agent, and `default_model_for(role)` in `forever_festive/workflows/common.py` is where a
+text agent, and `default_model_for(role)` in `holiday_workshop/workflows/common.py` is where a
 per-role choice would go.
 
 Spend for these comparisons: about $0.13 (three runs of 16 calls).

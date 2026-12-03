@@ -32,7 +32,7 @@ REPORT: dict = {"started": time.strftime("%Y-%m-%d %H:%M:%S"), "web": {}, "adk_w
 
 
 def _have_credentials() -> bool:
-    from forever_festive.auth import configure_auth
+    from holiday_workshop.auth import configure_auth
 
     return configure_auth().ok
 
@@ -58,7 +58,7 @@ def live_env():
     else:
         os.environ.pop("FESTIVE_FAKE_IMAGES", None)
     os.environ["FESTIVE_OUTPUT_DIR"] = str(RUN_DIR / "web")
-    from forever_festive.services import set_services
+    from holiday_workshop.services import set_services
     set_services(None)  # rebuilt on first use with real providers
     yield RUN_DIR
     (RUN_DIR / "report.json").write_text(json.dumps(REPORT, indent=1, default=str))
@@ -70,7 +70,7 @@ def record(surface: str, name: str, **data) -> None:
 
 def catalog_product() -> str:
     """Any product id from the catalog (the catalog changes; tests should not pin one)."""
-    from forever_festive.review import catalog
+    from holiday_workshop.review import catalog
 
     return next(iter(catalog()))
 

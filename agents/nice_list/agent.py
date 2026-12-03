@@ -1,7 +1,7 @@
 """`adk web agents/` entry for the Naughty or Nice Tribunal (Gemini Decisions API)."""
 from google.adk.apps.app import App, ResumabilityConfig
 
-from forever_festive.workflows import nice_list
+from holiday_workshop.workflows import nice_list
 
 app = App(name="nice_list", root_agent=nice_list.build(),
           resumability_config=ResumabilityConfig(is_resumable=True))

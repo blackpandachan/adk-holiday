@@ -1,9 +1,9 @@
-"""Schema tests for forever_festive.schemas.contracts (docs/05: structured outputs)."""
+"""Schema tests for holiday_workshop.schemas.contracts (structured outputs)."""
 
 import pytest
 from pydantic import ValidationError
 
-from forever_festive.schemas import contracts as c
+from holiday_workshop.schemas import contracts as c
 
 ART = {"filename": "creation.png", "version": 0, "mime_type": "image/png"}
 BRIEF = {
