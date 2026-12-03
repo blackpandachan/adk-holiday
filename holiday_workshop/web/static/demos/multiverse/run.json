@@ -51,7 +51,7 @@
    "node": "multiverse_make",
    "filename": "hero.jpg",
    "version": 0,
-   "file": "demos/multiverse/hero.jpg"
+   "file": "demos/multiverse/hero-f842fc.jpg"
   },
   {
    "seq": 5,
@@ -60,7 +60,7 @@
    "node": "multiverse_make",
    "filename": "card.png",
    "version": 0,
-   "file": "demos/multiverse/card.jpg"
+   "file": "demos/multiverse/card-f842fc.jpg"
   },
   {
    "seq": 6,
@@ -69,7 +69,7 @@
    "node": "multiverse_make",
    "filename": "push-in.gif",
    "version": 0,
-   "file": "demos/multiverse/push-in.gif"
+   "file": "demos/multiverse/push-in-f842fc.gif"
   },
   {
    "seq": 7,
@@ -112,9 +112,9 @@
     "fictional_label": "Fictional internal AI concept. Not a PUMA product."
    },
    "files": {
-    "card.png@0": "demos/multiverse/card.jpg",
-    "push-in.gif@0": "demos/multiverse/push-in.gif",
-    "hero.jpg@0": "demos/multiverse/hero.jpg"
+    "card.png@0": "demos/multiverse/card-f842fc.jpg",
+    "push-in.gif@0": "demos/multiverse/push-in-f842fc.gif",
+    "hero.jpg@0": "demos/multiverse/hero-f842fc.jpg"
    }
   },
   {

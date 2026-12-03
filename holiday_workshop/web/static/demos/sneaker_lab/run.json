@@ -1,7 +1,7 @@
 {
- "id": "52ae2b97-4160-4409-9c5f-ca749e109987",
+ "id": "116a6935-d504-4036-8e11-5bb9b8b46d01",
  "workflow": "sneaker_lab",
- "session_id": "52ae2b97-4160-4409-9c5f-ca749e109987",
+ "session_id": "116a6935-d504-4036-8e11-5bb9b8b46d01",
  "form": {
   "product_id": "speedcat",
   "theme": "christmas",
@@ -10,107 +10,107 @@
   "description": "Santa's race-day Speedcats, built for one very long night",
   "campaign": true
  },
- "started": 1796329885.929908,
+ "started": 1796332951.7362165,
  "status": "done",
  "events": [
   {
    "seq": 0,
    "kind": "message",
-   "t": 0.04,
+   "t": 0.05,
    "node": "intake",
-   "text": "Designing on the Speedcat OG silhouette: christmas, peppermint red, bright white, mint, metallic leather and tartan flannel, ice sculpture scene. Making 1 image, and 1 more if Frost asks for one revision."
+   "text": "Designing on the Speedcat OG silhouette: christmas, peppermint red, bright white, mint, cork and felt and quilted puffer nylon, gift box scene. Making 1 image, and 1 more if Frost asks for one revision."
   },
   {
    "seq": 1,
    "kind": "step",
-   "t": 0.05,
+   "t": 0.06,
    "node": "intake",
    "who": "Workshop desk",
    "what": "Reads your order and rolls any surprises",
-   "ms": 46,
-   "output": "{\n \"form\": {\n  \"product_id\": \"speedcat\",\n  \"theme\": \"christmas\",\n  \"palette\": [\n   \"peppermint red\",\n   \"bright white\",\n   \"mint\"\n  ],\n  \"materials\": [\n   \"metallic leather\",\n   \"tartan flannel\"\n  ],\n  \"scene\": \"ice sculpture\",\n  \"description\": \"Santa's race-day Speedcats, built for one very long night\",\n  \"campaign\": true,\n  \"spin\": true\n },\n \"product\": {\n  \"product_id\": \"speedcat\",\n  \"name\": \"Speedcat OG\",\n  \"category\": \"motorsport-inspired sneaker\",\n  \"silhouette_notes\": \"slim low-profile driving-shoe shape, suede upper, thin wraparound sole that climbs the heel, side formstrip\",\n  \"reference_file\": \"speedcat.jpg\",\n  \"culture\": \"motorsport: pit lane, race-track kerbs, tyre smoke, tail-light streaks, a driver's-eye view of the start line\",\n  \"colorway\": \"PUMA Black-PUMA White\",\n  \"style_number\": \"398846\",\n  \"source_url\": \"https://us.puma.com/us/en/pd/speedcat-og-mens-sneakers/398846\"\n },\n \"season_flavour\": \"Christmas: evergreen trees, twinkling lights, wrapped gifts\",\n \"scene_direction\": \"on a carved ice plinth in a frozen hall, cold blue light, one red rim light\",\n \"culture_direction\": \"motorsport: pit lane, race-track kerbs, tyre smoke, tail-light streaks, a driver's-eye view o \u2026"
+   "ms": 56,
+   "output": "{\n \"form\": {\n  \"product_id\": \"speedcat\",\n  \"theme\": \"christmas\",\n  \"palette\": [\n   \"peppermint red\",\n   \"bright white\",\n   \"mint\"\n  ],\n  \"materials\": [\n   \"cork and felt\",\n   \"quilted puffer nylon\"\n  ],\n  \"scene\": \"gift box\",\n  \"description\": \"Santa's race-day Speedcats, built for one very long night\",\n  \"campaign\": true,\n  \"spin\": true\n },\n \"product\": {\n  \"product_id\": \"speedcat\",\n  \"name\": \"Speedcat OG\",\n  \"category\": \"motorsport-inspired sneaker\",\n  \"silhouette_notes\": \"slim low-profile driving-shoe shape, suede upper, thin wraparound sole that climbs the heel, side formstrip\",\n  \"reference_file\": \"speedcat.jpg\",\n  \"culture\": \"motorsport: pit lane, race-track kerbs, tyre smoke, tail-light streaks, a driver's-eye view of the start line\",\n  \"colorway\": \"PUMA Black-PUMA White\",\n  \"style_number\": \"398846\",\n  \"source_url\": \"https://us.puma.com/us/en/pd/speedcat-og-mens-sneakers/398846\"\n },\n \"season_flavour\": \"Christmas: evergreen trees, twinkling lights, wrapped gifts\",\n \"scene_direction\": \"exploding out of a red gift box, ribbon and tissue paper flying, hard top light\",\n \"culture_direction\": \"motorsport: pit lane, race-track kerbs, tyre smoke, tail-light streaks, a driver's-eye view \u2026"
   },
   {
    "seq": 2,
    "kind": "step",
-   "t": 2.99,
+   "t": 2.73,
    "node": "sneaker_lab_creative_director",
    "who": "Jingle",
    "what": "Creative director",
-   "ms": 2941,
-   "output": "{\n \"title\": \"Frostline Sprint\",\n \"description\": \"A high-octane Speedcat OG reimagined for the longest night of the year, blending metallic peppermint red leather with tartan flannel accents. Designed for the ultimate delivery driver, these sneakers feature a sleek, low-profile silhouette built for precision and speed across frozen tracks.\",\n \"image_prompt\": \"A hero image for a bold sports-brand holiday campaign: the Speedcat OG sneaker constructed from metallic peppermint red leather and tartan flannel panels. The shoe is suspended in a moment of motion, hovering just above a carved ice plinth. The setting is a frozen grandstand with subtle, crystalline ice structures forming track-like kerbs in the background. A low hero angle captures the slim, driving-shoe profile with a wide lens that emphasizes the wraparound heel. Hard flash lighting provides a stark contrast, mixing cold blue ambient light with a single, sharp peppermint red rim light to trace the shoe's form. The final image has a crisp, high-grain photographic finish with visible frost particles and stitching detail.\",\n \"color_palette\": [\n  \"peppermint red\",\n  \"bright white\",\n  \"mint\",\n  \"ice blue\"\n ],\n \"visual_style\": \"Mo \u2026"
+   "ms": 2669,
+   "output": "{\n \"title\": \"Frost Sprint OG\",\n \"description\": \"A high-performance motorsport silhouette reimagined for the holiday circuit. Featuring a quilted peppermint puffer nylon upper for insulation, crisp white felt formstrip, and a cork heel counter to echo festive champagne celebrations. Engineered for speed, styled for the night.\",\n \"image_prompt\": \"A hero image for a bold sports-brand holiday campaign. The PUMA Speedcat sneaker features a peppermint red quilted nylon upper, bright white felt side stripe, and a natural cork heel counter on a low-profile gum sole. The shoe is captured mid-air bursting out of an open red gift box, with shredded tissue paper and a silk ribbon frozen in motion around it. The background is a dark, sleek pit-lane floor with a subtle blur of festive twinkling lights in the distance. A low hero angle is achieved with a wide-angle lens, positioning the shoe in the upper two thirds of the frame. The lighting is a hard, clinical stadium-style flash, creating sharp, high-contrast shadows against the dark floor. The image has a crisp, high-grain finish reflecting real nylon textures and suede scuffs.\",\n \"color_palette\": [\n  \"peppermint red\",\n  \"bright white\",\n  \"min \u2026"
   },
   {
    "seq": 3,
    "kind": "artifact",
-   "t": 20.8,
+   "t": 17.9,
    "node": "sneaker_lab_make",
    "filename": "sneaker.jpg",
    "version": 0,
-   "file": "demos/sneaker_lab/sneaker.jpg"
+   "file": "demos/sneaker_lab/sneaker-116a69.jpg"
   },
   {
    "seq": 4,
    "kind": "step",
-   "t": 20.8,
+   "t": 17.9,
    "node": "sneaker_lab_make",
    "who": "Stitch",
    "what": "Image artist",
-   "ms": 17813,
+   "ms": 15175,
    "output": "{\n \"filename\": \"sneaker.jpg\",\n \"version\": 0,\n \"mime_type\": \"image/jpeg\"\n}"
   },
   {
    "seq": 5,
    "kind": "step",
-   "t": 24.45,
+   "t": 20.75,
    "node": "sneaker_lab_check",
    "who": "Frost",
    "what": "Quality reviewer",
-   "ms": 3648,
+   "ms": 2845,
    "output": "{\n \"filename\": \"sneaker.jpg\",\n \"version\": 0,\n \"mime_type\": \"image/jpeg\"\n}"
   },
   {
    "seq": 6,
    "kind": "message",
-   "t": 25.55,
+   "t": 21.94,
    "node": "sneaker_lab_finish",
-   "text": "'Frostline Sprint' is ready after 1 image(s)."
+   "text": "'Frost Sprint OG' is ready after 1 image(s)."
   },
   {
    "seq": 7,
    "kind": "artifact",
-   "t": 25.55,
+   "t": 21.94,
    "node": "sneaker_lab_finish",
    "filename": "card.png",
    "version": 0,
-   "file": "demos/sneaker_lab/card.jpg"
+   "file": "demos/sneaker_lab/card-116a69.jpg"
   },
   {
    "seq": 8,
    "kind": "message",
-   "t": 25.56,
+   "t": 21.95,
    "node": "sneaker_lab_finish",
    "text": "Now the campaign: two more colorways, launch copy and a poster, then a 360 spin (3 more images)."
   },
   {
    "seq": 9,
    "kind": "step",
-   "t": 25.56,
+   "t": 21.96,
    "node": "sneaker_lab_finish",
    "who": "Bow",
    "what": "Assembly",
-   "ms": 1113,
-   "output": "{\n \"creation_id\": \"52ae2b97-4160-4409-9c5f-ca749e109987\",\n \"challenge_id\": \"sneaker_lab\",\n \"title\": \"Frostline Sprint\",\n \"description\": \"A high-octane Speedcat OG reimagined for the longest night of the year, blending metallic peppermint red leather with tartan flannel accents. Designed for the ultimate delivery driver, these sneakers feature a sleek, low-profile silhouette built for precision and speed across frozen tracks.\",\n \"artwork\": {\n  \"filename\": \"card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"sneaker.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"pass\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+   "ms": 1208,
+   "output": "{\n \"creation_id\": \"116a6935-d504-4036-8e11-5bb9b8b46d01\",\n \"challenge_id\": \"sneaker_lab\",\n \"title\": \"Frost Sprint OG\",\n \"description\": \"A high-performance motorsport silhouette reimagined for the holiday circuit. Featuring a quilted peppermint puffer nylon upper for insulation, crisp white felt formstrip, and a cork heel counter to echo festive champagne celebrations. Engineered for speed, styled for the night.\",\n \"artwork\": {\n  \"filename\": \"card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"sneaker.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"pass\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
   },
   {
    "seq": 10,
    "kind": "result",
-   "t": 25.56,
+   "t": 21.96,
    "result": {
-    "creation_id": "52ae2b97-4160-4409-9c5f-ca749e109987",
+    "creation_id": "116a6935-d504-4036-8e11-5bb9b8b46d01",
     "challenge_id": "sneaker_lab",
-    "title": "Frostline Sprint",
-    "description": "A high-octane Speedcat OG reimagined for the longest night of the year, blending metallic peppermint red leather with tartan flannel accents. Designed for the ultimate delivery driver, these sneakers feature a sleek, low-profile silhouette built for precision and speed across frozen tracks.",
+    "title": "Frost Sprint OG",
+    "description": "A high-performance motorsport silhouette reimagined for the holiday circuit. Featuring a quilted peppermint puffer nylon upper for insulation, crisp white felt formstrip, and a cork heel counter to echo festive champagne celebrations. Engineered for speed, styled for the night.",
     "artwork": {
      "filename": "card.png",
      "version": 0,
@@ -128,112 +128,112 @@
     "fictional_label": "Fictional internal AI concept. Not a PUMA product."
    },
    "files": {
-    "card.png@0": "demos/sneaker_lab/card.jpg",
-    "sneaker.jpg@0": "demos/sneaker_lab/sneaker.jpg"
+    "card.png@0": "demos/sneaker_lab/card-116a69.jpg",
+    "sneaker.jpg@0": "demos/sneaker_lab/sneaker-116a69.jpg"
    }
   },
   {
    "seq": 11,
    "kind": "step",
-   "t": 28.03,
+   "t": 23.27,
    "node": "sneaker_lab_copywriter",
    "who": "Tinsel",
    "what": "Copywriter",
-   "ms": 2461,
-   "output": "{\n \"tagline\": \"Break the sound barrier on ice.\",\n \"launch_copy\": \"Finally, a sneaker engineered to withstand the friction of chimney-to-chimney travel. Our designers promise these are the only thing faster than a reindeer on a deadline.\",\n \"drop_date\": \"December 21\"\n}"
+   "ms": 1310,
+   "output": "{\n \"tagline\": \"Shift into high gear for the solstice.\",\n \"launch_copy\": \"Engineered for those who treat the holiday circuit like a professional racetrack. Your feet will stay warmer than a mug of cocoa even while you are lapping the competition.\",\n \"drop_date\": \"December 21\"\n}"
   },
   {
    "seq": 12,
    "kind": "artifact",
-   "t": 37.59,
-   "node": "sneaker_lab_colorway_b",
-   "filename": "colorway-b.jpg",
+   "t": 36.52,
+   "node": "sneaker_lab_colorway_a",
+   "filename": "colorway-a.jpg",
    "version": 0,
-   "file": "demos/sneaker_lab/colorway-b.jpg"
+   "file": "demos/sneaker_lab/colorway-a-116a69.jpg"
   },
   {
    "seq": 13,
    "kind": "step",
-   "t": 37.59,
-   "node": "sneaker_lab_colorway_b",
+   "t": 36.52,
+   "node": "sneaker_lab_colorway_a",
    "who": "Stitch",
    "what": "Colorway artist",
-   "ms": 9566,
-   "output": "{\n \"name\": \"midnight\",\n \"artwork\": {\n  \"filename\": \"colorway-b.jpg\",\n  \"version\": 0,\n  \"mime_type\": \"image/jpeg\"\n },\n \"note\": \"\"\n}"
+   "ms": 13257,
+   "output": "{\n \"name\": \"disco ball\",\n \"artwork\": {\n  \"filename\": \"colorway-a.jpg\",\n  \"version\": 0,\n  \"mime_type\": \"image/jpeg\"\n },\n \"note\": \"\"\n}"
   },
   {
    "seq": 14,
    "kind": "artifact",
-   "t": 40.67,
-   "node": "sneaker_lab_colorway_a",
-   "filename": "colorway-a.jpg",
+   "t": 64.82,
+   "node": "sneaker_lab_colorway_b",
+   "filename": "colorway-b.jpg",
    "version": 0,
-   "file": "demos/sneaker_lab/colorway-a.jpg"
+   "file": "demos/sneaker_lab/colorway-b-116a69.jpg"
   },
   {
    "seq": 15,
    "kind": "step",
-   "t": 40.67,
-   "node": "sneaker_lab_colorway_a",
+   "t": 64.82,
+   "node": "sneaker_lab_colorway_b",
    "who": "Stitch",
    "what": "Colorway artist",
-   "ms": 3075,
-   "output": "{\n \"name\": \"aurora\",\n \"artwork\": {\n  \"filename\": \"colorway-a.jpg\",\n  \"version\": 0,\n  \"mime_type\": \"image/jpeg\"\n },\n \"note\": \"\"\n}"
+   "ms": 28296,
+   "output": "{\n \"name\": \"gingerbread\",\n \"artwork\": {\n  \"filename\": \"colorway-b.jpg\",\n  \"version\": 0,\n  \"mime_type\": \"image/jpeg\"\n },\n \"note\": \"\"\n}"
   },
   {
    "seq": 16,
    "kind": "step",
-   "t": 40.68,
+   "t": 64.84,
    "node": "sneaker_lab_campaign_join",
    "who": "Join",
    "what": "Waits for the parallel steps",
-   "ms": 15,
-   "output": "{\n \"sneaker_lab_copywriter\": {\n  \"tagline\": \"Break the sound barrier on ice.\",\n  \"launch_copy\": \"Finally, a sneaker engineered to withstand the friction of chimney-to-chimney travel. Our designers promise these are the only thing faster than a reindeer on a deadline.\",\n  \"drop_date\": \"December 21\"\n },\n \"sneaker_lab_colorway_a\": {\n  \"name\": \"aurora\",\n  \"artwork\": {\n   \"filename\": \"colorway-a.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  \"note\": \"\"\n },\n \"sneaker_lab_colorway_b\": {\n  \"name\": \"midnight\",\n  \"artwork\": {\n   \"filename\": \"colorway-b.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  \"note\": \"\"\n }\n}"
+   "ms": 20,
+   "output": "{\n \"sneaker_lab_colorway_a\": {\n  \"name\": \"disco ball\",\n  \"artwork\": {\n   \"filename\": \"colorway-a.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  \"note\": \"\"\n },\n \"sneaker_lab_colorway_b\": {\n  \"name\": \"gingerbread\",\n  \"artwork\": {\n   \"filename\": \"colorway-b.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  \"note\": \"\"\n },\n \"sneaker_lab_copywriter\": {\n  \"tagline\": \"Shift into high gear for the solstice.\",\n  \"launch_copy\": \"Engineered for those who treat the holiday circuit like a professional racetrack. Your feet will stay warmer than a mug of cocoa even while you are lapping the competition.\",\n  \"drop_date\": \"December 21\"\n }\n}"
   },
   {
    "seq": 17,
    "kind": "message",
-   "t": 43.16,
+   "t": 67.52,
    "node": "sneaker_lab_poster",
-   "text": "Campaign poster for 'Frostline Sprint' is ready."
+   "text": "Campaign poster for 'Frost Sprint OG' is ready."
   },
   {
    "seq": 18,
    "kind": "artifact",
-   "t": 43.16,
+   "t": 67.52,
    "node": "sneaker_lab_poster",
    "filename": "poster.png",
    "version": 0,
-   "file": "demos/sneaker_lab/poster.jpg"
+   "file": "demos/sneaker_lab/poster-116a69.jpg"
   },
   {
    "seq": 19,
    "kind": "artifact",
-   "t": 43.16,
+   "t": 67.52,
    "node": "sneaker_lab_poster",
    "filename": "colorways.gif",
    "version": 0,
-   "file": "demos/sneaker_lab/colorways.gif"
+   "file": "demos/sneaker_lab/colorways-116a69.gif"
   },
   {
    "seq": 20,
    "kind": "step",
-   "t": 43.17,
+   "t": 67.53,
    "node": "sneaker_lab_poster",
    "who": "Bow",
    "what": "Poster layout",
-   "ms": 2486,
-   "output": "{\n \"creation_id\": \"52ae2b97-4160-4409-9c5f-ca749e109987\",\n \"challenge_id\": \"sneaker_lab\",\n \"title\": \"Frostline Sprint\",\n \"description\": \"A high-octane Speedcat OG reimagined for the longest night of the year, blending metallic peppermint red leather with tartan flannel accents. Designed for the ultimate delivery driver, these sneakers feature a sleek, low-profile silhouette built for precision and speed across frozen tracks.\",\n \"artwork\": {\n  \"filename\": \"poster.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"colorways.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"sneaker.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  {\n   \"filename\": \"card.png\",\n   \"version\": 0,\n   \"mime_type\": \"image/png\"\n  }\n ],\n \"review_status\": \"pass\",\n \"image_operations_used\": 3,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+   "ms": 2687,
+   "output": "{\n \"creation_id\": \"116a6935-d504-4036-8e11-5bb9b8b46d01\",\n \"challenge_id\": \"sneaker_lab\",\n \"title\": \"Frost Sprint OG\",\n \"description\": \"A high-performance motorsport silhouette reimagined for the holiday circuit. Featuring a quilted peppermint puffer nylon upper for insulation, crisp white felt formstrip, and a cork heel counter to echo festive champagne celebrations. Engineered for speed, styled for the night.\",\n \"artwork\": {\n  \"filename\": \"poster.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"colorways.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"sneaker.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  {\n   \"filename\": \"card.png\",\n   \"version\": 0,\n   \"mime_type\": \"image/png\"\n  }\n ],\n \"review_status\": \"pass\",\n \"image_operations_used\": 3,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
   },
   {
    "seq": 21,
    "kind": "result",
-   "t": 43.17,
+   "t": 67.53,
    "result": {
-    "creation_id": "52ae2b97-4160-4409-9c5f-ca749e109987",
+    "creation_id": "116a6935-d504-4036-8e11-5bb9b8b46d01",
     "challenge_id": "sneaker_lab",
-    "title": "Frostline Sprint",
-    "description": "A high-octane Speedcat OG reimagined for the longest night of the year, blending metallic peppermint red leather with tartan flannel accents. Designed for the ultimate delivery driver, these sneakers feature a sleek, low-profile silhouette built for precision and speed across frozen tracks.",
+    "title": "Frost Sprint OG",
+    "description": "A high-performance motorsport silhouette reimagined for the holiday circuit. Featuring a quilted peppermint puffer nylon upper for insulation, crisp white felt formstrip, and a cork heel counter to echo festive champagne celebrations. Engineered for speed, styled for the night.",
     "artwork": {
      "filename": "poster.png",
      "version": 0,
@@ -261,56 +261,56 @@
     "fictional_label": "Fictional internal AI concept. Not a PUMA product."
    },
    "files": {
-    "poster.png@0": "demos/sneaker_lab/poster.jpg",
-    "colorways.gif@0": "demos/sneaker_lab/colorways.gif",
-    "sneaker.jpg@0": "demos/sneaker_lab/sneaker.jpg",
-    "card.png@0": "demos/sneaker_lab/card.jpg"
+    "poster.png@0": "demos/sneaker_lab/poster-116a69.jpg",
+    "colorways.gif@0": "demos/sneaker_lab/colorways-116a69.gif",
+    "sneaker.jpg@0": "demos/sneaker_lab/sneaker-116a69.jpg",
+    "card.png@0": "demos/sneaker_lab/card-116a69.jpg"
    }
   },
   {
    "seq": 22,
    "kind": "message",
-   "t": 67.82,
+   "t": 86.82,
    "node": "sneaker_lab_spin",
    "text": "360 spin is ready."
   },
   {
    "seq": 23,
    "kind": "artifact",
-   "t": 67.82,
+   "t": 86.82,
    "node": "sneaker_lab_spin",
    "filename": "spin-sheet.jpg",
    "version": 0,
-   "file": "demos/sneaker_lab/spin-sheet.jpg"
+   "file": "demos/sneaker_lab/spin-sheet-116a69.jpg"
   },
   {
    "seq": 24,
    "kind": "artifact",
-   "t": 67.82,
+   "t": 86.82,
    "node": "sneaker_lab_spin",
    "filename": "spin.gif",
    "version": 0,
-   "file": "demos/sneaker_lab/spin.gif"
+   "file": "demos/sneaker_lab/spin-116a69.gif"
   },
   {
    "seq": 25,
    "kind": "step",
-   "t": 67.82,
+   "t": 86.83,
    "node": "sneaker_lab_spin",
    "who": "Stitch",
    "what": "360 turntable",
-   "ms": 24655,
-   "output": "{\n \"creation_id\": \"52ae2b97-4160-4409-9c5f-ca749e109987\",\n \"challenge_id\": \"sneaker_lab\",\n \"title\": \"Frostline Sprint\",\n \"description\": \"A high-octane Speedcat OG reimagined for the longest night of the year, blending metallic peppermint red leather with tartan flannel accents. Designed for the ultimate delivery driver, these sneakers feature a sleek, low-profile silhouette built for precision and speed across frozen tracks.\",\n \"artwork\": {\n  \"filename\": \"poster.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"spin.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"colorways.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"sneaker.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  {\n   \"filename\": \"card.png\",\n   \"version\": 0,\n   \"mime_type\": \"image/png\"\n  },\n  {\n   \"filename\": \"spin-sheet.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"pass\",\n \"image_operations_used\": 4,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+   "ms": 19303,
+   "output": "{\n \"creation_id\": \"116a6935-d504-4036-8e11-5bb9b8b46d01\",\n \"challenge_id\": \"sneaker_lab\",\n \"title\": \"Frost Sprint OG\",\n \"description\": \"A high-performance motorsport silhouette reimagined for the holiday circuit. Featuring a quilted peppermint puffer nylon upper for insulation, crisp white felt formstrip, and a cork heel counter to echo festive champagne celebrations. Engineered for speed, styled for the night.\",\n \"artwork\": {\n  \"filename\": \"poster.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"spin.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"colorways.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"sneaker.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  {\n   \"filename\": \"card.png\",\n   \"version\": 0,\n   \"mime_type\": \"image/png\"\n  },\n  {\n   \"filename\": \"spin-sheet.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"pass\",\n \"image_operations_used\": 4,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
   },
   {
    "seq": 26,
    "kind": "result",
-   "t": 67.82,
+   "t": 86.83,
    "result": {
-    "creation_id": "52ae2b97-4160-4409-9c5f-ca749e109987",
+    "creation_id": "116a6935-d504-4036-8e11-5bb9b8b46d01",
     "challenge_id": "sneaker_lab",
-    "title": "Frostline Sprint",
-    "description": "A high-octane Speedcat OG reimagined for the longest night of the year, blending metallic peppermint red leather with tartan flannel accents. Designed for the ultimate delivery driver, these sneakers feature a sleek, low-profile silhouette built for precision and speed across frozen tracks.",
+    "title": "Frost Sprint OG",
+    "description": "A high-performance motorsport silhouette reimagined for the holiday circuit. Featuring a quilted peppermint puffer nylon upper for insulation, crisp white felt formstrip, and a cork heel counter to echo festive champagne celebrations. Engineered for speed, styled for the night.",
     "artwork": {
      "filename": "poster.png",
      "version": 0,
@@ -348,18 +348,18 @@
     "fictional_label": "Fictional internal AI concept. Not a PUMA product."
    },
    "files": {
-    "poster.png@0": "demos/sneaker_lab/poster.jpg",
-    "spin.gif@0": "demos/sneaker_lab/spin.gif",
-    "colorways.gif@0": "demos/sneaker_lab/colorways.gif",
-    "sneaker.jpg@0": "demos/sneaker_lab/sneaker.jpg",
-    "card.png@0": "demos/sneaker_lab/card.jpg",
-    "spin-sheet.jpg@0": "demos/sneaker_lab/spin-sheet.jpg"
+    "poster.png@0": "demos/sneaker_lab/poster-116a69.jpg",
+    "spin.gif@0": "demos/sneaker_lab/spin-116a69.gif",
+    "colorways.gif@0": "demos/sneaker_lab/colorways-116a69.gif",
+    "sneaker.jpg@0": "demos/sneaker_lab/sneaker-116a69.jpg",
+    "card.png@0": "demos/sneaker_lab/card-116a69.jpg",
+    "spin-sheet.jpg@0": "demos/sneaker_lab/spin-sheet-116a69.jpg"
    }
   },
   {
    "seq": 27,
    "kind": "done",
-   "t": 67.84,
+   "t": 86.85,
    "spend": {
     "images": 4,
     "models": [

@@ -73,7 +73,7 @@
    "node": "holiday_comic_draw",
    "filename": "comic.jpg",
    "version": 0,
-   "file": "demos/holiday_comic/comic.jpg"
+   "file": "demos/holiday_comic/comic-4efa22.jpg"
   },
   {
    "seq": 7,
@@ -82,7 +82,7 @@
    "node": "holiday_comic_draw",
    "filename": "comic-page.png",
    "version": 0,
-   "file": "demos/holiday_comic/comic-page.jpg"
+   "file": "demos/holiday_comic/comic-page-4efa22.jpg"
   },
   {
    "seq": 8,
@@ -91,7 +91,7 @@
    "node": "holiday_comic_draw",
    "filename": "panels.gif",
    "version": 0,
-   "file": "demos/holiday_comic/panels.gif"
+   "file": "demos/holiday_comic/panels-4efa22.gif"
   },
   {
    "seq": 9,
@@ -134,9 +134,9 @@
     "fictional_label": "Fictional internal AI concept. Not a PUMA product."
    },
    "files": {
-    "comic-page.png@0": "demos/holiday_comic/comic-page.jpg",
-    "panels.gif@0": "demos/holiday_comic/panels.gif",
-    "comic.jpg@0": "demos/holiday_comic/comic.jpg"
+    "comic-page.png@0": "demos/holiday_comic/comic-page-4efa22.jpg",
+    "panels.gif@0": "demos/holiday_comic/panels-4efa22.gif",
+    "comic.jpg@0": "demos/holiday_comic/comic-4efa22.jpg"
    }
   },
   {

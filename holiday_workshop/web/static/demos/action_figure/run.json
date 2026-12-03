@@ -99,7 +99,7 @@
    "node": "action_figure_make",
    "filename": "figure.jpg",
    "version": 0,
-   "file": "demos/action_figure/figure.jpg"
+   "file": "demos/action_figure/figure-7b4a3e.jpg"
   },
   {
    "seq": 8,
@@ -108,7 +108,7 @@
    "node": "action_figure_make",
    "filename": "figure-card.png",
    "version": 0,
-   "file": "demos/action_figure/figure-card.jpg"
+   "file": "demos/action_figure/figure-card-7b4a3e.jpg"
   },
   {
    "seq": 9,
@@ -117,7 +117,7 @@
    "node": "action_figure_make",
    "filename": "unboxing.gif",
    "version": 0,
-   "file": "demos/action_figure/unboxing.gif"
+   "file": "demos/action_figure/unboxing-7b4a3e.gif"
   },
   {
    "seq": 10,
@@ -160,9 +160,9 @@
     "fictional_label": "Fictional internal AI concept. Not a PUMA product."
    },
    "files": {
-    "figure-card.png@0": "demos/action_figure/figure-card.jpg",
-    "unboxing.gif@0": "demos/action_figure/unboxing.gif",
-    "figure.jpg@0": "demos/action_figure/figure.jpg"
+    "figure-card.png@0": "demos/action_figure/figure-card-7b4a3e.jpg",
+    "unboxing.gif@0": "demos/action_figure/unboxing-7b4a3e.gif",
+    "figure.jpg@0": "demos/action_figure/figure-7b4a3e.jpg"
    }
   },
   {

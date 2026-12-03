@@ -1,14 +1,18 @@
 """Live samples of photo input: composition, editing and edit-again. About 20 cents on 2.1.
 
-    uv run python scripts/photo_samples.py
+    uv run python scripts/photo_samples.py                  # all samples
+    uv run python scripts/photo_samples.py sweater-corgi    # just one
 
 Runs workflows through the web app's Workshop with the stand-in phone photos in
-docs/gallery/photos/inputs/ and copies each result into docs/gallery/photos/ as JPEG/GIF.
+docs/gallery/photos/inputs/ and copies each result into docs/gallery/photos/ as JPEG/GIF named
+<sample>-<file>-<date>, so a re-run never reuses an old URL, then points the README and docs at them.
 """
 from __future__ import annotations
 
 import asyncio
 import os
+import re
+import time
 import shutil
 import sys
 import tempfile
@@ -25,8 +29,8 @@ OUT = ROOT / "docs" / "gallery" / "photos"
 RUNS = [  # (sample name, workflow, form, [(slot, input file)])
     ("booth-santa-hat", "photo_booth", {"edit": "santa hat"}, [("source", "corgi.jpg")]),
     ("legends-corgi-office", "holiday_legends",
-     {"display_name": "Biscuit Blitz", "archetype": "it help-desk hero", "art_style": "sports campaign",
-      "season": "christmas"}, [("star", "corgi.jpg"), ("place", "office.jpg")]),
+     {"display_name": "Biscuit Blitz", "department": "IT help desk", "q_snow_day": "start a snowball war",
+      "q_move": "strike first, ask later", "q_spirit": "fox"}, [("star", "corgi.jpg"), ("place", "office.jpg")]),
     ("globe-corgi-office", "snow_globe", {"product_id": "speedcat", "season": "christmas",
                                           "dedication": "For the 4th floor"},
      [("figurines", "corgi.jpg"), ("place", "office.jpg")]),
@@ -61,7 +65,16 @@ async def main() -> None:
     shop = Workshop(persist=True)
     if not shop.auth.ok:
         sys.exit(f"No credentials: {shop.auth.detail}")
-    for name, wf, form, photos in RUNS:
+    stamp, made = time.strftime("%Y%m%d"), {}
+
+    def keep(path: Path, base: str) -> None:
+        for old in OUT.glob(f"{base}*.*"):
+            if re.fullmatch(re.escape(base) + r"(-\d{8})?\.(jpg|gif|png)", old.name):
+                old.unlink()
+        made[base] = compress(path, OUT, f"{base}-{stamp}{path.suffix}")
+        print("   ", made[base])
+
+    for name, wf, form, photos in [r for r in RUNS if r[0] in sys.argv[1:]] or RUNS:
         print(f"{name} ...", flush=True)
         r = await run(shop, {**form, "_wf": wf}, [(role, INPUTS / f) for role, f in photos])
         if r.status != "done":
@@ -69,14 +82,21 @@ async def main() -> None:
             continue
         files = outputs(tmp, r)
         for fname, path in sorted(files.items()):
-            print("   ", compress(path, OUT, f"{name}-{fname.rsplit('-v', 1)[0]}{path.suffix}"))
+            keep(path, f"{name}-{fname.rsplit('-v', 1)[0]}")
         if wf == "photo_booth":  # edit the edit again, as the "Edit this again" button does
             edit = next(p for n, p in files.items() if n.startswith("edit-1"))
             r2 = await run(shop, {"_wf": wf, "edit": "", "instruction": "now make it a snowy night "
                                   "with warm string lights"}, [("source", edit)])
             for fname, path in sorted(outputs(tmp, r2).items()):
-                print("   ", compress(path, OUT, f"{name}-again-{fname.rsplit('-v', 1)[0]}{path.suffix}"))
+                keep(path, f"{name}-again-{fname.rsplit('-v', 1)[0]}")
     print("spend:", shop.services.ledger.budget())
+    pattern = re.compile(r"photos/([a-z0-9-]+?)(?:-\d{8})?\.(?:jpg|gif)")
+    for md in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
+        text = md.read_text()
+        new = pattern.sub(lambda m: f"photos/{made[m.group(1)]}" if m.group(1) in made else m.group(0), text)
+        if new != text:
+            md.write_text(new)
+            print(f"  relinked {md.relative_to(ROOT)}")
     shutil.rmtree(tmp, ignore_errors=True)
 
 

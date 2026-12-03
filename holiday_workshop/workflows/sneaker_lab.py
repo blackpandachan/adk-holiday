@@ -1,4 +1,4 @@
-"""01 Santa's Sneaker Lab: reference-conditioned design with a bounded maker-checker cycle.
+"""01 North Pole Design Studio (sneaker_lab): reference-conditioned design with a bounded maker-checker cycle.
 
 form -> creative director -> make (image, conditioned on the approved silhouette)
      -> check (Frost sees generated + reference) -> pass: card
@@ -150,7 +150,7 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         f"{p}_creative_director", role="creative_director", model_for=model_for,
         output_schema=CreativeBrief, output_key="sneaker_brief",
         instruction=(
-            "You are Jingle, creative director of Santa's Sneaker Lab, making a PUMA holiday "
+            "You are Jingle, creative director of the North Pole Design Studio, making a PUMA holiday "
             "campaign. The user message holds the employee's form and the approved product. Design "
             "ONE fictional holiday colorway of that exact silhouette: keep its shape and construction "
             "(silhouette_notes), apply the theme (season_flavour), palette and materials to specific "
@@ -222,10 +222,10 @@ def build(model_for: ModelFor = default_model_for, name: str = CHALLENGE) -> Wor
         product = _product(ctx.state)
         img = await ctx.load_artifact(art.filename, version=art.version)
         png = render_card(img.inline_data.data, CardSpec(
-            title=brief.title, subtitle=f"{product.name} - Santa's Sneaker Lab",
+            title=brief.title, subtitle=f"{product.name} - North Pole Design Studio",
             body=brief.description,
             footer="Frost approved" if passed else "Private draft: " + "; ".join(review["issues"]),
-            kicker="Sneaker Lab",
+            kicker="Design Studio",
         ))
         card = await save_output(ctx, CHALLENGE, "card.png", png, "image/png")
         version = card.version

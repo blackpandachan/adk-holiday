@@ -5,7 +5,9 @@
 
 Runs each workflow through the web app's own Workshop (real models, real ADK sessions in a
 temporary folder), then copies the run's trace and its images into
-holiday_workshop/web/static/demos/<workflow>/ as small JPEG/GIF files, rewrites the file links
+holiday_workshop/web/static/demos/<workflow>/ as small JPEG/GIF files named <file>-<run id>, so a
+re-recording never reuses an old URL (update the README and docs/gallery links after recording; the
+docs link test fails until you do), rewrites the file links
 and updates demos/index.json. The "Watch demo" buttons replay these events in the browser.
 """
 from __future__ import annotations
@@ -51,9 +53,10 @@ FORMS = {
     "multiverse": {"product_id": "rs-x", "universe": "gingerbread", "brief": "hero shot at the cookie castle gates"},
     "photo_booth": {"edit": "", "instruction": "put the dog in a tiny wooden sleigh on the desk, pulled "
                     "by two staplers, and dress the whole office for Christmas"},
-    "nice_list": {"name": "Maya, age 8", "elf_pick": "basketball",
-                  "about": "Practises football in the snow every day. Shared her sled with the new kid "
-                           "next door, but hid her big brother's gloves in the freezer."},
+    "nice_list": {"name": "Leo, age 10", "elf_pick": "basketball",
+                  "about": "Runs laps of the frozen park before school every morning. Shovels the "
+                           "snow off his elderly neighbour's path on the way home, and sneaks one cookie "
+                           "from Santa's plate."},
 }
 # Input photos for workflows that need them (stand-in phone photos, see docs/gallery/photos).
 INPUTS = ROOT / "docs" / "gallery" / "photos" / "inputs"
@@ -119,11 +122,13 @@ def export(data: dict, out_root: Path) -> dict:
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True)
     mapping: dict[str, str] = {}  # /out/... -> demos/<wf>/<file>
+    tag = data["id"][:6]  # every recording gets new file names, so no browser or GitHub cache
 
-    def local(url: str, filename: str) -> str:
+    def local(url: str, filename: str) -> str:  # can show an old picture under a new caption
         if url not in mapping:
             src = out_root / url.removeprefix("/out/")
-            mapping[url] = f"demos/{wf}/{compress(src, dest, filename)}" if src.exists() else url
+            named = f"{Path(filename).stem}-{tag}{Path(filename).suffix}"
+            mapping[url] = f"demos/{wf}/{compress(src, dest, named)}" if src.exists() else url
         return mapping[url]
 
     for ev in data["events"]:

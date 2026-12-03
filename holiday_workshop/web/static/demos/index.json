@@ -1,56 +1,56 @@
 {
  "holiday_comic": {
   "run": "demos/holiday_comic/run.json",
-  "cover": "demos/holiday_comic/comic-page.jpg",
-  "art": "demos/holiday_comic/comic.jpg",
+  "cover": "demos/holiday_comic/comic-page-4efa22.jpg",
+  "art": "demos/holiday_comic/comic-4efa22.jpg",
   "title": "Secret Santa Shuffle"
  },
  "action_figure": {
   "run": "demos/action_figure/run.json",
-  "cover": "demos/action_figure/figure-card.jpg",
-  "art": "demos/action_figure/figure.jpg",
+  "cover": "demos/action_figure/figure-card-7b4a3e.jpg",
+  "art": "demos/action_figure/figure-7b4a3e.jpg",
   "title": "Biscuit Blitz"
  },
  "holiday_legends": {
   "run": "demos/holiday_legends/run.json",
-  "cover": "demos/holiday_legends/card.jpg",
-  "art": "demos/holiday_legends/portrait.jpg",
+  "cover": "demos/holiday_legends/card-331fa1.jpg",
+  "art": "demos/holiday_legends/portrait-331fa1.jpg",
   "title": "Comet Kowalski"
  },
  "sneaker_lab": {
   "run": "demos/sneaker_lab/run.json",
-  "cover": "demos/sneaker_lab/poster.jpg",
-  "art": "demos/sneaker_lab/sneaker.jpg",
-  "title": "Frostline Sprint"
+  "cover": "demos/sneaker_lab/poster-116a69.jpg",
+  "art": "demos/sneaker_lab/sneaker-116a69.jpg",
+  "title": "Frost Sprint OG"
  },
  "ugly_sweater": {
   "run": "demos/ugly_sweater/run.json",
-  "cover": "demos/ugly_sweater/card.jpg",
-  "art": "demos/ugly_sweater/sweater.jpg",
+  "cover": "demos/ugly_sweater/card-5a7880.jpg",
+  "art": "demos/ugly_sweater/sweater-5a7880.jpg",
   "title": "The Spreadsheet Disco Corgi"
  },
  "snow_globe": {
   "run": "demos/snow_globe/run.json",
-  "cover": "demos/snow_globe/card.jpg",
-  "art": "demos/snow_globe/globe.jpg",
+  "cover": "demos/snow_globe/card-35dfb2.jpg",
+  "art": "demos/snow_globe/globe-35dfb2.jpg",
   "title": "For the Football Team"
  },
  "multiverse": {
   "run": "demos/multiverse/run.json",
-  "cover": "demos/multiverse/card.jpg",
-  "art": "demos/multiverse/hero.jpg",
+  "cover": "demos/multiverse/card-f842fc.jpg",
+  "art": "demos/multiverse/hero-f842fc.jpg",
   "title": "Neon Gingerbread Sprint"
  },
  "photo_booth": {
   "run": "demos/photo_booth/run.json",
-  "cover": "demos/photo_booth/before-after-1.jpg",
-  "art": "demos/photo_booth/edit-1.jpg",
+  "cover": "demos/photo_booth/before-after-1-9ac48f.jpg",
+  "art": "demos/photo_booth/edit-1-9ac48f.jpg",
   "title": "Sleigh Ride Desk"
  },
  "nice_list": {
   "run": "demos/nice_list/run.json",
-  "cover": "demos/nice_list/certificate.jpg",
-  "art": "demos/nice_list/story.jpg",
-  "title": "Maya's Snowy Soccer Season"
+  "cover": "demos/nice_list/certificate-afb47c.jpg",
+  "art": "demos/nice_list/story-afb47c.jpg",
+  "title": "Leo's Morning Marathon"
  }
 }
