@@ -1,25 +1,28 @@
-"""Naughty or Nice Tribunal: Decisions API answers route the graph. No network."""
+"""Santa's Gift Check: story -> picture -> Decisions API on both. Answers route the graph. No network."""
 import json
 
 from google.genai import types
 
-from holiday_workshop.decisions import FakeDecider, parse_answer, score
+from holiday_workshop.decisions import FakeDecider
 from holiday_workshop.images import tiny_png
 from holiday_workshop.workflows import nice_list
+from holiday_workshop.workflows.common import default_model_for
 from tests.fakes import Harness, SchemaLlm, final_output, install_services
 
-LETTER = {"SantaLetter": {"title": "Dear Comet Kowalski", "letter": "My Nice-o-Meter read 83 percent.",
-                          "ps": "Leave cookies."}}
-FORM = {"defendant": "Comet", "department": "IT", "confession": "I fixed the printer for everyone.",
-        "judge": "santa"}
+STORY = {"HolidayStory": {
+    "title": "Maya and the Snow Goal",
+    "story": "Maya practised free kicks against the garage door every snowy morning. In December she "
+             "shared her sled with the new kid down the street, then hid her brother's mittens in "
+             "the freezer. On Christmas Eve she wrote: 'Dear Santa, I want shoes that make the ball "
+             "curl like magic.'",
+    "scene": "Maya kicking a football at a snowy garage door while the new kid rides her sled behind her."}}
+FORM = {"name": "Maya", "about": "Loves football. Shared her sled.", "elf_pick": "football"}
 
 
-def _run(overrides, form=FORM, photos=()):
+def _run(overrides, form=FORM):
     svc = install_services()
-    # Pin Frost's "on brief" check: unpinned, the fake hashes the (random) product name and about
-    # 1 run in 7 drew an off-brief score, a redraw and an extra decider call (a flaky test).
-    svc.decider = FakeDecider(overrides={"on_brief": 0.9, **overrides})
-    llm = SchemaLlm(calls=[], answers=LETTER)
+    svc.decider = FakeDecider(overrides={"picture_fits": 0.95, **overrides})
+    llm = SchemaLlm(calls=[], answers=STORY)
     h = Harness(nice_list.build(model_for=lambda r: llm))
     return svc, llm, h
 
@@ -29,85 +32,92 @@ def _nodes(events):
             if getattr(e, "node_info", None) and e.node_info.path and e.output is not None]
 
 
-async def test_nice_verdict_draws_the_gift_and_asks_once():
-    svc, llm, h = _run({"nice": 0.9, "gift_style": "football", "reindeer": "comet", "lettering": 0.05})
+async def test_story_drives_the_picture_and_the_check_reads_both():
+    svc, llm, h = _run({"nice": 0.9, "elf_pick": 0.85, "best_gift": "football"})
     events = await h.start(json.dumps(FORM))
     result = final_output(events)
     nodes = _nodes(events)
-    assert "nice_list_gift_art" in nodes and "nice_list_coal_art" not in nodes
-    assert "nice_list_appeal" not in nodes
-    assert len(svc.decider.calls) == 2  # tribunal + elf QA
-    first = svc.decider.calls[0]
-    assert set(first["questions"]) >= {"nice", "naughtiness", "reindeer", "gift_style"}
-    assert first["images"] == 0  # the confession hearing sees text only
-    assert "Santa Claus" in first["questions"]["nice"]["instructions"]
-    assert '"confession": "I fixed the printer for everyone."' in first["text"]  # JSON fields by name
+    assert nodes.index("nice_list_storyteller") < nodes.index("nice_list_illustrator") < nodes.index("nice_list_gift_check")
+    assert "nice_list_swap" not in nodes
+    assert llm.calls == ["HolidayStory"]  # one text call: the story
     prompt = svc.images.calls[0]["prompt"]
-    assert any(n in prompt for n in ("FUTURE 10 Ultimate", "KING Ultimate", "Palermo"))  # a football shoe
-    assert "gift box" in prompt and "Comet the reindeer" in prompt
+    assert "garage door" in prompt and "free kicks" in prompt  # the story drives the picture
+    [check] = svc.decider.calls  # one Decisions request ...
+    assert check["images"] == 1 and "curl like magic" in check["text"]  # ... with the story AND the picture
+    assert set(check["questions"]) == {"nice", "picture_fits", "elf_pick", "best_gift"}
+    assert "football boots" in check["questions"]["elf_pick"]["instructions"]
     assert result["artwork"]["filename"] == "certificate.png"
+    assert result["description"].startswith("Maya practised")
     names = [a["filename"] for a in result["extra_artifacts"]]
     assert names[:2] == ["nice-o-meter.gif", "verdict-stamp.gif"] and "readout.png" in names
-    assert llm.calls == ["SantaLetter"]
 
 
-async def test_close_call_goes_to_appeal_then_coal():
-    svc, _, h = _run({"nice": 0.5, "nice_on_appeal": 0.2, "mercy": "cookies", "lettering": 0.05})
-    nodes = _nodes(await h.start(json.dumps(FORM)))
-    assert nodes.index("nice_list_appeal") < nodes.index("nice_list_coal_art")
-    assert "stocking" in svc.images.calls[0]["prompt"]
-    assert len(svc.decider.calls) == 3
+async def test_a_gift_that_does_not_fit_the_story_is_swapped():
+    svc, _, h = _run({"nice": 0.8, "elf_pick": 0.1, "best_gift": "football"},
+                     form={**FORM, "elf_pick": "basketball"})
+    events = await h.start(json.dumps({**FORM, "elf_pick": "basketball"}))
+    assert "nice_list_swap" in _nodes(events)
+    swap = next(e.output for e in events if getattr(e, "node_info", None)
+                and e.node_info.path and "nice_list_swap" in e.node_info.path and e.output)
+    assert swap["from"] == "basketball shoes" and swap["to"] == "football boots"
+    assert swap["gift"] in ("FUTURE 10 Ultimate", "KING Ultimate", "Palermo")
+    assert final_output(events) is not None
 
 
-async def test_lettering_in_the_picture_redraws_once():
-    svc, _, h = _run({"nice": 0.95, "lettering": 0.9})
+async def test_unkind_deeds_get_coal_and_no_swap():
+    svc, _, h = _run({"nice": 0.2, "elf_pick": 0.1, "best_gift": "running"})
+    events = await h.start(json.dumps(FORM))
+    nodes = _nodes(events)
+    assert "nice_list_swap" not in nodes and final_output(events) is not None
+    assert any("coal for now" in (e.content.parts[0].text or "") for e in events
+               if e.content and e.content.parts)
+
+
+async def test_a_picture_that_misses_the_story_is_redrawn_once():
+    svc, llm, h = _run({"nice": 0.9, "elf_pick": 0.9, "picture_fits": 0.1})
     events = await h.start(json.dumps(FORM))
     assert final_output(events) is not None
     assert len(svc.images.calls) == 2  # one redraw, never a second
-    assert "no letters, numbers, logos" in svc.images.calls[1]["prompt"]
+    assert len(svc.decider.calls) == 2  # checked again on the new picture
+    assert "missed the story's moment" in svc.images.calls[1]["prompt"]
+    assert llm.calls == ["HolidayStory"]  # the redraw reuses the same story
 
 
-async def test_exhibit_is_judged_alone_and_the_defendant_photo_is_only_drawn():
-    svc, _, h = _run({"nice": 0.9, "lettering": 0.0, "exhibit": "mischief"})
+async def test_surprise_pick_rolls_a_gift_and_plain_text_is_the_facts():
+    svc, _, h = _run({"nice": 0.9, "elf_pick": 0.9})
+    assert final_output(await h.start("loves hiking and baked cookies for the neighbours")) is not None
+    q = svc.decider.calls[0]["questions"]["elf_pick"]["instructions"]
+    assert any(v[0] in q for v in nice_list.GIFTS.values())
+
+
+async def test_the_star_photo_is_drawn_but_never_judged():
+    svc, _, h = _run({"nice": 0.9, "elf_pick": 0.9})
     s = await h.sessions.create_session(app_name=h.app.name, user_id=h.user_id)
     h.session_id = s.id
     msg = types.Content(role="user", parts=[
-        types.Part(text=json.dumps({**FORM, "photos": ["defendant", "evidence"]})),
-        *(types.Part.from_bytes(data=tiny_png(n), mime_type="image/png") for n in ("me", "desk"))])
+        types.Part(text=json.dumps({**FORM, "photos": ["star"]})),
+        types.Part.from_bytes(data=tiny_png("me"), mime_type="image/png")])
     assert final_output(await h._run(msg)) is not None
-    exhibit, hearing = svc.decider.calls[0], svc.decider.calls[1]
-    assert exhibit["images"] == 1 and set(exhibit["questions"]) == {"exhibit"}  # only Exhibit A
-    assert hearing["images"] == 0 and "a photo showing mischief" in hearing["text"]  # a named bucket
-    assert all(c["images"] <= 1 for c in svc.decider.calls)  # the defendant photo is never judged
-    assert "DEFENDANT from the attached photo" in svc.images.calls[0]["prompt"]
+    assert "STAR from the attached photo" in svc.images.calls[0]["prompt"]
+    assert all(c["images"] == 1 for c in svc.decider.calls)  # only the illustration
 
 
-async def test_plain_text_is_the_confession():
-    svc, _, h = _run({"nice": 0.9, "lettering": 0.0})
-    assert final_output(await h.start("I borrowed everyone's stapler")) is not None
-    assert "stapler" in svc.decider.calls[0]["text"]
-
-
-def test_score_answers_parse_like_the_api():
-    q = score("How naughty?", ["angelic", "naughty"])
-    a = parse_answer({"type": "score", "score": 0.8, "probabilities": {"0": 0.2, "1": 0.8},
-                      "legend": {"0": "angelic", "1": "naughty"}, "confidence": 0.8}, q)
-    assert a.level == "naughty" and a.public()["probabilities"] == {"naughty": 0.8, "angelic": 0.2}
-
-
-def test_readout_groups_answers_by_the_input_they_judged():
-    st = {"decisions": {"exhibit": {"type": "choice", "confidence": 0.3, "choice": "cute",
-                                    "probabilities": {"cute": 0.3, "other": 0.25}},
-                        "nice": {"type": "noul", "confidence": 0.9, "p_yes": 0.9}},
-          "qa": {"lettering": {"p_yes": 0.1}, "on_brief": {"p_yes": 0.95}}}
+def test_readout_lists_the_four_answers_and_a_redrawn_first_picture():
+    yes = {"type": "noul", "confidence": 0.9, "p_yes": 0.9}
+    d = {"nice": yes, "picture_fits": yes, "elf_pick": {"type": "noul", "confidence": 0.55, "p_yes": 0.45},
+         "best_gift": {"type": "choice", "confidence": 0.7, "choice": "football",
+                       "probabilities": {"football": 0.7, "running": 0.2}}}
+    st = {"decisions": d, "checks": [{"picture_fits": {"type": "noul", "confidence": 0.8, "p_yes": 0.2}}, d],
+          "elf": "Pip", "elf_pick": "running"}
     rows = nice_list._readout_rows(st)
-    sections = [r["section"] for r in rows if "section" in r]
-    assert sections == ["Exhibit A photo", "Your confession", "The finished picture (Elf QA)"]
-    assert rows[1]["close"] is True and rows[3]["close"] is False
+    assert [r["section"] for r in rows if "section" in r] == ["First picture (redrawn)", "The story and the picture"]
+    labels = [r["label"] for r in rows if "label" in r]
+    assert labels[3] == "Pip's running shoes fit?" and rows[5]["close"] is True
+    assert rows[-1]["answer"] == "football boots"
 
 
-def test_an_unsure_exhibit_is_reported_as_inconclusive():
-    from holiday_workshop.decisions import Decision
-    d = Decision(answers={"exhibit": parse_answer({"type": "choice", "probabilities": {"mischief": 0.4, "cute": 0.35, "other": 0.25}},
-                                                  nice_list.EXHIBIT_QUESTION["exhibit"])})
-    assert nice_list.exhibit_summary(d) == "a photo was submitted, but it is inconclusive"
+def test_the_storyteller_has_its_own_model_setting(monkeypatch):
+    monkeypatch.setenv("FESTIVE_STORY_MODEL", "gemini-4-neon")
+    install_services()
+    assert default_model_for("storyteller") == "gemini-4-neon"
+    assert default_model_for("copywriter") == "gemini-3.1-flash-lite"

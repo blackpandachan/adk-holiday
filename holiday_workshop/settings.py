@@ -40,7 +40,7 @@ DEFAULT_IMAGE_MODEL_BY_CHALLENGE = {
     "card_pack": NANO_BANANA_2_1,
     "snowball_showdown": NANO_BANANA_2_1,
     "photo_booth": NANO_BANANA_2_1,
-    "nice_list": NANO_BANANA_2_1,  # gift / coal picture with the catalog shoe as reference  # editing + multi-image input: 2.1, never Lite
+    "nice_list": NANO_BANANA_2_1,  # the story illustration, with an optional photo of the star
 }
 
 
@@ -51,6 +51,11 @@ def _env(name: str, default: str) -> str:
 @dataclass(frozen=True)
 class Settings:
     text_model: str = field(default_factory=lambda: _env("FESTIVE_TEXT_MODEL", FLASH_LITE_TEXT))
+    # The storyteller in Santa's Gift Check (nice_list). Defaults to the text model; set
+    # FESTIVE_STORY_MODEL=gemini-4-neon for livelier stories (about 30 s and 5 cents a story,
+    # measured 2026-12-03, mostly thinking tokens; Flash-Lite: 1.5 s, 0.04 cents).
+    story_model: str = field(default_factory=lambda: os.environ.get("FESTIVE_STORY_MODEL")
+                             or _env("FESTIVE_TEXT_MODEL", FLASH_LITE_TEXT))
     # Fallback for anything not in DEFAULT_IMAGE_MODEL_BY_CHALLENGE.
     image_model: str = field(default_factory=lambda: _env("FESTIVE_IMAGE_MODEL", NANO_BANANA_2_LITE))
     image_size: str = field(default_factory=lambda: _env("FESTIVE_IMAGE_SIZE", "1K"))
