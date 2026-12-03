@@ -65,6 +65,15 @@ FIGURE_NAMES = ["Captain Cocoa", "Sprint Claus", "The Deadline Elf", "Agent Mist
                 "Turbo Tinsel", "Blizzard Boss", "Professor Jingle", "Sleighrunner"]
 
 
+# One sculpt, one direction: without this the model pastes the photo's head angle onto a body
+# posed another way (a corgi running left while its face looks right). It goes after the
+# designer's pose so it is the last word on the figure.
+COHERENT = ("Sculpt it as ONE coherent figure facing the camera: head, eyes, chest, hips and both "
+            "feet point the same way, a front or three-quarter view of the whole body, never a side "
+            "profile. The head is re-posed to sit naturally on the neck and match the action, not "
+            "copied at the photo's angle, and it is sculpted and painted plastic like the body.")
+
+
 class FigureForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
     figure_name: str = Field(default="", max_length=28)  # printed big on the box
@@ -112,7 +121,7 @@ def figure_prompt(name: str, spec: FigureSpec, copy: BoxCopy, packaging: str, ba
     return (
         "A product photo for a sports brand's limited holiday collectible: a 1:12 scale "
         f"articulated action figure sealed in {PACKAGING.get(packaging, packaging)}. {star}"
-        f"The figure: {spec.figure} Beside it in the moulded tray, three accessories: "
+        f"The figure: {spec.figure} {COHERENT} Beside it in the moulded tray, three accessories: "
         f"{', '.join(spec.accessories)}. The box art is in {', '.join(spec.box_colours)} with "
         f"festive touches for {SEASONS.get(season, season)}, and prints exactly these words: the "
         f"name \"{name.upper()}\" in huge condensed italic capitals across the top, "

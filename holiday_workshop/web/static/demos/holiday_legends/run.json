@@ -1,19 +1,17 @@
 {
- "id": "63553d7c-777d-41bc-8ecf-6d2c5612c4f5",
+ "id": "331fa1c4-6f05-4e95-accc-8e628b533c3f",
  "workflow": "holiday_legends",
- "session_id": "63553d7c-777d-41bc-8ecf-6d2c5612c4f5",
+ "session_id": "331fa1c4-6f05-4e95-accc-8e628b533c3f",
  "form": {
   "display_name": "Comet Kowalski",
-  "archetype": "it help-desk hero",
-  "department": "IT",
-  "art_style": "sports campaign",
-  "season": "christmas",
-  "traits": [
-   "calm",
-   "lightning fast"
-  ]
+  "department": "IT help desk",
+  "q_snow_day": "ski the steepest run",
+  "q_drink": "peppermint iced latte",
+  "q_role": "spots the mistake",
+  "q_move": "freeze them mid-throw",
+  "q_spirit": "snow owl"
  },
- "started": 1796196037.7288444,
+ "started": 1796330064.4454575,
  "status": "done",
  "events": [
   {
@@ -21,121 +19,120 @@
    "kind": "message",
    "t": 0.04,
    "node": "intake",
-   "text": "Drawing a Epic card: it help-desk hero, sports campaign style, christmas."
+   "text": "Quiz scored! \u2744 Frost House (cool heads, perfect aim), ability Deep Freeze (Throw x0.6 damage and the rival skips its next move.), spirit animal a snowy owl. The workshop rolled a Epic with Rating 73."
   },
   {
    "seq": 1,
    "kind": "step",
-   "t": 0.04,
+   "t": 0.05,
    "node": "intake",
    "who": "Workshop desk",
    "what": "Reads your order and rolls any surprises",
-   "ms": 43,
-   "output": "{\"display_name\": \"Comet Kowalski\", \"archetype\": \"it help-desk hero\", \"department\": \"IT\", \"traits\": [\"calm\", \"lightning fast\"], \"art_style\": \"sports campaign\", \"season\": \"christmas\", \"description\": \"\", \"archetype_flavour\": \"turns things off and on again, including the northern lights\", \"season_flavour\": \"Christmas: evergreen trees, twinkling lights, wrapped gifts\", \"has_photo_star\": false}"
+   "ms": 45,
+   "output": "{\"display_name\": \"Comet Kowalski\", \"department\": \"IT help desk\", \"spirit_animal\": \"a snowy owl\", \"house\": \"Frost\", \"house_style\": \"Balanced and quick. Freezes and shields.\", \"house_light\": \"icy blue and silver light\", \"ability\": \"Deep Freeze: Throw x0.6 damage and the rival skips its next move.\", \"rarity\": \"Epic\", \"lucky\": false, \"quiz_answers\": {\"A snow day! You...\": \"ski the steepest run\", \"Your holiday drink?\": \"peppermint iced latte\", \"In a team, you're the one who...\": \"spots the mistake\", \"Pick a signature move\": \"freeze them mid-throw\", \"Your spirit animal\": \"snow owl\"}, \"has_photo_star\": false, \"has_photo_sidekick\": false, \"has_photo_place\": false}"
   },
   {
    "seq": 2,
    "kind": "step",
-   "t": 3.07,
+   "t": 2.26,
    "node": "holiday_legends_character_director",
    "who": "Jingle",
    "what": "Creative director",
-   "ms": 3025,
-   "output": "{\n \"display_name\": \"Comet Kowalski\",\n \"archetype\": \"IT help-desk hero\",\n \"traits\": [\n  \"calm\",\n  \"lightning fast\",\n  \"precise\",\n  \"resilient\",\n  \"troubleshooter\"\n ],\n \"appearance\": \"Wearing a sleek, aerodynamic bodysuit in cobalt blue and neon green, accented by a chunky, hand-knitted fair isle scarf. Comet is caught mid-action sprinting across a frozen rooftop at high speed, clutching a glowing, golden ethernet cable that crackles with static electricity.\",\n \"signature_move\": \"The Reboot Rush: sliding while instantly recalibrating the Northern Lights.\"\n}"
+   "ms": 2218,
+   "output": "{\n \"display_name\": \"Comet Kowalski\",\n \"archetype\": \"Icy Snowy Owl Sentinel\",\n \"traits\": [\n  \"Steep-slope skier\",\n  \"Peppermint enthusiast\",\n  \"Perceptive monitor\",\n  \"Strategic freezer\",\n  \"Frost-bound guardian\"\n ],\n \"appearance\": \"A majestic snowy owl wearing professional windproof goggles with silver lenses and a deep icy-blue quilted sports vest. The owl is perched atop a frosted ski pole on a crystalline mountain ridge, surrounded by a soft glowing silver aurora. Its feathers shimmer with a light frost, reflecting the icy blue light of the House of Frost.\",\n \"signature_move\": \"Deep Freeze: Projecting an icy blue pulse to stop an opponent in their tracks.\"\n}"
   },
   {
    "seq": 3,
    "kind": "step",
-   "t": 5.45,
-   "node": "holiday_legends_stats",
-   "who": "Tinsel",
-   "what": "Statistician",
-   "ms": 2378,
-   "output": "{\n \"festive_spirit\": 72,\n \"sleigh_speed\": 98,\n \"gift_wrapping\": 65,\n \"snowball_accuracy\": 89,\n \"special_ability\": \"The Reboot Rush: sliding while instantly recalibrating the Northern Lights.\"\n}"
-  },
-  {
-   "seq": 4,
-   "kind": "step",
-   "t": 5.6,
+   "t": 3.64,
    "node": "holiday_legends_lore",
    "who": "Tinsel",
    "what": "Storyteller",
-   "ms": 148,
-   "output": "{\n \"card_title\": \"The Northern Lights Reboot\",\n \"origin_story\": \"When a blizzard caused the celestial displays to flicker, Comet Kowalski sprinted across the skyline to recalibrate the atmospheric circuits. Using a golden ethernet cable, he patched the aurora borealis back into peak performance before sunrise.\",\n \"catchphrase\": \"Connecting the world, one reboot at a time.\"\n}"
+   "ms": 1373,
+   "output": "{\n \"card_title\": \"The Slope-Side Sentinel\",\n \"origin_story\": \"Comet Kowalski patrols the highest mountain ridges, ensuring the northern powder remains perfectly pristine for winter travelers. Between shifts, this owl maintains order with a crisp peppermint tea and an watchful eye on the frost.\",\n \"catchphrase\": \"Cool, calm, and captured in crystal.\"\n}"
   },
   {
-   "seq": 5,
+   "seq": 4,
    "kind": "artifact",
-   "t": 29.81,
+   "t": 16.19,
    "node": "holiday_legends_portrait",
    "filename": "portrait.jpg",
    "version": 0,
    "file": "demos/holiday_legends/portrait.jpg"
   },
   {
-   "seq": 6,
+   "seq": 5,
    "kind": "step",
-   "t": 29.81,
+   "t": 16.19,
    "node": "holiday_legends_portrait",
    "who": "Stitch",
    "what": "Image artist",
-   "ms": 24217,
+   "ms": 12549,
    "output": "{\n \"artwork\": {\n  \"filename\": \"portrait.jpg\",\n  \"version\": 0,\n  \"mime_type\": \"image/jpeg\"\n },\n \"used_portrait_upload\": false,\n \"status\": \"generated\",\n \"fallback_reason\": null\n}"
   },
   {
-   "seq": 7,
+   "seq": 6,
    "kind": "step",
-   "t": 29.83,
+   "t": 16.2,
    "node": "holiday_legends_join",
    "who": "Join",
    "what": "Waits for the parallel steps",
-   "ms": 15,
-   "output": "{\n \"holiday_legends_portrait\": {\n  \"artwork\": {\n   \"filename\": \"portrait.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  \"used_portrait_upload\": false,\n  \"status\": \"generated\",\n  \"fallback_reason\": null\n },\n \"holiday_legends_stats\": {\n  \"festive_spirit\": 72,\n  \"sleigh_speed\": 98,\n  \"gift_wrapping\": 65,\n  \"snowball_accuracy\": 89,\n  \"special_ability\": \"The Reboot Rush: sliding while instantly recalibrating the Northern Lights.\"\n },\n \"holiday_legends_lore\": {\n  \"card_title\": \"The Northern Lights Reboot\",\n  \"origin_story\": \"When a blizzard caused the celestial displays to flicker, Comet Kowalski sprinted across the skyline to recalibrate the atmospheric circuits. Using a golden ethernet cable, he patched the aurora borealis back into peak performance before sunrise.\",\n  \"catchphrase\": \"Connecting the world, one reboot at a time.\"\n }\n}"
+   "ms": 13,
+   "output": "{\n \"holiday_legends_lore\": {\n  \"card_title\": \"The Slope-Side Sentinel\",\n  \"origin_story\": \"Comet Kowalski patrols the highest mountain ridges, ensuring the northern powder remains perfectly pristine for winter travelers. Between shifts, this owl maintains order with a crisp peppermint tea and an watchful eye on the frost.\",\n  \"catchphrase\": \"Cool, calm, and captured in crystal.\"\n },\n \"holiday_legends_portrait\": {\n  \"artwork\": {\n   \"filename\": \"portrait.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  },\n  \"used_portrait_upload\": false,\n  \"status\": \"generated\",\n  \"fallback_reason\": null\n }\n}"
+  },
+  {
+   "seq": 7,
+   "kind": "message",
+   "t": 18.12,
+   "node": "holiday_legends_assemble",
+   "text": "Your Epic card Comet Kowalski, Icy Snowy Owl Sentinel (Frost House, Rating 73), is in your binder and ready to battle."
   },
   {
    "seq": 8,
-   "kind": "message",
-   "t": 32.73,
-   "node": "holiday_legends_assemble",
-   "text": "Your Epic Holiday Legends card for Comet Kowalski is ready."
-  },
-  {
-   "seq": 9,
    "kind": "artifact",
-   "t": 32.73,
+   "t": 18.12,
    "node": "holiday_legends_assemble",
    "filename": "card.png",
    "version": 0,
    "file": "demos/holiday_legends/card.jpg"
   },
   {
-   "seq": 10,
+   "seq": 9,
    "kind": "artifact",
-   "t": 32.73,
+   "t": 18.12,
    "node": "holiday_legends_assemble",
    "filename": "card-holo.gif",
    "version": 0,
    "file": "demos/holiday_legends/card-holo.gif"
   },
   {
+   "seq": 10,
+   "kind": "artifact",
+   "t": 18.12,
+   "node": "holiday_legends_assemble",
+   "filename": "card-reveal.gif",
+   "version": 0,
+   "file": "demos/holiday_legends/card-reveal.gif"
+  },
+  {
    "seq": 11,
    "kind": "step",
-   "t": 32.73,
+   "t": 18.12,
    "node": "holiday_legends_assemble",
    "who": "Bow",
    "what": "Assembly",
-   "ms": 2901,
-   "output": "{\n \"creation_id\": \"63553d7c-777d-41bc-8ecf-6d2c5612c4f5\",\n \"challenge_id\": \"holiday_legends\",\n \"title\": \"Comet Kowalski\",\n \"description\": \"When a blizzard caused the celestial displays to flicker, Comet Kowalski sprinted across the skyline to recalibrate the atmospheric circuits. Using a golden ethernet cable, he patched the aurora borealis back into peak performance before sunrise.\",\n \"artwork\": {\n  \"filename\": \"card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"card-holo.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"portrait.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+   "ms": 1922,
+   "output": "{\n \"creation_id\": \"331fa1c4-6f05-4e95-accc-8e628b533c3f\",\n \"challenge_id\": \"holiday_legends\",\n \"title\": \"Comet Kowalski\",\n \"description\": \"Comet Kowalski patrols the highest mountain ridges, ensuring the northern powder remains perfectly pristine for winter travelers. Between shifts, this owl maintains order with a crisp peppermint tea and an watchful eye on the frost.\",\n \"artwork\": {\n  \"filename\": \"card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"card-holo.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"portrait.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
   },
   {
    "seq": 12,
    "kind": "result",
-   "t": 32.73,
+   "t": 18.12,
    "result": {
-    "creation_id": "63553d7c-777d-41bc-8ecf-6d2c5612c4f5",
+    "creation_id": "331fa1c4-6f05-4e95-accc-8e628b533c3f",
     "challenge_id": "holiday_legends",
     "title": "Comet Kowalski",
-    "description": "When a blizzard caused the celestial displays to flicker, Comet Kowalski sprinted across the skyline to recalibrate the atmospheric circuits. Using a golden ethernet cable, he patched the aurora borealis back into peak performance before sunrise.",
+    "description": "Comet Kowalski patrols the highest mountain ridges, ensuring the northern powder remains perfectly pristine for winter travelers. Between shifts, this owl maintains order with a crisp peppermint tea and an watchful eye on the frost.",
     "artwork": {
      "filename": "card.png",
      "version": 0,
@@ -166,7 +163,7 @@
   {
    "seq": 13,
    "kind": "done",
-   "t": 32.74,
+   "t": 18.14,
    "spend": {
     "images": 1,
     "models": [

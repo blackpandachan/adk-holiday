@@ -1,7 +1,7 @@
 {
- "id": "8c1bc631-e294-4f52-add6-6cd9300bcd28",
+ "id": "7b4a3e1e-efae-4a29-9b5f-431af545bd4e",
  "workflow": "action_figure",
- "session_id": "8c1bc631-e294-4f52-add6-6cd9300bcd28",
+ "session_id": "7b4a3e1e-efae-4a29-9b5f-431af545bd4e",
  "form": {
   "figure_name": "Biscuit Blitz",
   "job": "IT help desk",
@@ -25,77 +25,77 @@
    "star"
   ]
  },
- "started": 1796250015.0999305,
+ "started": 1796329709.3999836,
  "status": "done",
  "events": [
   {
    "seq": 0,
    "kind": "message",
-   "t": 0.04,
+   "t": 0.05,
    "node": "intake",
    "text": "Sculpting 'Biscuit Blitz' in a collector box, superhero landing pose, classic plastic finish, modelled on your photo. Making 1 image (about 3 cents)."
   },
   {
    "seq": 1,
    "kind": "artifact",
-   "t": 0.04,
+   "t": 0.05,
    "node": "intake",
    "filename": "your-star.jpg",
    "version": 0,
-   "url": "/api/runs/8c1bc631-e294-4f52-add6-6cd9300bcd28/files/your-star.jpg?version=0",
-   "file": "/out/action_figure/8c1bc631/your-star-v0.jpg"
+   "url": "/api/runs/7b4a3e1e-efae-4a29-9b5f-431af545bd4e/files/your-star.jpg?version=0",
+   "file": "/out/action_figure/7b4a3e1e/your-star-v0.jpg"
   },
   {
    "seq": 2,
    "kind": "step",
-   "t": 0.05,
+   "t": 0.06,
    "node": "intake",
    "who": "Workshop desk",
    "what": "Reads your order and rolls any surprises",
-   "ms": 47,
+   "ms": 55,
    "output": "{\"figure_name\": \"Biscuit Blitz\", \"job\": \"IT help desk\", \"accessories\": [\"tiny headset\", \"chew-toy keyboard\", \"golden bone trophy\"], \"flair\": \"red knitted scarf, light-up reindeer antlers, tiny gold high-top sneakers\", \"pose\": \"superhero landing\", \"finish\": \"classic plastic\", \"slogan\": \"Have you tried a belly rub?\", \"box_colours\": [\"signal red\", \"mint\", \"gold\"], \"packaging\": \"collector box\", \"season\": \"christmas\", \"description\": \"\", \"has_photo_star\": true, \"has_photo_accessory\": false, \"has_photo_accessory_2\": false, \"has_photo_sidekick\": false, \"pose_detail\": \"a superhero landing: one knee down, fist on the floor, cape or scarf flaring\", \"season_detail\": \"Christmas: evergreen trees, twinkling lights, wrapped gifts\"}"
   },
   {
    "seq": 3,
    "kind": "step",
-   "t": 1.13,
+   "t": 2.18,
    "node": "action_figure_box_copywriter",
    "who": "Tinsel",
    "what": "Copywriter",
-   "ms": 1084,
-   "output": "{\n \"series\": \"Holiday Heroes Series 1\",\n \"slogan\": \"Have you tried a belly rub?\",\n \"blurb\": \"Biscuit Blitz instantly restores crashed festive cheer with a single boop of the keyboard. This technical wizard resolves holiday sync issues before your cocoa even cools.\"\n}"
+   "ms": 2120,
+   "output": "{\n \"series\": \"Holiday Heroes Series 1\",\n \"slogan\": \"Have you tried a belly rub?\",\n \"blurb\": \"This digital whiz clears your tech support backlog with lightning speed. One click of the keyboard restores your festive cheer instantly.\"\n}"
   },
   {
    "seq": 4,
    "kind": "step",
-   "t": 1.62,
+   "t": 2.45,
    "node": "action_figure_figure_designer",
    "who": "Jingle",
    "what": "Toy designer",
-   "ms": 488,
-   "output": "{\n \"figure\": \"The figure wears a sporty winter kit in deep red with light-up reindeer antlers and a matching red knitted scarf. It is accented by tiny gold high-top sneakers, captured in a dynamic superhero landing pose with one knee down and a fist touching the floor as the scarf flares behind.\",\n \"accessories\": [\n  \"tiny headset\",\n  \"chew-toy keyboard\",\n  \"golden bone trophy\"\n ],\n \"box_colours\": [\n  \"signal red\",\n  \"mint\",\n  \"gold\"\n ]\n}"
+   "ms": 274,
+   "output": "{\n \"figure\": \"The figure wears a sleek, athletic tracksuit in festive tones, complemented by a long, trailing red knitted scarf and light-up reindeer antlers. It sports shimmering gold high-top sneakers and is captured in a dynamic superhero landing pose, with one knee touching the ground, one fist planted firmly on the floor, and the scarf flaring dramatically around the shoulders.\",\n \"accessories\": [\n  \"tiny headset\",\n  \"chew-toy keyboard\",\n  \"golden bone trophy\"\n ],\n \"box_colours\": [\n  \"signal red\",\n  \"mint\",\n  \"gold\"\n ]\n}"
   },
   {
    "seq": 5,
    "kind": "step",
-   "t": 1.64,
+   "t": 2.47,
    "node": "action_figure_join",
    "who": "Join",
    "what": "Waits for the parallel steps",
    "ms": 21,
-   "output": "{\n \"action_figure_figure_designer\": {\n  \"figure\": \"The figure wears a sporty winter kit in deep red with light-up reindeer antlers and a matching red knitted scarf. It is accented by tiny gold high-top sneakers, captured in a dynamic superhero landing pose with one knee down and a fist touching the floor as the scarf flares behind.\",\n  \"accessories\": [\n   \"tiny headset\",\n   \"chew-toy keyboard\",\n   \"golden bone trophy\"\n  ],\n  \"box_colours\": [\n   \"signal red\",\n   \"mint\",\n   \"gold\"\n  ]\n },\n \"action_figure_box_copywriter\": {\n  \"series\": \"Holiday Heroes Series 1\",\n  \"slogan\": \"Have you tried a belly rub?\",\n  \"blurb\": \"Biscuit Blitz instantly restores crashed festive cheer with a single boop of the keyboard. This technical wizard resolves holiday sync issues before your cocoa even cools.\"\n }\n}"
+   "output": "{\n \"action_figure_box_copywriter\": {\n  \"series\": \"Holiday Heroes Series 1\",\n  \"slogan\": \"Have you tried a belly rub?\",\n  \"blurb\": \"This digital whiz clears your tech support backlog with lightning speed. One click of the keyboard restores your festive cheer instantly.\"\n },\n \"action_figure_figure_designer\": {\n  \"figure\": \"The figure wears a sleek, athletic tracksuit in festive tones, complemented by a long, trailing red knitted scarf and light-up reindeer antlers. It sports shimmering gold high-top sneakers and is captured in a dynamic superhero landing pose, with one knee touching the ground, one fist planted firmly on the floor, and the scarf flaring dramatically around the shoulders.\",\n  \"accessories\": [\n   \"tiny headset\",\n   \"chew-toy keyboard\",\n   \"golden bone trophy\"\n  ],\n  \"box_colours\": [\n   \"signal red\",\n   \"mint\",\n   \"gold\"\n  ]\n }\n}"
   },
   {
    "seq": 6,
    "kind": "message",
-   "t": 30.31,
+   "t": 18.91,
    "node": "action_figure_make",
    "text": "'Biscuit Blitz' is boxed and ready for the shelf."
   },
   {
    "seq": 7,
    "kind": "artifact",
-   "t": 30.31,
+   "t": 18.91,
    "node": "action_figure_make",
    "filename": "figure.jpg",
    "version": 0,
@@ -104,7 +104,7 @@
   {
    "seq": 8,
    "kind": "artifact",
-   "t": 30.31,
+   "t": 18.91,
    "node": "action_figure_make",
    "filename": "figure-card.png",
    "version": 0,
@@ -113,7 +113,7 @@
   {
    "seq": 9,
    "kind": "artifact",
-   "t": 30.31,
+   "t": 18.91,
    "node": "action_figure_make",
    "filename": "unboxing.gif",
    "version": 0,
@@ -122,22 +122,22 @@
   {
    "seq": 10,
    "kind": "step",
-   "t": 30.32,
+   "t": 18.92,
    "node": "action_figure_make",
    "who": "Stitch",
    "what": "Image artist",
-   "ms": 28674,
-   "output": "{\n \"creation_id\": \"8c1bc631-e294-4f52-add6-6cd9300bcd28\",\n \"challenge_id\": \"action_figure\",\n \"title\": \"Biscuit Blitz\",\n \"description\": \"Have you tried a belly rub? Biscuit Blitz instantly restores crashed festive cheer with a single boop of the keyboard. This technical wizard resolves holiday sync issues before your cocoa even cools. Accessories: tiny headset, chew-toy keyboard, golden bone trophy.\",\n \"artwork\": {\n  \"filename\": \"figure-card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"unboxing.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"figure.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
+   "ms": 16443,
+   "output": "{\n \"creation_id\": \"7b4a3e1e-efae-4a29-9b5f-431af545bd4e\",\n \"challenge_id\": \"action_figure\",\n \"title\": \"Biscuit Blitz\",\n \"description\": \"Have you tried a belly rub? This digital whiz clears your tech support backlog with lightning speed. One click of the keyboard restores your festive cheer instantly. Accessories: tiny headset, chew-toy keyboard, golden bone trophy.\",\n \"artwork\": {\n  \"filename\": \"figure-card.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"unboxing.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"figure.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
   },
   {
    "seq": 11,
    "kind": "result",
-   "t": 30.32,
+   "t": 18.92,
    "result": {
-    "creation_id": "8c1bc631-e294-4f52-add6-6cd9300bcd28",
+    "creation_id": "7b4a3e1e-efae-4a29-9b5f-431af545bd4e",
     "challenge_id": "action_figure",
     "title": "Biscuit Blitz",
-    "description": "Have you tried a belly rub? Biscuit Blitz instantly restores crashed festive cheer with a single boop of the keyboard. This technical wizard resolves holiday sync issues before your cocoa even cools. Accessories: tiny headset, chew-toy keyboard, golden bone trophy.",
+    "description": "Have you tried a belly rub? This digital whiz clears your tech support backlog with lightning speed. One click of the keyboard restores your festive cheer instantly. Accessories: tiny headset, chew-toy keyboard, golden bone trophy.",
     "artwork": {
      "filename": "figure-card.png",
      "version": 0,
@@ -168,7 +168,7 @@
   {
    "seq": 12,
    "kind": "done",
-   "t": 30.33,
+   "t": 18.93,
    "spend": {
     "images": 1,
     "models": [

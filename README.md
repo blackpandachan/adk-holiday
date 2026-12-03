@@ -10,17 +10,19 @@ recorded demo you can replay for free.
 
 ![The workshop](docs/gallery/ui/01-workshop.jpg)
 
-| Holiday Trading Cards | Holiday Action Figure | Office Holiday Comic |
+| Make Your Own Card | Holiday Action Figure | Office Holiday Comic |
 |---|---|---|
 | ![Trading card](holiday_workshop/web/static/demos/holiday_legends/card.jpg) | ![Action figure](holiday_workshop/web/static/demos/action_figure/figure-card.jpg) | ![Comic](holiday_workshop/web/static/demos/holiday_comic/comic-page.jpg) |
 | **North Pole Design Studio** | **Ugly Sweater Championship** | **Snow Globe Maker** |
 | ![Design Studio poster](holiday_workshop/web/static/demos/sneaker_lab/poster.jpg) | ![Ugly sweater](holiday_workshop/web/static/demos/ugly_sweater/card.jpg) | ![Snow globe](holiday_workshop/web/static/demos/snow_globe/card.jpg) |
+| **Santa's Gift Check** | **The PUMA Multiverse** | **Elf Photo Booth** |
+| ![Gift Check certificate](holiday_workshop/web/static/demos/nice_list/certificate.jpg) | ![Multiverse](holiday_workshop/web/static/demos/multiverse/card.jpg) | ![Photo Booth](holiday_workshop/web/static/demos/photo_booth/before-after-1.jpg) |
 
-| 360 spin (one image, sliced) | Comic, panel by panel | Unboxing |
-|---|---|---|
-| ![Spin](holiday_workshop/web/static/demos/sneaker_lab/spin.gif) | ![Panels](holiday_workshop/web/static/demos/holiday_comic/panels.gif) | ![Unboxing](holiday_workshop/web/static/demos/action_figure/unboxing.gif) |
+| 360 spin (one image, sliced) | Comic, panel by panel | Unboxing | Nice-o-Meter |
+|---|---|---|---|
+| ![Spin](holiday_workshop/web/static/demos/sneaker_lab/spin.gif) | ![Panels](holiday_workshop/web/static/demos/holiday_comic/panels.gif) | ![Unboxing](holiday_workshop/web/static/demos/action_figure/unboxing.gif) | ![Nice-o-Meter](holiday_workshop/web/static/demos/nice_list/nice-o-meter.gif) |
 
-These are the recorded demos: one real run of each workflow on Nano Banana 2.1, made by
+These are the recorded demos: one real run of each workflow on Nano Banana 2.1 (refreshed 2026-12-03), made by
 `scripts/record_demos.py`. The full tour, screen by screen, is in
 [docs/gallery](docs/gallery/README.md); the house look is in [docs/art-direction.md](docs/art-direction.md).
 
@@ -152,7 +154,7 @@ watch the graph run.
 |---|---|
 | ![Run in progress](docs/gallery/ui/04-run-in-progress.jpg) | ![Behind the AI](docs/gallery/ui/06-behind-the-ai.jpg) |
 | **The live agent graph**: each workflow's real ADK graph (read from `Workflow.graph`); nodes light up as they finish, and the timeline names each elf and its time | **Behind the AI**: the ADK pattern, every step, the structured output of each node and what the run spent |
-| ![Presenter tour](docs/gallery/ui/22-presenter-tour.jpg) | ![Help and FAQ](docs/gallery/ui/21-help-and-faq.jpg) |
+| ![Presenter tour](docs/gallery/ui/23-presenter-tour.jpg) | ![Help and FAQ](docs/gallery/ui/22-help-and-faq.jpg) |
 | **Presenter tour**: every recorded demo back to back with the graph lighting up, made for showing the kit to a room | **Help & FAQ**: a ? tip on every form field, every pane explained, the elves, costs and common questions |
 
 - **Workshop**: one card per workflow with its pattern and cost, a **Make it** button and a
