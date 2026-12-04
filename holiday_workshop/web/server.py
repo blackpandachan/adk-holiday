@@ -34,6 +34,7 @@ from ..review import catalog, catalog_image
 from ..services import get_services
 from ..settings import IMAGE_PRICE_USD
 from ..workflows.registry import WORKFLOWS, builder, public_registry
+from .adk_dev_ui import DevUi, adk_web_command, artifact_dir, dev_ui_url, session_db_path, sqlite_url
 from .cards_api import CARD_ROLES, router as cards_router
 
 log = logging.getLogger(__name__)
@@ -43,21 +44,8 @@ DEMOS = STATIC / "demos"
 
 
 def session_db_url() -> str:
-    return f"sqlite+aiosqlite:///{output_root() / 'adk_sessions.db'}"
+    return sqlite_url(session_db_path())
 
-
-def artifact_dir() -> Path:
-    return output_root() / ".adk_artifacts"
-
-
-# Where `adk web` serves its dev UI by default; ?app=&session=&userId= opens one session.
-ADK_DEV_UI = "http://127.0.0.1:8000/dev-ui/"
-
-
-def adk_web_command() -> str:
-    """Open the same sessions (events, state, graph, artifacts) in ADK's own dev UI."""
-    return (f'uv run adk web --session_service_uri "{session_db_url()}" '
-            f'--artifact_service_uri "file://{artifact_dir()}" agents')
 
 # Friendly elf names for node roles (matched on the node-name suffix).
 ROLES = [
@@ -360,10 +348,11 @@ def list_demos() -> dict:
         return {}
 
 
-def create_app(model_for=None, persist: bool | None = None) -> FastAPI:
+def create_app(model_for=None, persist: bool | None = None, adk_port: int | None = None) -> FastAPI:
     app = FastAPI(title="PUMA North Pole Workshop")
     shop = Workshop(model_for, persist=(model_for is None) if persist is None else persist)
     app.state.shop = shop
+    dev_ui = app.state.dev_ui = DevUi(adk_port)  # after Workshop: configure_auth loads .env
 
     @app.get("/api/info")
     async def info():
@@ -372,7 +361,17 @@ def create_app(model_for=None, persist: bool | None = None) -> FastAPI:
                 "fake_images": type(shop.services.images).__name__ == "FakeImageProvider",
                 "budget": shop.services.ledger.budget(), "cap_usd": s.event_budget_usd,
                 "output_dir": str(output_root()), "demos": list_demos(),
-                "adk_web": adk_web_command(), "adk_dev_ui": ADK_DEV_UI}
+                "adk_web": adk_web_command(dev_ui.port), "adk_dev_ui": dev_ui_url(dev_ui.port)}
+
+    @app.get("/api/adk-web")
+    async def adk_web_status(app_name: str | None = None, session: str | None = None):
+        """Is ADK's dev UI up on its port, and does it read this workshop's session store?"""
+        return await asyncio.to_thread(dev_ui.status, app_name, session)
+
+    @app.post("/api/adk-web/start")
+    async def adk_web_start():
+        """Start `adk web` with the workshop's stores (local use only, like the rest of the app)."""
+        return await asyncio.to_thread(dev_ui.start)
 
     @app.get("/api/catalog/{product_id}/image")
     async def catalog_packshot(product_id: str):
@@ -524,14 +523,28 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="PUMA North Pole Workshop (local web app)")
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--adk-port", type=int, default=None,
+                    help="port for ADK's dev UI (adk web); default FESTIVE_ADK_WEB_PORT or 8000")
+    ap.add_argument("--with-adk-web", action="store_true",
+                    help="also start ADK's dev UI on --adk-port, opening the same sessions")
     args = ap.parse_args()
     status = configure_auth()
     print(f"Credentials: {status.detail}")
     url = f"http://127.0.0.1:{args.port}"
     print(f"Workshop open at {url}  (Ctrl+C to stop)")
+    app = create_app(adk_port=args.adk_port)
+    if args.with_adk_web:
+        st = app.state.dev_ui.start()
+        print(f"ADK dev UI at {st['url']}" if st["running"]
+              else f"ADK dev UI did not start; see {app.state.dev_ui.log_path}")
+    else:
+        print(f"ADK dev UI (optional): {adk_web_command(app.state.dev_ui.port)}")
     if not args.no_browser:
         webbrowser.open(url)
-    uvicorn.run(create_app(), host="127.0.0.1", port=args.port, log_level="warning")
+    try:
+        uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
+    finally:
+        app.state.dev_ui.stop()
 
 
 if __name__ == "__main__":

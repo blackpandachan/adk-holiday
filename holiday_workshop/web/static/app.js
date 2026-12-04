@@ -36,7 +36,7 @@ function showTab(name, push = true) {
   $$(".tab").forEach(t => (t.hidden = t.id !== `tab-${name}`));
   $("#run").hidden = true;
   if (name === "gallery") loadGallery();
-  if (name === "runs") loadRuns();
+  if (name === "runs") { loadRuns(); if (INFO) refreshAdkBox(); }
   if (push) setHash(name);
   window.scrollTo({ top: 0 });
 }
@@ -79,6 +79,8 @@ async function boot() {
     catch { $("#copy-adk").textContent = "Select and copy"; }
     setTimeout(() => ($("#copy-adk").textContent = "Copy"), 1600);
   });
+  $("#start-adk").addEventListener("click", async () => { await startDevUi(); refreshAdkBox(); });
+  refreshAdkBox();
   const firstDemo = INFO.workflows.find(w => demoFor(w.id));
   $("#hero-demo").hidden = !firstDemo;
   $("#hero-demo").addEventListener("click", () => playDemo(pickHeroDemo()));
@@ -421,12 +423,68 @@ function decisionBars(out) {
 function showAdkHint() {
   const hint = $("#adk-hint");
   hint.hidden = false;
-  hint.replaceChildren("This run is a real ADK session. Start the ADK dev UI with ",
-    h("code", {}, INFO.adk_web), ", then ", h("a", { href: devUiUrl(current.wf.id, current.runId), target: "_blank", rel: "noopener" }, "open this session in it ↗"),
-    " for every event, the state and the graph.");
+  hint.replaceChildren("This run is a real ADK session. ",
+    devUiLink(current.wf.id, current.runId, "Open it in the ADK dev UI ↗"),
+    " for every event, the state and the graph (the workshop starts the dev UI for you if it is not running).");
 }
 
 const devUiUrl = (app, session) => `${INFO.adk_dev_ui}?app=${encodeURIComponent(app)}&session=${encodeURIComponent(session)}&userId=user`;
+
+// ADK's dev UI (`adk web`) runs on its own port. Check it is up and reads the workshop's sessions,
+// start it if not, then open the session.
+const devUiLink = (app, session, text) =>
+  h("a", { href: devUiUrl(app, session), target: "_blank", onclick: e => { e.preventDefault(); openInDevUi(app, session); } }, text);
+
+async function adkStatus(app, session) {
+  const q = app && session ? `?app_name=${encodeURIComponent(app)}&session=${encodeURIComponent(session)}` : "";
+  return (await fetch(`api/adk-web${q}`)).json();
+}
+
+async function startDevUi() {
+  const b = $("#start-adk");
+  b.disabled = true; b.textContent = "Starting… (about 10 seconds)";
+  try { return await (await fetch("api/adk-web/start", { method: "POST" })).json(); }
+  finally { b.disabled = false; b.textContent = "Start ADK dev UI"; }
+}
+
+async function refreshAdkBox() {
+  const st = await adkStatus();
+  const state = $("#adk-state");
+  state.className = `adk-state ${st.running ? "ok" : "warn"}`;
+  state.textContent = st.running ? `● ADK dev UI is running on port ${st.port}` : `● ADK dev UI is not running (port ${st.port})`;
+  $("#start-adk").hidden = st.running;
+  $("#open-adk").hidden = !st.running;
+  $("#open-adk").href = st.url;
+  return st;
+}
+
+function devUiTrouble(st) {
+  if (st.running && st.has_session === false)
+    return `Something on port ${st.port} is an adk web without the workshop's sessions (a plain "adk web agents" keeps its own). Stop it, then use "Start ADK dev UI" in Runs & traces, or run:\n\n${st.command}`;
+  return `The ADK dev UI did not start on port ${st.port}.${st.log_tail ? `\n\n${st.log_tail}` : ""}\n\nRun it yourself from the repo folder:\n\n${st.command}`;
+}
+
+async function openInDevUi(app, session) {
+  const w = window.open("", "_blank");  // open now, while the click still counts, then point it at the dev UI
+  if (w) w.document.body.textContent = "Opening ADK's dev UI…";
+  let st = await adkStatus(app, session);
+  if (!st.running) {
+    if (w) w.document.body.textContent = "Starting ADK's dev UI (about 10 seconds)…";
+    await startDevUi();
+    st = await adkStatus(app, session);
+    refreshAdkBox();
+  }
+  if (st.running && st.has_session !== false) {
+    if (w) { w.opener = null; w.location.href = devUiUrl(app, session); } else window.open(devUiUrl(app, session), "_blank");
+    return;
+  }
+  if (w) w.close();
+  showTab("runs");
+  refreshAdkBox();
+  const box = $("#adk-trouble");
+  box.hidden = false;
+  box.textContent = devUiTrouble(st);
+}
 
 function showAsk(ev) {
   const box = $("#ask");
@@ -516,7 +574,7 @@ async function openSaved(wf, sid, push = true) {
   const when = data.started ? new Date(data.started * 1000).toLocaleString() : "";
   await replay(data, { push: push ? `run/${wf}/${sid}` : null, instant: true,
     banner: [h("b", {}, "Saved run. "), `Made ${when}. `, "Open ", h("b", {}, "Behind the AI"), " for each agent's output, ",
-      h("a", { href: devUiUrl(wf, sid), target: "_blank", rel: "noopener", title: "Needs adk web running: see Runs & traces for the command" }, "open it in the ADK dev UI ↗"),
+      devUiLink(wf, sid, "open it in the ADK dev UI ↗"),
       ", or press ", h("b", {}, "Make it"), " to go again with the same settings."] });
 }
 
