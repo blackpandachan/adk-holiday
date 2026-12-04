@@ -64,7 +64,6 @@ ROLES = [
     *CARD_ROLES,
     ("intake", "Workshop desk", "Reads your order and rolls any surprises"),
     ("gift_check", "Santa", "Nice list and gift check (Decisions API)"),
-    ("_swap", "Elf", "Swaps the gift"),
     ("storyteller", "Tinsel", "Storyteller"),
     ("illustrator", "Stitch", "Story illustrator"),
     ("look_director", "Jingle", "Look director"),

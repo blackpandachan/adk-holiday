@@ -391,9 +391,9 @@ function addEvent(ev) {
   if (TOUR.on && current.replay) (ev.kind === "result" ? $("#result") : tl.lastElementChild)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-// Gemini Decisions API answers (nice_list, Santa's Gift Check): every judgment with its calibrated probabilities.
-const DECISION_LABELS = { nice: "Deeds on balance kind?", picture_fits: "Picture shows the story?",
-  elf_pick: "The elves' gift fits?", best_gift: "Best gift on the shelf" };
+// Gemini Decisions API answers (nice_list, Santa's Gift Check): every judgment with its calibrated
+// probabilities. The node's output names each question (out.questions) in the order it was asked.
+const DECISION_LABELS = {};
 // Below this confidence an answer is shown as a close call (yes/no: 65%, others: 50%).
 const closeCall = a => a.confidence < (a.type === "noul" ? 0.65 : 0.5);
 function decisionBars(out) {
@@ -402,12 +402,13 @@ function decisionBars(out) {
   const label = k => (out.labels || {})[k] || k.replaceAll("_", " ");
   const bar = (name, p, top) => h("div", { class: `dbar${top ? " dtop" : ""}` }, h("span", { class: "dname" }, name),
     h("span", { class: "dtrack" }, h("span", { class: "dfill", style: `width:${Math.max(2, p * 100)}%` })), h("span", { class: "dpct" }, pct(p)));
-  const order = Object.keys(DECISION_LABELS);
+  const qnames = out.questions || DECISION_LABELS;
+  const order = Object.keys(qnames);
   const rows = Object.entries(d.answers || {}).sort(([a], [b]) => order.indexOf(a) - order.indexOf(b)).map(([k, a]) => {
     const probs = a.type === "noul" ? [["yes", a.p_yes], ["no", 1 - a.p_yes]] : Object.entries(a.probabilities || {}).slice(0, 3);
     const answer = a.type === "noul" ? (a.p_yes >= 0.5 ? "yes" : "no") : a.type === "choice" ? label(a.choice) : a.level;
     const from = (out.about || {})[k];
-    return h("div", { class: "drow" }, h("div", { class: "dq" }, h("b", {}, DECISION_LABELS[k] || k), h("span", { class: "dtype" }, a.type),
+    return h("div", { class: "drow" }, h("div", { class: "dq" }, h("b", {}, qnames[k] || k), h("span", { class: "dtype" }, a.type),
       from ? h("span", { class: "dfrom" }, `judged from ${from}`) : "",
       h("span", { class: "dans" }, answer, closeCall(a) ? h("small", { class: "dclose" }, " close call") : "")),
       probs.map(([n, p], i) => bar(label(n), p, a.type === "noul" ? (n === "yes") === (a.p_yes >= 0.5) : i === 0)));

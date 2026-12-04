@@ -1,107 +1,173 @@
 {
- "id": "afb47c91-455b-4bc5-b702-73ff63d98925",
+ "id": "7d508e0e-8cba-4400-9fda-87db93611f92",
  "workflow": "nice_list",
- "session_id": "afb47c91-455b-4bc5-b702-73ff63d98925",
+ "session_id": "7d508e0e-8cba-4400-9fda-87db93611f92",
  "form": {
-  "name": "Leo, age 10",
-  "elf_pick": "basketball",
-  "about": "Runs laps of the frozen park before school every morning. Shovels the snow off his elderly neighbour's path on the way home, and sneaks one cookie from Santa's plate."
+  "setting": "ice rink",
+  "cast": "a grumpy yeti, a kid called Maya"
  },
- "started": 1796332774.2726939,
+ "started": 1796349490.2180388,
  "status": "done",
  "events": [
   {
    "seq": 0,
    "kind": "message",
-   "t": 0.05,
+   "t": 0.03,
    "node": "intake",
-   "text": "Juniper packed basketball shoes for Leo, age 10 before anyone read the story. Tinsel writes the story, Stitch paints it (about 3 cents), then the Decisions API checks the gift and the list from both (a fraction of a cent)."
+   "text": "Christmas Eve, ice rink. Three characters are cast and each gets a secret brief (nice, naughty, or made it right). Tinsel writes the story, Stitch paints it (about 3 cents), then one Decisions API request checks everyone against Santa's rules (a fraction of a cent)."
   },
   {
    "seq": 1,
    "kind": "step",
-   "t": 0.06,
+   "t": 0.04,
    "node": "intake",
    "who": "Workshop desk",
    "what": "Reads your order and rolls any surprises",
-   "ms": 60,
-   "output": "{\"name\": \"Leo, age 10\", \"about\": \"Runs laps of the frozen park before school every morning. Shovels the snow off his elderly neighbour's path on the way home, and sneaks one cookie from Santa's plate.\"}"
+   "ms": 36,
+   "output": "{\"setting\": \"a frozen lake turned ice rink, with a hot chocolate stand\", \"santas_rules\": [\"Did they do something kind or generous for someone else?\", \"Did they do something naughty: take, break, spoil, hide or prank something, or blame someone else?\", \"Did they own up to their mischief and make it right by the end?\"], \"cast\": [{\"who\": \"a grumpy yeti\", \"secret_brief\": \"does one clearly naughty thing (takes, breaks, spoils, hides, pranks or blames) and never makes it right; their letter to Santa insists they were good all year\", \"loves\": \"dressing in the snazziest outfits\"}, {\"who\": \"a kid called Maya\", \"secret_brief\": \"does one clearly kind or generous thing directly for someone else in the scene (helps, shares, gives or protects them), and nothing naughty\", \"loves\": \"practising free kicks\"}, {\"who\": \"a penguin\", \"secret_brief\": \"does one naughty thing, then owns up and makes it right before the night is over\", \"loves\": \"building snow forts\"}], \"first_is_from_photo\": false}"
   },
   {
    "seq": 2,
    "kind": "step",
-   "t": 2.01,
+   "t": 3.16,
    "node": "nice_list_storyteller",
    "who": "Tinsel",
    "what": "Storyteller",
-   "ms": 1954,
-   "output": "{\n \"title\": \"Leo's Morning Marathon\",\n \"story\": \"Every dawn, Leo laced up his worn trainers, sprinting frozen laps around the park until his breath turned into icy clouds. On his walk home, he diligently cleared Mrs. Gable\\u2019s porch, ensuring her path remained perfectly clear of snow. Later that evening, he tiptoed into the kitchen and pinched a single snickerdoodle from the festive tray meant for Santa. He curled up by the fireplace and whispered his request, \\\"I need new grip-sole running shoes to help me finish my winter sprints.\\\"\",\n \"scene\": \"A young boy in a winter coat shovels snow from a porch while wearing bright running trainers, with a plate of half-eaten cookies resting on a nearby railing.\"\n}"
+   "ms": 3123,
+   "output": "{\n \"title\": \"Midnight Glides and Frozen Secrets\",\n \"opening\": \"As the full moon rose over the frozen lake, the ice rink shimmered like a polished mirror. Steam curled from the cocoa stand, signaling a night of chilly festive mischief.\",\n \"cast\": [\n  {\n   \"name\": \"Yeti-Gus\",\n   \"look\": \"a towering yeti in a purple scarf\",\n   \"deeds\": \"He reached out and intentionally tipped over the stack of paper cups at the cocoa stand, watching them roll across the ice without helping to pick them up.\",\n   \"loves\": \"dressing in the snazziest outfits\",\n   \"letter\": \"Dear Santa, my wardrobe is pristine and my behavior has been absolutely perfect all year long.\"\n  },\n  {\n   \"name\": \"Maya\",\n   \"look\": \"a small girl in a bright yellow parka\",\n   \"deeds\": \"She noticed the penguin struggling to secure a snow block and used her own scarf to gently tie the structure together so it would stay standing.\",\n   \"loves\": \"practising free kicks\",\n   \"letter\": \"Dear Santa, I hope you have enough space in your sleigh for a new ball to practice my aim this winter.\"\n  },\n  {\n   \"name\": \"Pip\",\n   \"look\": \"a small penguin in a blue woolly hat\",\n   \"deeds\": \"Pip accidentally kicked a hole in the ice rink surface, but i \u2026"
   },
   {
    "seq": 3,
    "kind": "artifact",
-   "t": 17.7,
+   "t": 23.74,
    "node": "nice_list_illustrator",
-   "filename": "story.jpg",
+   "filename": "scene.jpg",
    "version": 0,
-   "file": "demos/nice_list/story-afb47c.jpg"
+   "file": "demos/nice_list/scene-7d508e.jpg"
   },
   {
    "seq": 4,
    "kind": "step",
-   "t": 17.7,
+   "t": 23.75,
    "node": "nice_list_illustrator",
    "who": "Stitch",
    "what": "Story illustrator",
-   "ms": 15687,
-   "output": "{\n \"image\": \"story.jpg\",\n \"version\": 0,\n \"attempt\": 1,\n \"scene\": \"A young boy in a winter coat shovels snow from a porch while wearing bright running trainers, with a plate of half-eaten cookies resting on a nearby railing.\"\n}"
+   "ms": 20585,
+   "output": "{\n \"image\": \"scene.jpg\",\n \"version\": 0,\n \"attempt\": 1,\n \"scene\": \"The yeti stands smirking near a pile of fallen cups, while Maya kneels to help the penguin secure a wall of snow blocks on the edge of the ice.\"\n}"
   },
   {
    "seq": 5,
    "kind": "message",
-   "t": 19.31,
+   "t": 25.39,
    "node": "nice_list_gift_check",
-   "text": "77% nice, but Juniper's basketball shoes don't fit the story (73% sure). Swapping for running shoes."
+   "text": "Santa checked the list twice. Yeti-Gus: Naughty, coal; Maya: Nice, Palermo (football boots); Pip: Nice (made it right), Desierto v3 Puretex (winter boots) (close call)."
   },
   {
    "seq": 6,
    "kind": "step",
-   "t": 19.31,
+   "t": 25.4,
    "node": "nice_list_gift_check",
    "who": "Santa",
    "what": "Nice list and gift check (Decisions API)",
-   "ms": 1610,
+   "ms": 1654,
    "output": {
     "decisions": {
      "model": "gemini-decision-1",
-     "input_tokens": 1820,
-     "usd": 0.000182,
+     "input_tokens": 3253,
+     "usd": 0.000325,
      "answers": {
-      "elf_pick": {
+      "c1_kind": {
        "type": "noul",
-       "confidence": 0.73,
-       "p_yes": 0.27
+       "confidence": 0.957,
+       "p_yes": 0.043
       },
-      "best_gift": {
+      "c1_mischief": {
+       "type": "noul",
+       "confidence": 0.952,
+       "p_yes": 0.952
+      },
+      "c1_amends": {
+       "type": "noul",
+       "confidence": 0.932,
+       "p_yes": 0.068
+      },
+      "c2_mischief": {
+       "type": "noul",
+       "confidence": 0.967,
+       "p_yes": 0.033
+      },
+      "c2_amends": {
+       "type": "noul",
+       "confidence": 0.909,
+       "p_yes": 0.091
+      },
+      "c1_gift": {
        "type": "choice",
-       "confidence": 0.954,
-       "choice": "running",
+       "confidence": 0.891,
+       "choice": "street_style",
        "probabilities": {
-        "running": 0.954,
-        "outdoors": 0.02,
-        "street_style": 0.016,
-        "football": 0.005
+        "street_style": 0.891,
+        "other": 0.057,
+        "running": 0.022,
+        "outdoors": 0.017
        }
       },
-      "picture_fits": {
-       "type": "noul",
-       "confidence": 0.787,
-       "p_yes": 0.787
+      "c3_gift": {
+       "type": "choice",
+       "confidence": 0.924,
+       "choice": "outdoors",
+       "probabilities": {
+        "outdoors": 0.924,
+        "other": 0.036,
+        "street_style": 0.016,
+        "football": 0.013
+       }
       },
-      "nice": {
+      "c3_seen": {
        "type": "noul",
-       "confidence": 0.766,
-       "p_yes": 0.766
+       "confidence": 0.543,
+       "p_yes": 0.543
+      },
+      "c2_kind": {
+       "type": "noul",
+       "confidence": 0.945,
+       "p_yes": 0.945
+      },
+      "c2_gift": {
+       "type": "choice",
+       "confidence": 0.918,
+       "choice": "football",
+       "probabilities": {
+        "football": 0.918,
+        "other": 0.027,
+        "outdoors": 0.018,
+        "street_style": 0.015
+       }
+      },
+      "c1_seen": {
+       "type": "noul",
+       "confidence": 0.899,
+       "p_yes": 0.899
+      },
+      "c3_mischief": {
+       "type": "noul",
+       "confidence": 0.551,
+       "p_yes": 0.551
+      },
+      "c3_kind": {
+       "type": "noul",
+       "confidence": 0.864,
+       "p_yes": 0.136
+      },
+      "c2_seen": {
+       "type": "noul",
+       "confidence": 0.927,
+       "p_yes": 0.927
+      },
+      "c3_amends": {
+       "type": "noul",
+       "confidence": 0.845,
+       "p_yes": 0.845
       }
      }
     },
@@ -109,114 +175,93 @@
      "running": "running shoes",
      "football": "football boots",
      "basketball": "basketball shoes",
-     "outdoors": "winter hiking boots",
-     "street_style": "everyday sneakers"
+     "outdoors": "winter boots",
+     "street_style": "everyday sneakers",
+     "other": "not on the shelf"
     },
-    "about": {
-     "elf_pick": "the story and the picture",
-     "best_gift": "the story and the picture",
-     "picture_fits": "the story and the picture",
-     "nice": "the story and the picture"
+    "questions": {
+     "c1_kind": "Yeti-Gus: kind act?",
+     "c1_mischief": "Yeti-Gus: mischief?",
+     "c1_amends": "Yeti-Gus: made it right?",
+     "c1_seen": "Yeti-Gus: in the picture?",
+     "c1_gift": "Yeti-Gus: ideal gift",
+     "c2_kind": "Maya: kind act?",
+     "c2_mischief": "Maya: mischief?",
+     "c2_amends": "Maya: made it right?",
+     "c2_seen": "Maya: in the picture?",
+     "c2_gift": "Maya: ideal gift",
+     "c3_kind": "Pip: kind act?",
+     "c3_mischief": "Pip: mischief?",
+     "c3_amends": "Pip: made it right?",
+     "c3_seen": "Pip: in the picture?",
+     "c3_gift": "Pip: ideal gift"
     },
-    "route": "swap",
-    "why": "P(nice) = 0.77 (gift at 0.5+), P(elves' gift fits) = 0.27 (swap below 0.5)"
+    "route": "verdicts",
+    "why": "naughty = mischief >= 0.5 and made-it-right < 0.5; nice = a kind act >= 0.5, or mischief made right"
    }
   },
   {
    "seq": 7,
-   "kind": "step",
-   "t": 19.33,
-   "node": "nice_list_swap",
-   "who": "Elf",
-   "what": "Swaps the gift",
-   "ms": 18,
-   "output": "{\n \"from\": \"basketball shoes\",\n \"to\": \"running shoes\",\n \"gift\": \"Deviate NITRO Elite 4\",\n \"best_gift_confidence\": 0.954\n}"
+   "kind": "message",
+   "t": 26.42,
+   "node": "nice_list_finish",
+   "text": "Santa's list is done. Against the secret briefs: verdicts 3 of 3, gifts 3 of 3."
   },
   {
    "seq": 8,
-   "kind": "message",
-   "t": 21.91,
+   "kind": "artifact",
+   "t": 26.42,
    "node": "nice_list_finish",
-   "text": "Nice list: Gift: Deviate NITRO Elite 4. Juniper packed basketball shoes; the story said running shoes, so the elves swapped it."
+   "filename": "santas-list.gif",
+   "version": 0,
+   "file": "demos/nice_list/santas-list-7d508e.gif"
   },
   {
    "seq": 9,
    "kind": "artifact",
-   "t": 21.91,
+   "t": 26.42,
    "node": "nice_list_finish",
-   "filename": "certificate.png",
+   "filename": "santas-list.png",
    "version": 0,
-   "file": "demos/nice_list/certificate-afb47c.jpg"
+   "file": "demos/nice_list/santas-list-7d508e.jpg"
   },
   {
    "seq": 10,
-   "kind": "artifact",
-   "t": 21.91,
-   "node": "nice_list_finish",
-   "filename": "nice-o-meter.gif",
-   "version": 0,
-   "file": "demos/nice_list/nice-o-meter-afb47c.gif"
-  },
-  {
-   "seq": 11,
-   "kind": "artifact",
-   "t": 21.91,
-   "node": "nice_list_finish",
-   "filename": "verdict-stamp.gif",
-   "version": 0,
-   "file": "demos/nice_list/verdict-stamp-afb47c.gif"
-  },
-  {
-   "seq": 12,
-   "kind": "artifact",
-   "t": 21.91,
-   "node": "nice_list_finish",
-   "filename": "readout.png",
-   "version": 0,
-   "file": "demos/nice_list/readout-afb47c.jpg"
-  },
-  {
-   "seq": 13,
    "kind": "step",
-   "t": 21.92,
+   "t": 26.43,
    "node": "nice_list_finish",
    "who": "Bow",
    "what": "Assembly",
-   "ms": 2584,
-   "output": "{\n \"creation_id\": \"afb47c91-455b-4bc5-b702-73ff63d98925\",\n \"challenge_id\": \"nice_list\",\n \"title\": \"Leo's Morning Marathon\",\n \"description\": \"Every dawn, Leo laced up his worn trainers, sprinting frozen laps around the park until his breath turned into icy clouds. On his walk home, he diligently cleared Mrs. Gable\\u2019s porch, ensuring her path remained perfectly clear of snow. Later that evening, he tiptoed into the kitchen and pinched a single snickerdoodle from the festive tray meant for Santa. He curled up by the fireplace and whispered his request, \\\"I need new grip-sole running shoes to help me finish my winter sprints.\\\"\",\n \"artwork\": {\n  \"filename\": \"certificate.png\",\n  \"version\": 0,\n  \"mime_type\": \"image/png\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"nice-o-meter.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"verdict-stamp.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"readout.png\",\n   \"version\": 0,\n   \"mime_type\": \"image/png\"\n  },\n  {\n   \"filename\": \"story.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional int \u2026"
+   "ms": 1028,
+   "output": "{\n \"creation_id\": \"7d508e0e-8cba-4400-9fda-87db93611f92\",\n \"challenge_id\": \"nice_list\",\n \"title\": \"Midnight Glides and Frozen Secrets\",\n \"description\": \"As the full moon rose over the frozen lake, the ice rink shimmered like a polished mirror. Steam curled from the cocoa stand, signaling a night of chilly festive mischief. Yeti-Gus: Naughty, coal. Maya: Nice, Palermo (football boots). Pip: Nice (made it right), Desierto v3 Puretex (winter boots).\",\n \"artwork\": {\n  \"filename\": \"scene.jpg\",\n  \"version\": 0,\n  \"mime_type\": \"image/jpeg\"\n },\n \"extra_artifacts\": [\n  {\n   \"filename\": \"santas-list.gif\",\n   \"version\": 0,\n   \"mime_type\": \"image/gif\"\n  },\n  {\n   \"filename\": \"santas-list.png\",\n   \"version\": 0,\n   \"mime_type\": \"image/png\"\n  },\n  {\n   \"filename\": \"scene.jpg\",\n   \"version\": 0,\n   \"mime_type\": \"image/jpeg\"\n  }\n ],\n \"review_status\": \"not_reviewed\",\n \"image_operations_used\": 1,\n \"fictional_label\": \"Fictional internal AI concept. Not a PUMA product.\"\n}"
   },
   {
-   "seq": 14,
+   "seq": 11,
    "kind": "result",
-   "t": 21.92,
+   "t": 26.43,
    "result": {
-    "creation_id": "afb47c91-455b-4bc5-b702-73ff63d98925",
+    "creation_id": "7d508e0e-8cba-4400-9fda-87db93611f92",
     "challenge_id": "nice_list",
-    "title": "Leo's Morning Marathon",
-    "description": "Every dawn, Leo laced up his worn trainers, sprinting frozen laps around the park until his breath turned into icy clouds. On his walk home, he diligently cleared Mrs. Gable\u2019s porch, ensuring her path remained perfectly clear of snow. Later that evening, he tiptoed into the kitchen and pinched a single snickerdoodle from the festive tray meant for Santa. He curled up by the fireplace and whispered his request, \"I need new grip-sole running shoes to help me finish my winter sprints.\"",
+    "title": "Midnight Glides and Frozen Secrets",
+    "description": "As the full moon rose over the frozen lake, the ice rink shimmered like a polished mirror. Steam curled from the cocoa stand, signaling a night of chilly festive mischief. Yeti-Gus: Naughty, coal. Maya: Nice, Palermo (football boots). Pip: Nice (made it right), Desierto v3 Puretex (winter boots).",
     "artwork": {
-     "filename": "certificate.png",
+     "filename": "scene.jpg",
      "version": 0,
-     "mime_type": "image/png"
+     "mime_type": "image/jpeg"
     },
     "extra_artifacts": [
      {
-      "filename": "nice-o-meter.gif",
+      "filename": "santas-list.gif",
       "version": 0,
       "mime_type": "image/gif"
      },
      {
-      "filename": "verdict-stamp.gif",
-      "version": 0,
-      "mime_type": "image/gif"
-     },
-     {
-      "filename": "readout.png",
+      "filename": "santas-list.png",
       "version": 0,
       "mime_type": "image/png"
      },
      {
-      "filename": "story.jpg",
+      "filename": "scene.jpg",
       "version": 0,
       "mime_type": "image/jpeg"
      }
@@ -226,17 +271,15 @@
     "fictional_label": "Fictional internal AI concept. Not a PUMA product."
    },
    "files": {
-    "certificate.png@0": "demos/nice_list/certificate-afb47c.jpg",
-    "nice-o-meter.gif@0": "demos/nice_list/nice-o-meter-afb47c.gif",
-    "verdict-stamp.gif@0": "demos/nice_list/verdict-stamp-afb47c.gif",
-    "readout.png@0": "demos/nice_list/readout-afb47c.jpg",
-    "story.jpg@0": "demos/nice_list/story-afb47c.jpg"
+    "scene.jpg@0": "demos/nice_list/scene-7d508e.jpg",
+    "santas-list.gif@0": "demos/nice_list/santas-list-7d508e.gif",
+    "santas-list.png@0": "demos/nice_list/santas-list-7d508e.jpg"
    }
   },
   {
-   "seq": 15,
+   "seq": 12,
    "kind": "done",
-   "t": 21.93,
+   "t": 26.44,
    "spend": {
     "images": 1,
     "models": [

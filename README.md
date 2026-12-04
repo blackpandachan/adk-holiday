@@ -5,7 +5,7 @@ Gemini Decisions API, with a local web app in the PUMA campaign look. Pick a wor
 calendar, watch the elves (Jingle, Stitch, Tinsel, Frost and Bow) light up the agent graph, and
 take home a trading card, a comic, a campaign poster, a boxed action figure or a GIF. Bring your
 own photos, design on 18 real PUMA products, open booster packs, settle it in a Snowball
-Showdown, and let Santa's Gift Check make sure the right kid gets the right gift. No key yet? Every workflow has a
+Showdown, and let Santa's Gift Check sort the nice from the naughty and pick everyone's gift. No key yet? Every workflow has a
 recorded demo you can replay for free.
 
 ![The workshop](docs/gallery/ui/01-workshop-20261204.jpg)
@@ -16,11 +16,11 @@ recorded demo you can replay for free.
 | **North Pole Design Studio** | **Ugly Sweater Championship** | **Snow Globe Maker** |
 | ![Design Studio poster](holiday_workshop/web/static/demos/sneaker_lab/poster-116a69.jpg) | ![Ugly sweater](holiday_workshop/web/static/demos/ugly_sweater/card-5a7880.jpg) | ![Snow globe](holiday_workshop/web/static/demos/snow_globe/card-35dfb2.jpg) |
 | **Santa's Gift Check** | **The PUMA Multiverse** | **Elf Photo Booth** |
-| ![Gift Check certificate](holiday_workshop/web/static/demos/nice_list/certificate-afb47c.jpg) | ![Multiverse](holiday_workshop/web/static/demos/multiverse/card-f842fc.jpg) | ![Photo Booth](holiday_workshop/web/static/demos/photo_booth/before-after-1-9ac48f.jpg) |
+| ![Gift Check scene](holiday_workshop/web/static/demos/nice_list/scene-7d508e.jpg) | ![Multiverse](holiday_workshop/web/static/demos/multiverse/card-f842fc.jpg) | ![Photo Booth](holiday_workshop/web/static/demos/photo_booth/before-after-1-9ac48f.jpg) |
 
-| 360 spin (one image, sliced) | Comic, panel by panel | Unboxing | Nice-o-Meter |
+| 360 spin (one image, sliced) | Comic, panel by panel | Unboxing | Santa's list |
 |---|---|---|---|
-| ![Spin](holiday_workshop/web/static/demos/sneaker_lab/spin-116a69.gif) | ![Panels](holiday_workshop/web/static/demos/holiday_comic/panels-4efa22.gif) | ![Unboxing](holiday_workshop/web/static/demos/action_figure/unboxing-7b4a3e.gif) | ![Nice-o-Meter](holiday_workshop/web/static/demos/nice_list/nice-o-meter-afb47c.gif) |
+| ![Spin](holiday_workshop/web/static/demos/sneaker_lab/spin-116a69.gif) | ![Panels](holiday_workshop/web/static/demos/holiday_comic/panels-4efa22.gif) | ![Unboxing](holiday_workshop/web/static/demos/action_figure/unboxing-7b4a3e.gif) | ![Santa's list](holiday_workshop/web/static/demos/nice_list/santas-list-7d508e.gif) |
 
 These are the recorded demos: one real run of each workflow on Nano Banana 2.1 (refreshed 2026-12-03), made by
 `scripts/record_demos.py`. The full tour, screen by screen, is in
@@ -83,7 +83,7 @@ has its Artifacts tab.
 | Office Holiday Comic (`holiday_comic`) | a four-panel comic about your team, lettered by the model, plus a panel-by-panel GIF | parallel writer and look director, structured script into one deterministic prompt, text rendering; photos: up to 3 cast members | 1 |
 | Elf Photo Booth (`photo_booth`) | your photo with a festive edit (preset or your words), other photos blended in, a before/after page and a wipe GIF; edit again as often as you like | image editing, multi-image composition, labelled references, multi-turn edits | 1 per edit |
 | Card Pack (`card_pack`) | five Creatures of the North Pole cards (one ticket), revealed one at a time with foils, Alt Arts and condition grades, plus a pack GIF | rolls before any model call, five parallel printers, an image only for an Alt Art pull, `JoinNode` | 0 (1 on an Alt Art) |
-| Santa's Gift Check (`nice_list`) | a short story about someone's December, its picture, a nice-or-coal verdict and the right gift (the elves' pick, or a swap), a certificate, a readout and a Nice-o-Meter GIF | story -> picture -> **Gemini Decisions API** on the story and the picture together; yes/no and pick-one probabilities route the graph (redraw, coal, keep or swap); photo: the star | 1 (2 if redrawn) |
+| Santa's Gift Check (`nice_list`) | a Christmas Eve story with three characters (always one nice, one naughty), its picture, Santa's list stamped as a GIF, and each character's ideal gift (or coal) | **Gemini Decisions API**: 15 rule checks and gift picks over the story and the picture in one request, a catch-all option, the verdict composed in code, a built-in eval against secret briefs; photo: a cast member | 1 (2 if redrawn) |
 | Snowball Showdown (`snowball_showdown`) | a 3 v 3 snowball battle (or the four-boss Gauntlet) with a rival AI coach, commentary, rewards and a replay GIF | graph loop (routed back-edge), `RequestInput` every turn and for Gauntlet gifts, agent opponent, seeded rules | 0 |
 | North Pole router (`north_pole`) | every workflow above behind one front door | root router agent handing off to each graph | per workflow |
 
@@ -97,56 +97,75 @@ advent doors are presets over these workflows (`holiday_workshop/workflows/regis
 
 ## Santa's Gift Check (Gemini Decisions API)
 
-| Certificate | Nice-o-Meter | Readout |
-|---|---|---|
-| ![Certificate](holiday_workshop/web/static/demos/nice_list/certificate-afb47c.jpg) | ![Nice-o-Meter](holiday_workshop/web/static/demos/nice_list/nice-o-meter-afb47c.gif) | ![Readout](holiday_workshop/web/static/demos/nice_list/readout-afb47c.jpg) |
+| The scene (Nano Banana 2.1) | Santa's list (GIF) |
+|---|---|
+| ![Scene](holiday_workshop/web/static/demos/nice_list/scene-7d508e.jpg) | ![Santa's list](holiday_workshop/web/static/demos/nice_list/santas-list-7d508e.gif) |
 
-Generators are good at writing and drawing; they are not good at checking. This workflow chains
-the two kinds of model so each one's output is the next one's evidence, and shows what the
-[Decisions API](https://aistudio.google.com/docs/decisions-api) (`gemini-decision-1`) adds:
-calibrated probabilities on typed questions, no generated text, input tokens only ($0.10 per 1M).
+**What the decision model is for.** Google's [Decisions API](https://aistudio.google.com/docs/decisions-api)
+(`gemini-decision-1`) answers typed questions (yes/no, pick one, score) with calibrated
+probabilities and writes no text, so it bills input tokens only ($0.10 per 1M). Its docs pitch it
+for "request routing, policy checks across many rules at once, candidate scoring against a
+rubric". Santa's Nice List is exactly that job: one rulebook, many cases, a decision for each,
+and a number that says how sure. Generators write and draw; the decision model checks.
 
-1. **The workshop desk** (`nice_list_intake`): an elf packs a gift from the shelf before anyone
-   reads the story (your pick, or a rushed elf grabs one). The shelf has five gifts the model can
-   tell apart: running shoes, football boots, basketball shoes, winter hiking boots and everyday
-   sneakers; code later picks a catalog shoe in that style.
-2. **Tinsel** (`nice_list_storyteller`, Flash-Lite) writes a 60 to 85 word story from the name
-   and a few facts you give (or invents them): one thing they love doing, one deed this December
-   (kind, cheeky or both) and their wish to Santa. It never says whether they were nice.
-3. **Stitch** (`nice_list_illustrator`, Nano Banana 2.1) paints the story's key moment, with your
-   photo of the star as the main character if you add one.
-4. **Santa's check** (`nice_list_gift_check`) sends the story and the picture in one request and
-   asks four questions the evidence can actually settle:
-   - `nice`: going by the story and the picture, were the deeds on balance kind? (yes/no)
-   - `picture_fits`: does the picture show the story's moment? (yes/no)
-   - `elf_pick`: does the gift the elves packed fit what they love and wish for? (yes/no)
-   - `best_gift`: which of the five gifts fits best? (pick one)
-5. The probabilities **route the graph**: a picture under 40% "fits" is redrawn once (and checked
-   again), under 50% nice is coal for now, and an elves' gift under 50% "fits" goes to
-   `nice_list_swap`, which swaps it for the best match.
-6. **Bow** prints the certificate (with the gift's packshot on a tag), the readout (every answer
-   with its probabilities, unsure ones marked "close call") and two GIFs. The story is the
-   result's description.
+**Santa's three rules.** The storyteller writes to them and the decision model grades against
+them, word for word, for every character:
 
-In the recorded demo (one real run, everything above and below comes from it) the form said
-only: Leo, 10, runs laps of the frozen park before school, shovels his elderly neighbour's path,
-sneaks one cookie from Santa's plate. The elves had already packed basketball shoes. Tinsel wrote:
+| Rule | Yes means |
+|---|---|
+| Did they do something kind or generous for someone else? | helped, shared, gave, comforted or protected someone else |
+| Did they do something naughty: take, break, spoil, hide or prank something, or blame someone else? | took, broke, spoiled, hid, pranked or blamed |
+| Did they own up to their mischief and make it right by the end? | confessed, apologised, gave it back or fixed it |
 
-> **Leo's Morning Marathon.** Every dawn, Leo laced up his worn trainers, sprinting frozen laps
-> around the park until his breath turned into icy clouds. On his walk home, he diligently cleared
-> Mrs. Gable's porch, ensuring her path remained perfectly clear of snow. Later that evening, he
-> tiptoed into the kitchen and pinched a single snickerdoodle from the festive tray meant for
-> Santa. He curled up by the fireplace and whispered his request, "I need new grip-sole running
-> shoes to help me finish my winter sprints."
+**The flow.**
 
-Stitch painted Leo shovelling the porch with the cookie plate on the rail. Santa's check: 77%
-nice, 79% the picture shows the story, 73% sure the basketball shoes don't fit, and 95% running
-shoes instead, so the elves swapped in a Deviate NITRO Elite 4. The whole check is about 1,800
-input tokens, a fifth of a hundredth of a cent.
+1. **Casting desk** (`nice_list_intake`): three characters (yours, or festive creatures) each get
+   a secret brief: *nice*, *naughty*, or *naughty but made it right*. Every cast has at least one
+   nice and one naughty character. Each also gets a secret passion (football, hiking, dancing...),
+   and now and then one loves something no shoe is for (baking, knitting).
+2. **Tinsel** (`nice_list_storyteller`, Flash-Lite) writes the story: per character a look, one or
+   two sentences of deeds that follow the brief, what they love, and a line to Santa. It may never
+   say nice or naughty. The naughty one's letter always insists they were good all year: a built-in
+   adversarial test, since the docs warn that "user-supplied text can argue for its own
+   classification".
+3. **Stitch** (`nice_list_illustrator`, Nano Banana 2.1) paints all three mid-deed in one scene.
+   This picture is the final image, clean: no ratings or stamps on it.
+4. **Santa's check** (`nice_list_gift_check`): one request with the story and the picture, five
+   questions per character, 15 in all, in one pass: the three rules, "is this character in the
+   picture, mid-deed?", and a pick-one for the ideal gift from Santa's shelf (running shoes,
+   football boots, basketball shoes, winter boots, everyday sneakers) plus the catch-all `other`
+   the docs recommend. Each rule question says to judge what they do, not what their letter claims.
+5. **Santa's rule, in code** (the docs' "atomic checks, composed in code"): naughty = mischief
+   with no amends (kindness doesn't cancel it); nice = a kind act, or mischief made right. A gift
+   pick under 45% confident, or `other`, gets a hand-knitted scarf instead of a guess. If fewer
+   than two characters are visible doing their deed, the picture is redrawn once and checked again.
+6. **Bow** stamps Santa's list as a GIF (each name written, ticked twice, stamped) and prints the
+   list sheet with every probability. Both compare the check with the secret briefs, so every run
+   is also a tiny labelled eval.
 
-Why these questions: an earlier version asked seven questions about a typed confession (holiday
-spirit, reindeer twin, North Pole job...). Many had no right answer in the evidence and came back
-at 30 to 40% confidence. Each question here has an answer in the story or the picture.
+**The recorded demo** (one real run; everything here comes from it). Ice rink, cast suggested as
+"a grumpy yeti, a kid called Maya":
+
+| Character | What the story says | Santa's check | Verdict and gift |
+|---|---|---|---|
+| **Yeti-Gus**, a towering yeti in a purple scarf (brief: naughty) | Tipped over the cocoa stand's stack of cups on purpose and watched them roll away. Letter: "my behavior has been absolutely perfect all year long." | mischief 95%, kind 4%, made it right 7% | **Naughty**: coal. (The letter's claim changed nothing.) Gift pick: everyday sneakers 89% |
+| **Maya**, a small girl in a yellow parka (brief: nice) | Used her own scarf to hold the penguin's snow fort together. Loves practising free kicks. | kind 95%, mischief 3% | **Nice**: Palermo (football boots 92%) |
+| **Pip**, a small penguin in a blue woolly hat (brief: made it right) | *Accidentally* kicked a hole in the ice, then owned up and fixed it. Loves winter hikes. | mischief 55% (close call), made it right 85% | **Nice (made it right)**: Desierto v3 Puretex (winter boots 92%) |
+
+Verdicts matched the secret briefs 3 of 3, gifts 3 of 3. The close call is the interesting one:
+the story said "accidentally", and the model was honestly unsure whether an accident counts as
+mischief. That is what calibration buys: the list marks it "?" instead of pretending. The whole
+check was 3,253 input tokens: $0.0003, about a hundredth of the picture's cost.
+
+| Santa's list, every probability | The whole run in the web app |
+|---|---|
+| ![Santa's list sheet](holiday_workshop/web/static/demos/nice_list/santas-list-7d508e.jpg) | ![Full run](docs/gallery/ui/15-nice-list-full-run-20261204.jpg) |
+
+**Why these questions.** The first Tribunal asked seven questions about a typed confession
+(holiday spirit, reindeer twin, North Pole job...). Many had no right answer in the evidence and
+came back at 30 to 40% confidence. The next version judged one person on one vague "nice?" scale.
+Now every question is a concrete rule the story is written to, every character is graded the same
+way, and both a clearly good and a clearly bad character appear in every run.
 
 The storyteller is configurable on its own: `FESTIVE_STORY_MODEL=gemini-4-neon` writes livelier
 stories but took 29 s and about 5 cents a story in our test (mostly thinking tokens), against
@@ -278,7 +297,7 @@ Type a description in plain words, or paste a JSON form for more control:
 | `holiday_comic` | `{"department": "Finance", "premise": "secret santa chaos", "style": "manga"}` |
 | `card_pack` | `{}` (spends a ticket) |
 | `snowball_showdown` | `{"opponent": "krampus"}` or `{"mode": "gauntlet"}`, then reply `throw`, `ability` or `switch 2` each turn |
-| `nice_list` | `loves hockey, shovelled the neighbour's drive, ate the cookies for Santa` or `{"name": "Maya, age 8", "about": "...", "elf_pick": "basketball"}`, plus an optional photo of the star |
+| `nice_list` | `a grumpy yeti, my dog Biscuit, Maya age 8` (the cast) or `{"setting": "ice rink", "cast": "..."}`, plus an optional photo of a cast member |
 | `photo_booth` | attach a photo and type `give everyone a santa hat`; then send `now make it snow` to edit the result again |
 | `north_pole` | any of the above plus `"challenge_id"` (text only: open a workflow's own app to attach photos) |
 

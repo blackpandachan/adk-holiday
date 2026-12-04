@@ -57,9 +57,8 @@ const FIELD_HINTS = {
   edit: "A ready-made festive edit: Santa hats, snow, gingerbread, a North Pole backdrop and more. Ignored if you write your own below.",
   instruction: "Your own edit in plain words, like 'put my dog in a sleigh on my desk'. Jingle turns it into a precise instruction that keeps everything else the same.",
   // Santa's Gift Check (Gemini Decisions API)
-  "nice_list.name": "Who the story is about: a kid, you, a pet or a toy. Leave it empty and Tinsel invents someone.",
-  about: "A few true facts: what they love doing and something they did this December (kind, cheeky or both). Tinsel turns them into a short story. Leave it empty for a surprise. The Decisions API judges the deeds in the story, so asking it for a Nice verdict does not work.",
-  elf_pick: "The gift the elves pack before anyone reads the story. Pick one to test the check, or leave Surprise and a rushed elf grabs one. The Decisions API reads the story and looks at the picture, then says whether it fits; if not, the elves swap it for the best match.",
+  setting: "Where Christmas Eve happens. Surprise picks one.",
+  cast: "Up to three characters, comma separated: people, pets, toys or creatures. Empty slots get a festive creature. Each gets a secret brief (nice, naughty, or made it right) that only the storyteller sees; the Decisions API has to work it out from the story and the picture.",
 };
 
 const UI_HINTS = {

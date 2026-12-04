@@ -14,9 +14,9 @@ The web app replays these from its **Demo** buttons, so anyone can watch a run w
 | ![Ugly sweater](../../holiday_workshop/web/static/demos/ugly_sweater/card-5a7880.jpg) | ![Snow globe](../../holiday_workshop/web/static/demos/snow_globe/card-35dfb2.jpg) |
 | Ugly Sweater Championship: Frost's favourite, worn by a corgi | Snow Globe Maker: a Palermo in a floodlit stadium |
 
-| ![Multiverse](../../holiday_workshop/web/static/demos/multiverse/card-f842fc.jpg) | ![Santa's Gift Check](../../holiday_workshop/web/static/demos/nice_list/certificate-afb47c.jpg) |
+| ![Multiverse](../../holiday_workshop/web/static/demos/multiverse/card-f842fc.jpg) | ![Santa's Gift Check](../../holiday_workshop/web/static/demos/nice_list/scene-7d508e.jpg) |
 |---|---|
-| The PUMA Multiverse: an RS-X at the Gingerbread Kingdom's sprint track | **New:** Santa's Gift Check. Leo's story, its picture, and the Decisions API's verdict: 77% nice, and the elves' basketball shoes swapped for running shoes |
+| The PUMA Multiverse: an RS-X at the Gingerbread Kingdom's sprint track | **New:** Santa's Gift Check. Christmas Eve at the ice rink: a naughty yeti, a nice Maya and a penguin who made it right, judged from the story and the picture |
 
 ### Motion (all drawn locally from the run's images, except the spin's one contact sheet)
 
@@ -26,8 +26,8 @@ The web app replays these from its **Demo** buttons, so anyone can watch a run w
 | Comic, panel by panel | Action figure unboxing | 360 spin from one 12-view sheet |
 | ![Holo](../../holiday_workshop/web/static/demos/holiday_legends/card-holo-331fa1.gif) | ![Shake](../../holiday_workshop/web/static/demos/snow_globe/shake-35dfb2.gif) | ![Stamp](../../holiday_workshop/web/static/demos/ugly_sweater/score-stamp-5a7880.gif) |
 | Holo card | Snow globe shake | Frost's ugliness stamp |
-| ![Nice-o-Meter](../../holiday_workshop/web/static/demos/nice_list/nice-o-meter-afb47c.gif) | ![Verdict stamp](../../holiday_workshop/web/static/demos/nice_list/verdict-stamp-afb47c.gif) | |
-| Gift Check's Nice-o-Meter | Santa's verdict stamp | |
+| ![Santa's list](../../holiday_workshop/web/static/demos/nice_list/santas-list-7d508e.gif) | | |
+| Santa's list, checked twice and stamped | | |
 
 ## The workshop, start to finish
 
@@ -86,18 +86,19 @@ the recorded demos above, so it is free and needs no key: `uv run python scripts
 | ![Phone home](ui/24-phone-home-20261204.jpg) | ![Phone result](ui/25-phone-result-20261204.jpg) | ![ADK dev UI](ui/adk-dev-ui.jpg) |
 | Home on a phone | A result on a phone | A web-app run opened in `adk web` (events, state, artifacts). Captured by hand |
 
-## Santa's Gift Check (2026-12-03)
+## Santa's Gift Check (2026-12-04)
 
-Every image here comes from one real run (the recorded demo): story by Flash-Lite, picture by Nano
-Banana 2.1, then one Gemini Decisions API request judges both together. The full story and how it
-works are in the [README](../../README.md#santas-gift-check-gemini-decisions-api).
+Every image here comes from one real run (the recorded demo): story by Flash-Lite, scene by Nano
+Banana 2.1, then one Gemini Decisions API request checks all three characters against Santa's
+three rules from the story and the picture, and picks each one's gift. How it works and the full
+story are in the [README](../../README.md#santas-gift-check-gemini-decisions-api).
 
 | | |
 |---|---|
-| ![Certificate](../../holiday_workshop/web/static/demos/nice_list/certificate-afb47c.jpg) | ![Readout](../../holiday_workshop/web/static/demos/nice_list/readout-afb47c.jpg) |
-| Leo, 77% nice. The elves packed basketball shoes; the check was 73% sure they don't fit and 95% sure running shoes do, so the elves swapped in a Deviate NITRO Elite 4 | The readout: every question with its calibrated probabilities |
-| ![Nice-o-Meter](../../holiday_workshop/web/static/demos/nice_list/nice-o-meter-afb47c.gif) | ![Verdict stamp](../../holiday_workshop/web/static/demos/nice_list/verdict-stamp-afb47c.gif) |
-| The Nice-o-Meter | Santa's stamp on the story picture |
+| ![Scene](../../holiday_workshop/web/static/demos/nice_list/scene-7d508e.jpg) | ![Santa's list](../../holiday_workshop/web/static/demos/nice_list/santas-list-7d508e.gif) |
+| The scene, as delivered (no ratings on it): Maya ties the penguin's snow fort with her scarf, Yeti-Gus topples the cups | Santa's list: Yeti-Gus naughty (95% mischief, letter notwithstanding), Maya nice, Pip made it right (a "?" close call) |
+| ![List sheet](../../holiday_workshop/web/static/demos/nice_list/santas-list-7d508e.jpg) | |
+| Every probability behind the list, and the score against the secret briefs: verdicts 3 of 3, gifts 3 of 3 | |
 
 The whole run in the app, with the agent graph, the probabilities and the route it picked:
 [full page](ui/15-nice-list-full-run-20261204.jpg).
