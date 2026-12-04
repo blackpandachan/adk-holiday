@@ -123,16 +123,19 @@ h4 { margin: 16px 0 8px; font-family: var(--label); font-weight: 700; font-size:
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr; min-height: 0; } }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 .showcase { position: relative; height: 500px; }
-@media (max-width: 900px) { .showcase { height: 380px; } }
+@media (max-width: 900px) { .showcase { height: 420px; } }
 .fan {
-  position: absolute; width: 58%; aspect-ratio: 4 / 5; padding: 0; border: 0; cursor: pointer; background: #000;
+  /* The card keeps its image's own shape (the demo cards are about 3:5), so nothing is cropped. */
+  position: absolute; width: min(44%, 230px); padding: 0; border: 0; cursor: pointer; background: #000;
   box-shadow: 0 30px 60px #000a; transition: transform .3s cubic-bezier(.2,.8,.2,1), z-index 0s; overflow: hidden;
 }
-.fan img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.fan-0 { left: 21%; top: 2%; z-index: 3; transform: rotate(-2deg); }
-.fan-1 { left: 0; top: 12%; z-index: 2; transform: rotate(-11deg); }
-.fan-2 { right: 0; top: 12%; z-index: 1; transform: rotate(9deg); }
+.fan img { width: 100%; height: auto; display: block; }
+.fan-0 { left: 50%; top: 0; z-index: 3; transform: translateX(-50%) rotate(-2deg); }
+.fan-1 { left: 2%; top: 9%; z-index: 2; transform: rotate(-11deg); }
+.fan-2 { right: 2%; top: 9%; z-index: 1; transform: rotate(9deg); }
+@media (max-width: 900px) { .fan { width: min(40%, 195px); } }
 .fan:hover { transform: rotate(0) translateY(-12px) scale(1.03); z-index: 4; }
+.fan-0:hover { transform: translateX(-50%) rotate(0) translateY(-12px) scale(1.03); }
 .fan-label {
   position: absolute; left: 0; bottom: 0; right: 0; padding: 26px 12px 10px; text-align: left; color: white;
   font-family: var(--label); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 13px;
