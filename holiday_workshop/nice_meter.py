@@ -1,4 +1,4 @@
-"""Drawn locally, free: the Nice-o-Meter GIF and the gift check's readout sheet.
+"""Drawn locally, free: the Nice-o-Meter GIF, Santa's list GIF and the readout sheet.
 
 Both show the Decisions API's calibrated probabilities as they are, so the numbers on the
 picture are the numbers that routed the workflow.
@@ -117,26 +117,34 @@ def meter_gif(p_nice: float, verdict: str, *, p_appeal: float | None = None, nam
     return encode_gif(frames, durs)
 
 
-def readout_png(rows: list[dict], *, title: str, footer: str, width: int = 900) -> bytes:
+def readout_png(rows: list[dict], *, title: str, footer: str, width: int = 900,
+                kicker: str = "NICE-O-METER READOUT") -> bytes:
     """A printout of every judgment with its top probabilities as bars."""
     pad = 48
     head = _face("display", 52)
     lab = _face("label", 24)
     body = _face("body", 22)
-    heights = [64 if "section" in r else 40 + 30 * len(r["bars"][:3]) + 24 for r in rows]
-    h = pad * 2 + 130 + sum(heights) + 50
+    heights = [(100 if r.get("note") else 64) if "section" in r else 40 + 30 * len(r["bars"][:3]) + 24
+               for r in rows]
+    foot = safe_text(footer).split("\n")
+    h = pad * 2 + 130 + sum(heights) + 30 + 30 * len(foot)
     img = Image.new("RGB", (width, h), (246, 242, 234))
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, width, 12), fill=RED)
-    d.text((pad, pad), "NICE-O-METER READOUT", font=lab, fill=RED)
+    d.text((pad, pad), safe_text(kicker), font=lab, fill=RED)
     d.text((pad, pad + 32), safe_text(title)[:34], font=head, fill=INK)
     y = pad + 130
     bar_x, bar_w = pad + 280, width - pad * 2 - 280 - 70
     sect = _face("label", 20)
     for row, row_h in zip(rows, heights):
-        if "section" in row:  # which input the judgments below looked at
-            t = f"JUDGED FROM: {safe_text(row['section']).upper()}"
-            d.text((pad, y + 22), t, font=sect, fill=(150, 140, 128))
+        if "section" in row:  # a heading, or which input the judgments below looked at
+            if row.get("heading"):
+                d.text((pad, y + 18), safe_text(row["heading"])[:56], font=lab, fill=RED)
+                if row.get("note"):
+                    d.text((pad, y + 54), safe_text(row["note"])[:70], font=body, fill=DIM)
+            else:
+                t = f"JUDGED FROM: {safe_text(row['section']).upper()}"
+                d.text((pad, y + 22), t, font=sect, fill=(150, 140, 128))
             y += row_h
             continue
         d.text((pad, y), safe_text(row["label"]), font=lab, fill=INK)
@@ -153,7 +161,95 @@ def readout_png(rows: list[dict], *, title: str, footer: str, width: int = 900) 
             yy += 30
         y += row_h
         d.line((pad, y - 10, width - pad, y - 10), fill=(215, 208, 196), width=1)
-    d.text((pad, h - pad - 10), safe_text(footer), font=body, fill=DIM)
+    for i, line in enumerate(foot):
+        d.text((pad, h - pad - 10 - 30 * (len(foot) - 1 - i)), line, font=body, fill=DIM)
     out = io.BytesIO()
     img.save(out, format="PNG", optimize=True)
     return out.getvalue()
+
+
+STAMP_COLOURS = {"nice": GREEN, "amends": GOLD, "naughty": RED, "unproven": (150, 150, 150)}
+STAMP_WORDS = {"nice": "NICE", "amends": "MADE IT RIGHT", "naughty": "NAUGHTY", "unproven": "UNPROVEN"}
+PAPER = (246, 242, 234)
+
+
+def list_gif(entries: list[dict], *, title: str, banner: bytes | None = None, width: int = 640) -> bytes:
+    """Santa's list: each name is written, checked twice, then stamped with its verdict.
+
+    ``entries``: dicts with name, look, verdict (nice | amends | naughty | unproven), gift, close.
+    """
+    pad = int(width * 0.06)
+    row_h = int(width * 0.2)
+    band = 0
+    strip = None
+    if banner:  # the scene itself across the top, so the list belongs to the picture
+        art = Image.open(io.BytesIO(banner)).convert("RGB")
+        band = int(width * 0.42)
+        scale = width / art.width
+        art = art.resize((width, max(band, round(art.height * scale))), Image.LANCZOS)
+        off = max(0, (art.height - band) // 2)
+        strip = art.crop((0, off, width, off + band))
+    top = band + int(width * 0.27)
+    h = top + row_h * len(entries) + pad
+    head = _face("display", int(width * 0.085))
+    sub = _face("label", int(width * 0.03))
+    name_f = _face("display", int(width * 0.05))
+    body = _face("body", int(width * 0.026))
+
+    def base() -> Image.Image:
+        img = Image.new("RGB", (width, h), PAPER)
+        d = ImageDraw.Draw(img)
+        if strip is not None:
+            img.paste(strip, (0, 0))
+        d.rectangle((0, band, width, band + 10), fill=RED)
+        d.text((pad, band + pad * 0.7), "SANTA'S LIST", font=head, fill=INK)
+        d.text((pad, band + pad * 0.7 + head.size * 1.25), safe_text(title).upper()[:40] + "  ·  CHECKED TWICE",
+               font=sub, fill=RED)
+        return img
+
+    def write(img: Image.Image, i: int, e: dict, ticks: int) -> Image.Image:
+        img = img.copy()
+        d = ImageDraw.Draw(img)
+        y = top + i * row_h
+        d.line((pad, y - 8, width - pad, y - 8), fill=(215, 208, 196), width=1)
+        d.text((pad, y), safe_text(e["name"])[:22], font=name_f, fill=INK)
+        look = safe_text(e["look"])
+        if len(look) > 46:
+            look = look[:46].rsplit(" ", 1)[0] + "…"
+        d.text((pad, y + name_f.size * 1.15), look, font=body, fill=DIM)
+        d.text((pad, y + name_f.size * 1.15 + body.size * 1.4), "Gift: " + safe_text(e["gift"])[:50],
+               font=body, fill=INK)
+        for t in range(ticks):  # "checking it twice": two hand-drawn ticks
+            x0 = pad + int(d.textlength(safe_text(e["name"])[:22], font=name_f)) + 16 + t * int(width * 0.05)
+            d.line((x0, y + 18, x0 + 8, y + 28, x0 + 24, y + 6), fill=RED, width=4)
+        return img
+
+    def stamp(img: Image.Image, i: int, e: dict, scale: float) -> Image.Image:
+        word = STAMP_WORDS[e["verdict"]] + (" ?" if e.get("close") else "")
+        colour = STAMP_COLOURS[e["verdict"]]
+        font = _face("display", int(width * (0.05 if len(word) > 9 else 0.065) * scale))
+        probe = ImageDraw.Draw(Image.new("L", (1, 1)))
+        l, t, r, b = probe.textbbox((0, 0), word, font=font)
+        p = int(width * 0.015)
+        st = Image.new("RGBA", (r - l + 2 * p, b - t + 2 * p), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(st)
+        sd.rounded_rectangle((2, 2, st.width - 3, st.height - 3), radius=p, outline=colour + (255,), width=4)
+        sd.text((p - l, p - t), word, font=font, fill=colour + (255,))
+        st = st.rotate(-9, expand=True, resample=Image.BICUBIC)
+        out = img.convert("RGBA")
+        cx, cy = width - pad - int(width * 0.16), top + i * row_h + row_h // 2 - 10
+        out.alpha_composite(st, (cx - st.width // 2, cy - st.height // 2))
+        return out.convert("RGB")
+
+    frames, durs = [base()], [700]
+    done = frames[0]
+    for i, e in enumerate(entries):
+        frames.append(write(done, i, e, 0)); durs.append(450)
+        frames.append(write(done, i, e, 1)); durs.append(260)
+        frames.append(write(done, i, e, 2)); durs.append(380)
+        written = frames[-1]
+        for scale, ms in ((1.7, 50), (1.3, 50), (1.0, 70), (1.06, 60), (1.0, 700)):
+            frames.append(stamp(written, i, e, scale)); durs.append(ms)
+        done = frames[-1]
+    durs[-1] = 3200
+    return encode_gif(frames, durs)

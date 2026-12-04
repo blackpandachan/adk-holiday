@@ -219,31 +219,30 @@ WORKFLOWS = [
     {
         "id": "nice_list", "module": nice_list,
         "title": "Santa's Gift Check",
-        "tagline": "Right kid. Right gift. Checked twice.",
-        "blurb": "Tinsel writes a short story about someone's December, Stitch paints it, and the "
-                 "Gemini Decisions API reads the story and looks at the picture together: were the "
-                 "deeds nice, and does the gift the elves packed match what the story says they "
-                 "love? Wrong gift? The elves swap it. Then a certificate, readout and GIFs.",
-        "cost": "about 3 cents (1 image; the story and the check are a fraction of a cent)",
-        "upload": "Optional: a photo of the star of the story (a kid with their grown-up's OK, you, a pet or a toy). They become the main character of the picture.",
+        "tagline": "Making a list. Checking it twice. Calibrated.",
+        "blurb": "Christmas Eve, three characters, one secret brief each: nice, naughty, or naughty "
+                 "but made it right. Tinsel writes the story, Stitch paints the scene, and one "
+                 "Gemini Decisions API request checks every character against Santa's three rules, "
+                 "using the story and the picture, and picks each one's ideal gift from Santa's "
+                 "shelf. Then Santa's list, stamped, as a GIF.",
+        "cost": "about 3 cents (1 image; the story and all 15 checks are a fraction of a cent)",
+        "upload": "Optional: you, a kid (with their grown-up's OK), a pet or a toy joins the cast as the first character, and is never the naughty one.",
         "photos": photo_slots(nice_list.PHOTO_SLOTS),
-        "patterns": ["Story -> picture -> decision: one model's output is the next model's evidence",
-                     "Gemini Decisions API: yes/no and pick-one with calibrated probabilities",
-                     "One request judges text and an image together",
-                     "Probabilities route the graph: redraw, coal, keep or swap the gift",
-                     "Few questions, each decidable from the evidence"],
-        "steps": ["An elf packs a gift before anyone reads the story",
-                  "Tinsel writes the story: what they love, one deed, their wish",
-                  "Stitch paints the story's key moment",
-                  "Santa's check (Decisions API) reads the story and the picture: nice? picture fits? gift fits? best gift?",
-                  "Wrong gift: swap it. Picture misses the story: one redraw",
-                  "Bow prints the certificate, readout and Nice-o-Meter GIF"],
+        "patterns": ["Gemini Decisions API: policy checks against explicit rules, many questions in one pass",
+                     "Text and image judged together, with calibrated probabilities",
+                     "Pick-one with a catch-all: the ideal gift, or a scarf when nothing fits",
+                     "Atomic checks composed in code into the verdict",
+                     "Built-in eval: secret briefs vs the check, and an adversarial letter"],
+        "steps": ["The casting desk gives each character a secret brief (always one nice, one naughty)",
+                  "Tinsel writes the story to Santa's three rules",
+                  "Stitch paints all three mid-deed",
+                  "Santa's check (Decisions API): 5 questions per character on the story and the picture, in one request",
+                  "Code applies Santa's rule; a picture missing the cast is redrawn once",
+                  "Bow stamps Santa's list (GIF) and prints every probability"],
         "fields": [
-            {"name": "name", "label": "Who is the story about?", "type": "text", "placeholder": "Maya, age 8 (or you, or your dog)"},
-            {"name": "about", "label": "A few facts (optional)", "type": "textarea",
-             "placeholder": "Loves building snow forts. Shared her sled with the new kid, but also hid her brother's mittens."},
-            {"name": "elf_pick", "label": "Gift the elves packed", "type": "select",
-             "options": _opts({k: v[0] for k, v in nice_list.GIFTS.items()})},
+            {"name": "setting", "label": "Where it happens", "type": "select", "options": _opts(nice_list.SETTINGS)},
+            {"name": "cast", "label": "Cast (optional)", "type": "text",
+             "placeholder": "a grumpy yeti, my dog Biscuit, Maya age 8"},
         ],
     },
     {
