@@ -107,8 +107,13 @@ uv run adk web agents          # then open http://127.0.0.1:8000
 
 Pick an app (top left), for example `snow_globe`, and type `a snow globe for the IT team`. The
 dev UI shows every event, the session state, the graph and the saved images (Artifacts tab).
-To open the runs you made in the web app instead, use the `adk web` command shown on its
-**Runs & traces** tab.
+That plain `adk web agents` keeps its own sessions, so it does not list runs you made in the web
+app. To open those, press **open it in the ADK dev UI** on any run in the web app (or **Start
+ADK dev UI** on the **Runs & traces** tab). The web app starts `adk web` for you on port 8000,
+pointed at its own session and artifact stores, and opens that session. You can also start both
+at once with `uv run festive-web --with-adk-web`, or copy the command shown on **Runs & traces**
+(it uses `file:///` URIs that work on Windows, macOS and Linux). If a plain `adk web` is already
+on port 8000, stop it first: the web app says so instead of opening an empty session.
 
 ## 9. Open the starter workflow (for developers)
 
@@ -134,5 +139,6 @@ Each run of the app stops itself at `FESTIVE_BUDGET_USD` (default $1) or `FESTIV
 | 403 / permission denied on Vertex | enable the Vertex AI API on the project and ask for the Vertex AI User role. |
 | An image model fails with "not found" | it is not offered for your credentials or region: `FESTIVE_TEST_ALL_LITE=1` in `.env`, or override that one workflow. |
 | `adk web` shows no apps or an import error | run it from the repo root as `uv run adk web agents` (not from inside `agents/`). |
-| Port 8080 or 8000 already in use | `uv run festive-web --port 8081`, `uv run adk web --port 8001 agents`. |
+| Port 8080 or 8000 already in use | `uv run festive-web --port 8081 --adk-port 8001` (or `FESTIVE_ADK_WEB_PORT=8001` in `.env`); the links and the command follow the new port. |
+| "file:// artifact URIs must reference the local filesystem" | an old `adk web` command with a Windows path. Use the one on **Runs & traces** (it is now `file:///C:/...`), or let the web app start the dev UI for you. |
 | "hit its spending cap" | raise `FESTIVE_BUDGET_USD` or `FESTIVE_MAX_IMAGES` in `.env` and restart. |

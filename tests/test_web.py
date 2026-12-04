@@ -116,7 +116,7 @@ def test_persistent_run_is_saved_listed_and_replayable():
         assert runs[0]["workflow"] == "snow_globe" and runs[0]["title"] == "Speedcat Snowfall"
         full = c.get(f"/api/history/snow_globe/{run_id}").json()
         assert [e["kind"] for e in full["events"]][-1] == "done"
-        assert "adk web --session_service_uri" in c.get("/api/info").json()["adk_web"]
+        assert "--session_service_uri" in c.get("/api/info").json()["adk_web"]
         assert c.get("/api/history/snow_globe/..%2F..%2Fetc").status_code == 404
 
 

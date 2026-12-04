@@ -198,9 +198,10 @@ watch the graph run.
 - **Product picker**: the Design Studio, Multiverse and Snow Globe show the real packshot,
   colorway and puma.com link for the shoe you pick (see [The PUMA catalog](#the-puma-catalog)).
 - **Runs & traces**: every run on your computer, replayable with its full trace. Each run is also
-  a real ADK session: the page shows the `adk web` command that opens the same sessions in ADK's
-  dev UI (events, state, graph and artifacts), and each saved run links straight to it
-  (`/dev-ui/?app=…&session=…`).
+  a real ADK session: **open it in the ADK dev UI** starts `adk web` for you if it is not running
+  (port 8000, next to the workshop on 8080) with the same session and artifact stores, then opens
+  that session with its events, state, graph and artifacts. The page also shows whether the dev
+  UI is up and the command to run it yourself.
 - **Downloads and Gallery**: a download button for every image and GIF, and a gallery of
   everything you have made on this computer.
 - **Card game**: Creatures of the North Pole: packs, binder, Snowball Showdown, the Gauntlet, make your own card and trading (`/cards.html`).
@@ -305,8 +306,10 @@ Attach photos with the paperclip. They fill the workflow's photo slots in order 
 `holiday_legends`: star, sidekick, place). To pick slots, name them in the JSON:
 `{"archetype": "spreadsheet elf", "photos": ["star", "place"]}` with two images attached.
 
-Runs started in the web app are ADK sessions too, so `adk web` can open them with their events,
-state, graph and artifacts.
+Runs started in the web app are ADK sessions too, but a plain `adk web agents` keeps its own
+sessions. To see web runs, press **open it in the ADK dev UI** on any run (the web app starts the
+dev UI with its stores), run `uv run festive-web --with-adk-web`, or copy the command on **Runs &
+traces**. Ports: `--port` / `--adk-port` on `festive-web`, or `FESTIVE_ADK_WEB_PORT` in `.env`.
 
 ![A web-app run opened in the ADK dev UI](docs/gallery/ui/adk-dev-ui.jpg)
 

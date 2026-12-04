@@ -298,6 +298,11 @@ body[data-run="done"] .progress span { background: linear-gradient(90deg, var(--
 
 /* ---------- runs ---------- */
 .adkbox { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); padding: 12px 14px; margin-bottom: 26px; }
+.adk-state { font-weight: 700; flex: 1 1 auto; } .adk-state.ok { color: #4ade80; } .adk-state.warn { color: var(--gold); }
+.btnlink { text-decoration: none; display: inline-block; }
+.adk-cmdrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; flex-basis: 100%; }
+.adk-cmdrow small { flex-basis: 100%; color: var(--muted, #aaa); }
+.adk-trouble { flex-basis: 100%; white-space: pre-wrap; word-break: break-all; color: var(--gold); font-size: 13px; margin: 0; }
 .adkbox code { background: none; font-size: 14px; color: var(--white); word-break: break-all; flex: 1 1 300px; }
 .demo-row { display: grid; gap: 10px; margin-bottom: 26px; }
 .demo-chips { display: flex; gap: 8px; flex-wrap: wrap; }

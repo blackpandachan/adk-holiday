@@ -103,8 +103,8 @@ function runPanel(box, workflowId) {
     h("div", { class: "chips" }, wf.patterns.map(p => h("span", { class: "chip" }, p))),
     h("ol", {}, wf.steps.map(s => h("li", {}, s))),
     tl, trace, spend,
-    h("p", { class: "note" }, "Full traces: ", h("a", { href: `./#runs` }, "the workshop's Runs page"), ", or ",
-      h("code", {}, "uv run adk web agents"), ` and pick ${workflowId}.`)));
+    h("p", { class: "note" }, "Full traces: ", h("a", { href: `./#runs` }, "the workshop's Runs & traces page"),
+      " opens any run in ADK's own dev UI (it starts the dev UI for you).")));
   const row = (who, what, msg, ms = "", cls = "") => h("div", { class: `ev ${cls}` },
     h("span", {}, ELVES[who] || "🧝"),
     h("div", {}, h("span", { class: "who" }, who), what ? h("span", { class: "what" }, ` · ${what}`) : "", msg ? h("div", {}, msg) : ""),
@@ -717,7 +717,7 @@ function renderRules() {
     ...["card_pack", "snowball_showdown", "holiday_legends"].map(id => qa(`Behind the AI: ${flow(id).title}`,
       h("p", {}, flow(id).blurb), h("div", { class: "chips", style: "display:flex;gap:6px;flex-wrap:wrap" }, flow(id).patterns.map(p => h("span", { class: "chip" }, p))),
       h("ol", {}, flow(id).steps.map(s => h("li", {}, s))),
-      h("p", { class: "note" }, "Traces: run ", h("code", {}, "uv run adk web agents"), `, pick ${id} and open the Trace and Events tabs.`))),
+      h("p", { class: "note" }, "Traces: on the workshop's ", h("a", { href: "./#runs" }, "Runs & traces"), ` page, open a ${id} run and press "open it in the ADK dev UI", then use its Events and Traces tabs.`))),
   );
 }
 

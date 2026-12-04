@@ -106,8 +106,13 @@ What happens on one run:
    The web app streams every event to the page (timeline, graph, Behind the AI); `adk web` shows
    the same events in its dev UI.
 
-Both front doors use the same session and artifact stores when you open the web app's runs with
-the `adk web` command on its **Runs & traces** tab, so you can inspect any web run in the dev UI.
+The web app keeps its sessions in `out/adk_sessions.db` and its artifacts in
+`out/.adk_artifacts`. `holiday_workshop/web/adk_dev_ui.py` builds the `adk web` command that opens
+those stores (`--port`, a `sqlite+aiosqlite:///` session URL and a `file:///` artifact URI, both
+from `Path.as_uri()`/`as_posix()` so Windows drive paths survive), probes the dev UI
+(`GET /api/adk-web`) and starts it on request (`POST /api/adk-web/start`, or
+`festive-web --with-adk-web`). Every "open it in the ADK dev UI" link goes through that, so any web
+run opens in the dev UI. `tests/test_adk_dev_ui.py` covers Windows paths and the real hand-off.
 
 ## Anatomy of a workflow
 

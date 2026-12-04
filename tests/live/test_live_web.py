@@ -333,13 +333,14 @@ def test_web_run_opens_in_adk_dev_ui(page, server):
     run = REPORT["web"].get("holiday_legends", {}).get("run")
     if not run:
         pytest.skip("needs the holiday_legends web run first")
-    from holiday_workshop.web.server import artifact_dir, session_db_url
+    from holiday_workshop.web.adk_dev_ui import artifact_dir, file_uri
+    from holiday_workshop.web.server import session_db_url
 
     port = _free_port()
     log = open(RUN_DIR / "adk_web_for_web_runs.log", "w")
     proc = subprocess.Popen([str(Path(sys.executable).with_name("adk")), "web", "--port", str(port),
                              "--session_service_uri", session_db_url(),
-                             "--artifact_service_uri", f"file://{artifact_dir()}", "agents"],
+                             "--artifact_service_uri", file_uri(artifact_dir()), "agents"],
                             cwd=ROOT, env={**os.environ}, stdout=log, stderr=subprocess.STDOUT)
     try:
         api = f"http://127.0.0.1:{port}"
