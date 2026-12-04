@@ -8,7 +8,7 @@ own photos, design on 18 real PUMA products, open booster packs, settle it in a 
 Showdown, and let Santa's Gift Check sort the nice from the naughty and pick everyone's gift. No key yet? Every workflow has a
 recorded demo you can replay for free.
 
-![The workshop](docs/gallery/ui/01-workshop-20261204.jpg)
+![The workshop](docs/gallery/ui/01-workshop-202612041919.jpg)
 
 | Make Your Own Card | Holiday Action Figure | Office Holiday Comic |
 |---|---|---|
@@ -167,7 +167,7 @@ check was 3,253 input tokens: $0.0003, about a hundredth of the picture's cost.
 
 | Santa's list, every probability | The whole run in the web app |
 |---|---|
-| ![Santa's list sheet](holiday_workshop/web/static/demos/nice_list/santas-list-7d508e.jpg) | ![Full run](docs/gallery/ui/15-nice-list-full-run-20261204.jpg) |
+| ![Santa's list sheet](holiday_workshop/web/static/demos/nice_list/santas-list-7d508e.jpg) | ![Full run](docs/gallery/ui/15-nice-list-full-run-202612041919.jpg) |
 
 The storyteller is configurable on its own: `FESTIVE_STORY_MODEL=gemini-4-neon` writes livelier
 stories but takes about 29 s and 5 cents a story (mostly thinking tokens), against 1.5 s and
@@ -184,9 +184,9 @@ watch the graph run.
 
 | | |
 |---|---|
-| ![Run in progress](docs/gallery/ui/04-run-in-progress-20261204.jpg) | ![Behind the AI](docs/gallery/ui/06-behind-the-ai-20261204.jpg) |
+| ![Run in progress](docs/gallery/ui/04-run-in-progress-202612041919.jpg) | ![Behind the AI](docs/gallery/ui/06-behind-the-ai-202612041919.jpg) |
 | **The live agent graph**: each workflow's real ADK graph (read from `Workflow.graph`); nodes light up as they finish, and the timeline names each elf and its time | **Behind the AI**: the ADK pattern, every step, the structured output of each node and what the run spent |
-| ![Presenter tour](docs/gallery/ui/23-presenter-tour-20261204.jpg) | ![Help and FAQ](docs/gallery/ui/22-help-and-faq-20261204.jpg) |
+| ![Presenter tour](docs/gallery/ui/23-presenter-tour-202612041919.jpg) | ![Help and FAQ](docs/gallery/ui/22-help-and-faq-202612041919.jpg) |
 | **Presenter tour**: every recorded demo back to back with the graph lighting up, made for showing the kit to a room | **Help & FAQ**: a ? tip on every form field, every pane explained, the elves, costs and common questions |
 
 - **Workshop**: one card per workflow with its pattern and cost, a **Make it** button and a
