@@ -8,7 +8,7 @@ own photos, design on 18 real PUMA products, open booster packs, settle it in a 
 Showdown, and let Santa's Gift Check make sure the right kid gets the right gift. No key yet? Every workflow has a
 recorded demo you can replay for free.
 
-![The workshop](docs/gallery/ui/01-workshop-20261203.jpg)
+![The workshop](docs/gallery/ui/01-workshop-20261204.jpg)
 
 | Make Your Own Card | Holiday Action Figure | Office Holiday Comic |
 |---|---|---|
@@ -163,9 +163,9 @@ watch the graph run.
 
 | | |
 |---|---|
-| ![Run in progress](docs/gallery/ui/04-run-in-progress-20261203.jpg) | ![Behind the AI](docs/gallery/ui/06-behind-the-ai-20261203.jpg) |
+| ![Run in progress](docs/gallery/ui/04-run-in-progress-20261204.jpg) | ![Behind the AI](docs/gallery/ui/06-behind-the-ai-20261204.jpg) |
 | **The live agent graph**: each workflow's real ADK graph (read from `Workflow.graph`); nodes light up as they finish, and the timeline names each elf and its time | **Behind the AI**: the ADK pattern, every step, the structured output of each node and what the run spent |
-| ![Presenter tour](docs/gallery/ui/23-presenter-tour-20261203.jpg) | ![Help and FAQ](docs/gallery/ui/22-help-and-faq-20261203.jpg) |
+| ![Presenter tour](docs/gallery/ui/23-presenter-tour-20261204.jpg) | ![Help and FAQ](docs/gallery/ui/22-help-and-faq-20261204.jpg) |
 | **Presenter tour**: every recorded demo back to back with the graph lighting up, made for showing the kit to a room | **Help & FAQ**: a ? tip on every form field, every pane explained, the elves, costs and common questions |
 
 - **Workshop**: one card per workflow with its pattern and cost, a **Make it** button and a

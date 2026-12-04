@@ -73,17 +73,49 @@ SHOT_CSS = ("document.addEventListener('DOMContentLoaded', () => { const s = doc
 
 def load_lazy_images(page: Page) -> None:
     """Full-page shots don't scroll, so loading="lazy" images below the fold would stay blank
-    (the Snowball Showdown tile did). Scroll through once, wait for every image, scroll back."""
+    (the Snowball Showdown tile did). Scroll through once so they start loading, scroll back."""
     y = page.evaluate("window.scrollY")
     page.evaluate("""async () => {
         for (let top = 0; top < document.body.scrollHeight; top += innerHeight / 2) {
             window.scrollTo(0, top); await new Promise(r => setTimeout(r, 60));
         }
-        await Promise.all([...document.images].filter(i => !i.complete)
-            .map(i => new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 8000); })));
     }""")
     page.evaluate(f"window.scrollTo(0, {y})")
-    page.wait_for_timeout(300)
+
+
+# Waits until the page has stopped changing: web fonts loaded, every <img> fully downloaded and
+# decoded (all of them on a full-page shot, the ones on screen otherwise), and every finite CSS animation or transition (fade-ins, slide-ins, smooth scrolls) done.
+# Looping animations (the snow, a pulsing node) never finish, so they are skipped. Returns the
+# images that still failed, so a half-rendered capture fails loudly instead of landing in the docs.
+SETTLE_JS = """async (full) => {
+    const inShot = i => { if (full) return true; const r = i.getBoundingClientRect();
+        return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+    const wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
+    await wait(document.fonts.ready, 5000);
+    if (full) document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; });
+    const imgs = [...document.images].filter(i => (i.currentSrc || i.src) && inShot(i));
+    await wait(Promise.all(imgs.map(i => i.complete ? i.decode().catch(() => {})
+        : new Promise(r => { i.addEventListener('load', r); i.addEventListener('error', r); })
+            .then(() => i.decode().catch(() => {})))), 15000);
+    for (let round = 0; round < 5; round++) {
+        const finite = document.getAnimations().filter(a => a.playState === 'running'
+            && a.effect && a.effect.getComputedTiming().iterations !== Infinity);
+        if (!finite.length) break;
+        await wait(Promise.all(finite.map(a => a.finished.catch(() => {}))), 4000);
+    }
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return imgs.filter(i => !i.complete || i.naturalWidth === 0).map(i => i.currentSrc || i.src);
+}"""
+
+
+def settle(page: Page, name: str, full: bool) -> None:
+    for _ in range(3):  # a list that re-renders can swap an image mid-load: look again before failing
+        broken = page.evaluate(SETTLE_JS, full)
+        if not broken:
+            return
+        page.wait_for_timeout(1500)
+    if broken:
+        raise SystemExit(f"{name}: {len(broken)} image(s) did not load: {broken[:5]}")
 
 
 class Shots:
@@ -95,6 +127,7 @@ class Shots:
         self.n += 1
         if full:
             load_lazy_images(page)
+        settle(page, name, full)
         png = self.out / f"{self.n:02d}-{name}-{self.stamp}.png"
         self.made[name] = png.with_suffix(".jpg").name
         page.screenshot(path=str(png), full_page=full)
@@ -235,10 +268,13 @@ def main() -> None:
         shot(page, "help-and-faq")
 
         # 7. Presenting: the tour, mid-replay, with the graph lighting up.
-        open_hash(page, base, "tour")
+        open_hash(page, base, "tour", fast=False)
         page.wait_for_selector("#tour-bar:not([hidden])")
         page.wait_for_selector("#graph-svg .gnode.done", timeout=30_000)
-        page.wait_for_timeout(700)
+        wait_done(page)  # the whole replay, so the timeline and the result are complete
+        page.click("#tour-pause")  # hold on this workflow while we shoot
+        page.wait_for_timeout(1200)  # let the tour's own smooth scroll to the result finish
+        page.evaluate("window.scrollTo(0, document.querySelector('#graph').getBoundingClientRect().top + scrollY - 170)")
         shot(page, "presenter-tour", full=False)
 
         # 8. On a phone.

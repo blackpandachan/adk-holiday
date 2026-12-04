@@ -38,52 +38,52 @@ the recorded demos above, so it is free and needs no key: `uv run python scripts
 
 | | |
 |---|---|
-| ![Workshop](ui/01-workshop-20261203.jpg) | ![Advent calendar](ui/02-advent-calendar-20261203.jpg) |
+| ![Workshop](ui/01-workshop-20261204.jpg) | ![Advent calendar](ui/02-advent-calendar-20261204.jpg) |
 | **Workshop**: every workflow with Make one and Demo buttons, plus the presenter tour | **24 Days of AI**: each door opens a workflow with a preset filled in |
 
 ### 2. A workflow page
 
 | | |
 |---|---|
-| ![Workflow page and tips](ui/03-workflow-page-and-tips-20261203.jpg) | ![Run in progress](ui/04-run-in-progress-20261203.jpg) |
+| ![Workflow page and tips](ui/03-workflow-page-and-tips-20261204.jpg) | ![Run in progress](ui/04-run-in-progress-20261204.jpg) |
 | **Before you run**: the form with a ? tip on every field, the idle agent graph and "How does this work?" | **While it runs**: graph nodes turn red as they finish and gold for what runs next; the timeline names each elf and its time |
-| ![Result](ui/05-result-and-downloads-20261203.jpg) | ![Behind the AI](ui/06-behind-the-ai-20261203.jpg) |
+| ![Result](ui/05-result-and-downloads-20261204.jpg) | ![Behind the AI](ui/06-behind-the-ai-20261204.jpg) |
 | **The result**: the poster, its GIFs, every image and a download button for each | **Behind the AI**: the ADK pattern, the steps and the structured output of every node |
-| ![Your pick](ui/08-ugly-sweater-your-pick-20261203.jpg) | ![Saved run](ui/20-saved-run-replay-20261203.jpg) |
+| ![Your pick](ui/08-ugly-sweater-your-pick-20261204.jpg) | ![Saved run](ui/20-saved-run-replay-20261204.jpg) |
 | **Human in the loop**: Frost scores three designs and waits for your pick; nothing is spent until you choose | **A saved run**: reopened from Runs & traces, with a link straight to the session in `adk web` |
 
 ### 3. Every workflow, finished (full pages)
 
 | | | |
 |---|---|---|
-| ![Design Studio](ui/07-design-studio-full-run-20261203.jpg) | ![Ugly Sweater](ui/09-ugly-sweater-full-run-20261203.jpg) | ![Trading Cards](ui/10-holiday-legends-full-run-20261203.jpg) |
+| ![Design Studio](ui/07-design-studio-full-run-20261204.jpg) | ![Ugly Sweater](ui/09-ugly-sweater-full-run-20261204.jpg) | ![Trading Cards](ui/10-holiday-legends-full-run-20261204.jpg) |
 | North Pole Design Studio | Ugly Sweater Championship | Make Your Own Card |
-| ![Action Figure](ui/11-action-figure-full-run-20261203.jpg) | ![Comic](ui/12-holiday-comic-full-run-20261203.jpg) | ![Snow Globe](ui/13-snow-globe-full-run-20261203.jpg) |
+| ![Action Figure](ui/11-action-figure-full-run-20261204.jpg) | ![Comic](ui/12-holiday-comic-full-run-20261204.jpg) | ![Snow Globe](ui/13-snow-globe-full-run-20261204.jpg) |
 | Holiday Action Figure | Office Holiday Comic | Snow Globe Maker |
-| ![Multiverse](ui/14-multiverse-full-run-20261203.jpg) | ![Gift Check](ui/15-nice-list-full-run-20261203.jpg) | ![Photo Booth](ui/17-photo-booth-full-run-20261203.jpg) |
+| ![Multiverse](ui/14-multiverse-full-run-20261204.jpg) | ![Gift Check](ui/15-nice-list-full-run-20261204.jpg) | ![Photo Booth](ui/17-photo-booth-full-run-20261204.jpg) |
 | The PUMA Multiverse (router to 12 universe directors) | Santa's Gift Check (story, picture, Decisions API) | Elf Photo Booth: an office photo plus a corgi photo, composed into one edit |
 
 ### 3b. Your photos
 
 | | |
 |---|---|
-| ![Photo tiles](ui/16-your-photos-20261203.jpg) | ![Edit again](ui/18-photo-booth-edit-again-20261203.jpg) |
+| ![Photo tiles](ui/16-your-photos-20261204.jpg) | ![Edit again](ui/18-photo-booth-edit-again-20261204.jpg) |
 | **Photo tiles**: one per image the workflow can use (here the star and the place); each says what the model will do with it | **Edit this again**: any result opens in the Photo Booth with the image already loaded |
 
 ### 4. Afterwards, and help
 
 | | |
 |---|---|
-| ![Runs and traces](ui/19-runs-and-traces-20261203.jpg) | ![Gallery](ui/21-gallery-20261203.jpg) |
+| ![Runs and traces](ui/19-runs-and-traces-20261204.jpg) | ![Gallery](ui/21-gallery-20261204.jpg) |
 | **Runs & traces**: every run on this computer, the recorded demos and the `adk web` command | **Gallery**: everything you have made, with downloads |
-| ![Help and FAQ](ui/22-help-and-faq-20261203.jpg) | ![Presenter tour](ui/23-presenter-tour-20261203.jpg) |
+| ![Help and FAQ](ui/22-help-and-faq-20261204.jpg) | ![Presenter tour](ui/23-presenter-tour-20261204.jpg) |
 | **Help & FAQ**: how it works, every pane explained, the elves and common questions | **Presenter tour**: every demo back to back; arrow keys, space and Esc |
 
 ### 5. On a phone, and in ADK's own dev UI
 
 | | | |
 |---|---|---|
-| ![Phone home](ui/24-phone-home-20261203.jpg) | ![Phone result](ui/25-phone-result-20261203.jpg) | ![ADK dev UI](ui/adk-dev-ui.jpg) |
+| ![Phone home](ui/24-phone-home-20261204.jpg) | ![Phone result](ui/25-phone-result-20261204.jpg) | ![ADK dev UI](ui/adk-dev-ui.jpg) |
 | Home on a phone | A result on a phone | A web-app run opened in `adk web` (events, state, artifacts). Captured by hand |
 
 ## Santa's Gift Check (2026-12-03)
@@ -100,7 +100,7 @@ works are in the [README](../../README.md#santas-gift-check-gemini-decisions-api
 | The Nice-o-Meter | Santa's stamp on the story picture |
 
 The whole run in the app, with the agent graph, the probabilities and the route it picked:
-[full page](ui/15-nice-list-full-run-20261203.jpg).
+[full page](ui/15-nice-list-full-run-20261204.jpg).
 
 ## Your photos: edits and composition
 
