@@ -58,7 +58,7 @@
    "node": "holiday_legends_portrait",
    "filename": "portrait.jpg",
    "version": 0,
-   "file": "demos/holiday_legends/portrait.jpg"
+   "file": "demos/holiday_legends/portrait-331fa1.jpg"
   },
   {
    "seq": 5,
@@ -94,7 +94,7 @@
    "node": "holiday_legends_assemble",
    "filename": "card.png",
    "version": 0,
-   "file": "demos/holiday_legends/card.jpg"
+   "file": "demos/holiday_legends/card-331fa1.jpg"
   },
   {
    "seq": 9,
@@ -103,7 +103,7 @@
    "node": "holiday_legends_assemble",
    "filename": "card-holo.gif",
    "version": 0,
-   "file": "demos/holiday_legends/card-holo.gif"
+   "file": "demos/holiday_legends/card-holo-331fa1.gif"
   },
   {
    "seq": 10,
@@ -112,7 +112,7 @@
    "node": "holiday_legends_assemble",
    "filename": "card-reveal.gif",
    "version": 0,
-   "file": "demos/holiday_legends/card-reveal.gif"
+   "file": "demos/holiday_legends/card-reveal-331fa1.gif"
   },
   {
    "seq": 11,
@@ -155,9 +155,9 @@
     "fictional_label": "Fictional internal AI concept. Not a PUMA product."
    },
    "files": {
-    "card.png@0": "demos/holiday_legends/card.jpg",
-    "card-holo.gif@0": "demos/holiday_legends/card-holo.gif",
-    "portrait.jpg@0": "demos/holiday_legends/portrait.jpg"
+    "card.png@0": "demos/holiday_legends/card-331fa1.jpg",
+    "card-holo.gif@0": "demos/holiday_legends/card-holo-331fa1.gif",
+    "portrait.jpg@0": "demos/holiday_legends/portrait-331fa1.jpg"
    }
   },
   {

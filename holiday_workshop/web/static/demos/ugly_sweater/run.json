@@ -175,7 +175,7 @@
    "node": "ugly_sweater_finish",
    "filename": "sweater.jpg",
    "version": 0,
-   "file": "demos/ugly_sweater/sweater.jpg"
+   "file": "demos/ugly_sweater/sweater-5a7880.jpg"
   },
   {
    "seq": 14,
@@ -184,7 +184,7 @@
    "node": "ugly_sweater_finish",
    "filename": "card.png",
    "version": 0,
-   "file": "demos/ugly_sweater/card.jpg"
+   "file": "demos/ugly_sweater/card-5a7880.jpg"
   },
   {
    "seq": 15,
@@ -193,7 +193,7 @@
    "node": "ugly_sweater_finish",
    "filename": "score-stamp.gif",
    "version": 0,
-   "file": "demos/ugly_sweater/score-stamp.gif"
+   "file": "demos/ugly_sweater/score-stamp-5a7880.gif"
   },
   {
    "seq": 16,
@@ -236,9 +236,9 @@
     "fictional_label": "Fictional internal AI concept. Not a PUMA product."
    },
    "files": {
-    "card.png@0": "demos/ugly_sweater/card.jpg",
-    "score-stamp.gif@0": "demos/ugly_sweater/score-stamp.gif",
-    "sweater.jpg@0": "demos/ugly_sweater/sweater.jpg"
+    "card.png@0": "demos/ugly_sweater/card-5a7880.jpg",
+    "score-stamp.gif@0": "demos/ugly_sweater/score-stamp-5a7880.gif",
+    "sweater.jpg@0": "demos/ugly_sweater/sweater-5a7880.jpg"
    }
   },
   {

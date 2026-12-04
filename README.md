@@ -8,19 +8,19 @@ own photos, design on 18 real PUMA products, open booster packs, settle it in a 
 Showdown, and let Santa's Gift Check make sure the right kid gets the right gift. No key yet? Every workflow has a
 recorded demo you can replay for free.
 
-![The workshop](docs/gallery/ui/01-workshop.jpg)
+![The workshop](docs/gallery/ui/01-workshop-20261203.jpg)
 
 | Make Your Own Card | Holiday Action Figure | Office Holiday Comic |
 |---|---|---|
-| ![Trading card](holiday_workshop/web/static/demos/holiday_legends/card.jpg) | ![Action figure](holiday_workshop/web/static/demos/action_figure/figure-card.jpg) | ![Comic](holiday_workshop/web/static/demos/holiday_comic/comic-page.jpg) |
+| ![Trading card](holiday_workshop/web/static/demos/holiday_legends/card-331fa1.jpg) | ![Action figure](holiday_workshop/web/static/demos/action_figure/figure-card-7b4a3e.jpg) | ![Comic](holiday_workshop/web/static/demos/holiday_comic/comic-page-4efa22.jpg) |
 | **North Pole Design Studio** | **Ugly Sweater Championship** | **Snow Globe Maker** |
-| ![Design Studio poster](holiday_workshop/web/static/demos/sneaker_lab/poster.jpg) | ![Ugly sweater](holiday_workshop/web/static/demos/ugly_sweater/card.jpg) | ![Snow globe](holiday_workshop/web/static/demos/snow_globe/card.jpg) |
+| ![Design Studio poster](holiday_workshop/web/static/demos/sneaker_lab/poster-116a69.jpg) | ![Ugly sweater](holiday_workshop/web/static/demos/ugly_sweater/card-5a7880.jpg) | ![Snow globe](holiday_workshop/web/static/demos/snow_globe/card-35dfb2.jpg) |
 | **Santa's Gift Check** | **The PUMA Multiverse** | **Elf Photo Booth** |
-| ![Gift Check certificate](holiday_workshop/web/static/demos/nice_list/certificate.jpg) | ![Multiverse](holiday_workshop/web/static/demos/multiverse/card.jpg) | ![Photo Booth](holiday_workshop/web/static/demos/photo_booth/before-after-1.jpg) |
+| ![Gift Check certificate](holiday_workshop/web/static/demos/nice_list/certificate-afb47c.jpg) | ![Multiverse](holiday_workshop/web/static/demos/multiverse/card-f842fc.jpg) | ![Photo Booth](holiday_workshop/web/static/demos/photo_booth/before-after-1-9ac48f.jpg) |
 
 | 360 spin (one image, sliced) | Comic, panel by panel | Unboxing | Nice-o-Meter |
 |---|---|---|---|
-| ![Spin](holiday_workshop/web/static/demos/sneaker_lab/spin.gif) | ![Panels](holiday_workshop/web/static/demos/holiday_comic/panels.gif) | ![Unboxing](holiday_workshop/web/static/demos/action_figure/unboxing.gif) | ![Nice-o-Meter](holiday_workshop/web/static/demos/nice_list/nice-o-meter.gif) |
+| ![Spin](holiday_workshop/web/static/demos/sneaker_lab/spin-116a69.gif) | ![Panels](holiday_workshop/web/static/demos/holiday_comic/panels-4efa22.gif) | ![Unboxing](holiday_workshop/web/static/demos/action_figure/unboxing-7b4a3e.gif) | ![Nice-o-Meter](holiday_workshop/web/static/demos/nice_list/nice-o-meter-afb47c.gif) |
 
 These are the recorded demos: one real run of each workflow on Nano Banana 2.1 (refreshed 2026-12-03), made by
 `scripts/record_demos.py`. The full tour, screen by screen, is in
@@ -99,7 +99,7 @@ advent doors are presets over these workflows (`holiday_workshop/workflows/regis
 
 | Certificate | Nice-o-Meter | Readout |
 |---|---|---|
-| ![Certificate](holiday_workshop/web/static/demos/nice_list/certificate.jpg) | ![Nice-o-Meter](holiday_workshop/web/static/demos/nice_list/nice-o-meter.gif) | ![Readout](holiday_workshop/web/static/demos/nice_list/readout.jpg) |
+| ![Certificate](holiday_workshop/web/static/demos/nice_list/certificate-afb47c.jpg) | ![Nice-o-Meter](holiday_workshop/web/static/demos/nice_list/nice-o-meter-afb47c.gif) | ![Readout](holiday_workshop/web/static/demos/nice_list/readout-afb47c.jpg) |
 
 Generators are good at writing and drawing; they are not good at checking. This workflow chains
 the two kinds of model so each one's output is the next one's evidence, and shows what the
@@ -128,10 +128,21 @@ calibrated probabilities on typed questions, no generated text, input tokens onl
    with its probabilities, unsure ones marked "close call") and two GIFs. The story is the
    result's description.
 
-In the recorded demo, Maya (8) practises football in the snow, lends her sled to the new kid and
-freezes her brother's gloves. The elves packed basketball shoes: 90% sure they don't fit, 92%
-football boots instead, 62% nice (a close call, which is honest for a sled and a prank). The
-whole check is about 1,800 input tokens, a fifth of a hundredth of a cent.
+In the recorded demo (one real run, everything above and below comes from it) the form said
+only: Leo, 10, runs laps of the frozen park before school, shovels his elderly neighbour's path,
+sneaks one cookie from Santa's plate. The elves had already packed basketball shoes. Tinsel wrote:
+
+> **Leo's Morning Marathon.** Every dawn, Leo laced up his worn trainers, sprinting frozen laps
+> around the park until his breath turned into icy clouds. On his walk home, he diligently cleared
+> Mrs. Gable's porch, ensuring her path remained perfectly clear of snow. Later that evening, he
+> tiptoed into the kitchen and pinched a single snickerdoodle from the festive tray meant for
+> Santa. He curled up by the fireplace and whispered his request, "I need new grip-sole running
+> shoes to help me finish my winter sprints."
+
+Stitch painted Leo shovelling the porch with the cookie plate on the rail. Santa's check: 77%
+nice, 79% the picture shows the story, 73% sure the basketball shoes don't fit, and 95% running
+shoes instead, so the elves swapped in a Deviate NITRO Elite 4. The whole check is about 1,800
+input tokens, a fifth of a hundredth of a cent.
 
 Why these questions: an earlier version asked seven questions about a typed confession (holiday
 spirit, reindeer twin, North Pole job...). Many had no right answer in the evidence and came back
@@ -152,9 +163,9 @@ watch the graph run.
 
 | | |
 |---|---|
-| ![Run in progress](docs/gallery/ui/04-run-in-progress.jpg) | ![Behind the AI](docs/gallery/ui/06-behind-the-ai.jpg) |
+| ![Run in progress](docs/gallery/ui/04-run-in-progress-20261203.jpg) | ![Behind the AI](docs/gallery/ui/06-behind-the-ai-20261203.jpg) |
 | **The live agent graph**: each workflow's real ADK graph (read from `Workflow.graph`); nodes light up as they finish, and the timeline names each elf and its time | **Behind the AI**: the ADK pattern, every step, the structured output of each node and what the run spent |
-| ![Presenter tour](docs/gallery/ui/23-presenter-tour.jpg) | ![Help and FAQ](docs/gallery/ui/22-help-and-faq.jpg) |
+| ![Presenter tour](docs/gallery/ui/23-presenter-tour-20261203.jpg) | ![Help and FAQ](docs/gallery/ui/22-help-and-faq-20261203.jpg) |
 | **Presenter tour**: every recorded demo back to back with the graph lighting up, made for showing the kit to a room | **Help & FAQ**: a ? tip on every form field, every pane explained, the elves, costs and common questions |
 
 - **Workshop**: one card per workflow with its pattern and cost, a **Make it** button and a
@@ -203,7 +214,7 @@ patterns: [docs/card-game.md](docs/card-game.md).
 
 | Elf Photo Booth: edit any photo | Your corgi, your office, one trading card | Edit it again |
 |---|---|---|
-| ![Before and after](docs/gallery/photos/booth-santa-hat-before-after-1.jpg) | ![Corgi card](docs/gallery/photos/legends-corgi-office-card.jpg) | ![Edited again](docs/gallery/photos/booth-santa-hat-again-edit-1.jpg) |
+| ![Before and after](docs/gallery/photos/booth-santa-hat-before-after-1-20261203.jpg) | ![Corgi card](docs/gallery/photos/legends-corgi-office-card-20261203.jpg) | ![Edited again](docs/gallery/photos/booth-santa-hat-again-edit-1-20261203.jpg) |
 
 Nano Banana 2.1 takes images as context, so the workshop does too. Every workflow that makes a
 picture has photo tiles (the star, a sidekick, a place, a product, figurines, cast members, an
@@ -234,8 +245,8 @@ for the Deviate). **Surprise me** picks any of them.
 
 | | |
 |---|---|
-| ![Live runs on new products](docs/gallery/catalog/live-runs.jpg) | ![Product picker](docs/gallery/catalog/ui-product-picker.jpg) |
-| Live runs: MB.06 in the Gingerbread multiverse, a Desierto boot in a snow globe, a Deviate NITRO Elite 4 from the Design Studio | The product picker shows the packshot, the colorway as sold and a puma.com link |
+| ![Live runs on new products](docs/gallery/catalog/live-runs-20261203.jpg) | ![Product picker](docs/gallery/catalog/ui-product-picker.jpg) |
+| Live runs (2026-12-03): an MB.06 on a gingerbread court, a Desierto boot in the product team's snow globe, a Deviate NITRO Elite 4 from the Design Studio | The product picker shows the packshot, the colorway as sold and a puma.com link |
 
 To add a product, append an entry with its `source_url` to
 `holiday_workshop/catalog/products.json` and run `uv run python scripts/fetch_catalog.py`.
@@ -292,7 +303,7 @@ spends nothing until you pick, the Showdown makes no images, and demo replays ar
 
 Failures end the run with a plain message instead of a stack trace: a safety block, a model your
 credentials can't use (with the setting to change), or a timeout (never auto-retried, since a
-timed-out image may still be billed). If Trading Cards can't get a portrait it draws a fallback
+timed-out image may still be billed). If Make Your Own Card can't get a portrait it draws a fallback
 avatar. Start with `uv run festive-doctor`, and the Help & FAQ tab in the web app.
 
 ## Tests, demos and screenshots
@@ -367,7 +378,7 @@ How it all fits together, how to change a workflow and how to add one:
   prompts still ask for unbranded products so the model never invents garbled marks.
 - **Local only**: people run this on their own machine with their own key or project. There is
   no hosting, SSO, shared gallery or shared ledger.
-- **Photos of people**: Trading Cards, Action Figure, Ugly Sweater, Comic and Photo Booth accept
+- **Photos of people**: Make Your Own Card, Action Figure, Ugly Sweater, Comic and Photo Booth accept
   selfies or colleagues' photos (with their OK). They never leave the person's machine except as
   the model request. Remove the slots in `PHOTO_SLOTS` if your privacy team prefers.
 - Everything generated is labelled a fictional AI holiday creation; nothing claims to be for sale.

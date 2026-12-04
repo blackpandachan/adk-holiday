@@ -8,12 +8,14 @@ with the recorded demos (so Runs & traces and the Gallery have content), and dri
 Playwright through: home, advent calendar, a workflow page with a tip open, a run in progress,
 the result, Behind the AI, the human-in-the-loop pick, every other workflow's finished run,
 Runs & traces, a saved run, the Gallery, Help & FAQ, the presenter tour and two phone views.
-Writes JPEGs (max 1600 px wide) to docs/gallery/ui/ (or --out), replacing the old set.
+Writes JPEGs (max 1600 px wide) named NN-<screen>-<date>.jpg to docs/gallery/ui/ (or --out), replacing
+the old set, then points the README and docs links at the new files.
 Uses /opt/pw-browsers/chromium (or CHROMIUM_PATH) if Playwright's own browser is missing.
 """
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import os
 import shutil
@@ -86,13 +88,15 @@ def load_lazy_images(page: Page) -> None:
 
 class Shots:
     def __init__(self, out: Path):
-        self.out, self.n = out, 0
+        self.out, self.n, self.made = out, 0, {}
+        self.stamp = time.strftime("%Y%m%d")  # dated names: GitHub and browsers never show a cached old shot
 
     def __call__(self, page: Page, name: str, full: bool = True) -> None:
         self.n += 1
         if full:
             load_lazy_images(page)
-        png = self.out / f"{self.n:02d}-{name}.png"
+        png = self.out / f"{self.n:02d}-{name}-{self.stamp}.png"
+        self.made[name] = png.with_suffix(".jpg").name
         page.screenshot(path=str(png), full_page=full)
         img = Image.open(png).convert("RGB")
         if img.width > 1600:
@@ -252,6 +256,18 @@ def main() -> None:
         browser.close()
     server.should_exit = True
     shutil.rmtree(tmp, ignore_errors=True)
+    relink(shot.made)
+
+
+def relink(made: dict[str, str]) -> None:
+    """Point every ui/NN-name[-date].jpg link in the README and docs at the new capture."""
+    pattern = re.compile(r"ui/\d\d-([a-z0-9-]+?)(?:-\d{8})?\.jpg")
+    for md in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
+        text = md.read_text()
+        new = pattern.sub(lambda m: f"ui/{made[m.group(1)]}" if m.group(1) in made else m.group(0), text)
+        if new != text:
+            md.write_text(new)
+            print(f"  relinked {md.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

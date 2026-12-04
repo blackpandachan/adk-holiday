@@ -73,7 +73,7 @@
    "node": "snow_globe_make",
    "filename": "globe.jpg",
    "version": 0,
-   "file": "demos/snow_globe/globe.jpg"
+   "file": "demos/snow_globe/globe-35dfb2.jpg"
   },
   {
    "seq": 7,
@@ -82,7 +82,7 @@
    "node": "snow_globe_make",
    "filename": "card.png",
    "version": 0,
-   "file": "demos/snow_globe/card.jpg"
+   "file": "demos/snow_globe/card-35dfb2.jpg"
   },
   {
    "seq": 8,
@@ -91,7 +91,7 @@
    "node": "snow_globe_make",
    "filename": "shake.gif",
    "version": 0,
-   "file": "demos/snow_globe/shake.gif"
+   "file": "demos/snow_globe/shake-35dfb2.gif"
   },
   {
    "seq": 9,
@@ -134,9 +134,9 @@
     "fictional_label": "Fictional internal AI concept. Not a PUMA product."
    },
    "files": {
-    "card.png@0": "demos/snow_globe/card.jpg",
-    "shake.gif@0": "demos/snow_globe/shake.gif",
-    "globe.jpg@0": "demos/snow_globe/globe.jpg"
+    "card.png@0": "demos/snow_globe/card-35dfb2.jpg",
+    "shake.gif@0": "demos/snow_globe/shake-35dfb2.gif",
+    "globe.jpg@0": "demos/snow_globe/globe-35dfb2.jpg"
    }
   },
   {

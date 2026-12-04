@@ -461,7 +461,8 @@ function fileUrl(ref, files) {
   return `api/runs/${current.runId}/files/${encodeURIComponent(ref.filename)}?version=${ref.version}`;
 }
 const withDownload = url => url.startsWith("api/") ? `${url}&download=1` : url;
-const nameOf = (url, ref) => url.startsWith("api/") ? ref.filename : url.split("/").pop();
+// Recorded demo files carry a run tag (card-1a2b3c.jpg) so caches never mix runs; offer the plain name.
+const nameOf = (url, ref) => url.startsWith("api/") ? ref.filename : url.split("/").pop().replace(/-[0-9a-f]{6}(\.\w+)$/, "$1");
 
 function showResult(ev) {
   const r = ev.result;

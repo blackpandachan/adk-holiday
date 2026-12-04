@@ -79,7 +79,10 @@ class Reviewer(Protocol):
 REVIEW_INSTRUCTION = """You are Frost, the quality reviewer for fictional internal holiday concepts.
 Image 1 is the GENERATED concept. Image 2, if present, is the APPROVED product reference.
 Score 0-1: silhouette_fidelity (shape vs reference), color_accuracy (vs the brief),
-theme_alignment (vs the brief), visual_quality. status: "pass" if it is good enough to show,
+theme_alignment (vs the brief), visual_quality. Image 2 sets the SHAPE only: the concept is
+meant to remake the product's colours, materials and textures for the brief (gingerbread, chrome,
+knit, candy cane...), so judge colour against the brief, never against the reference colourway,
+and never list a reinterpreted material or colour as an issue. status: "pass" if it is good enough to show,
 "revise" with a short revision_prompt if one focused fix would clearly help, "policy_block" only
 for unsafe or inappropriate content, "unable_to_assess" if an image is missing or unreadable.
 Captions, watermarks, garbled or misspelled lettering, numbers, and any other company's logo

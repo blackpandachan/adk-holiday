@@ -24,8 +24,15 @@ from holiday_workshop.motion import (cycle_gif, panels_gif, push_in_gif, shake_g
                                     spin_gif, stamp_gif, unbox_gif)
 
 
+def path(wf: str, name: str) -> Path:
+    """A demo file by its plain name: recordings save it as <stem>-<run id><ext>."""
+    stem, ext = name.rsplit(".", 1)
+    found = sorted((DEMOS / wf).glob(f"{stem}-??????.{ext}"))
+    return found[0] if found else DEMOS / wf / name
+
+
 def read(wf: str, name: str) -> bytes:
-    return (DEMOS / wf / name).read_bytes()
+    return path(wf, name).read_bytes()
 
 
 def run_text(wf: str) -> str:
@@ -70,7 +77,7 @@ JOBS = {
 
 def main() -> None:
     for (wf, name), make in JOBS.items():
-        out = DEMOS / wf / name
+        out = path(wf, name)
         before = out.stat().st_size if out.exists() else 0
         out.write_bytes(make())
         if out.stat().st_size > MAX_BYTES:
