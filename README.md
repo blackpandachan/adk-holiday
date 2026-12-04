@@ -51,6 +51,7 @@ uv sync
 cp .env.example .env          # then pick ONE of the two credential options below
 uv run festive-doctor         # checks credentials, model access and the output folder (free)
 uv run festive-web            # opens the workshop at http://127.0.0.1:8080
+uv run festive-web --with-adk-web   # same, plus ADK's dev UI at http://127.0.0.1:8000 on the same runs
 ```
 
 Credentials, either one:
@@ -65,10 +66,17 @@ Credentials, either one:
 credentials at all? The web app still runs, and every **Demo** button and the presenter tour
 replay recorded runs for free.
 
-Prefer the stock ADK UI? `uv run adk web agents` from the repo root, then pick an app (see
-[Playing in adk web](#playing-in-adk-web)). Both surfaces save every image and card to
-`out/<workflow>/<session>/`; the web app also has download buttons and a gallery, and `adk web`
-has its Artifacts tab.
+**ADK's dev UI.** Every run in the web app is a real ADK session. Press **open it in the ADK dev
+UI** on any run and the web app starts `adk web` for you (port 8000, next to the workshop on
+8080) with its own session and artifact stores, then opens that run with its events, state,
+graph and artifacts. `--with-adk-web` above starts it up front; **Runs & traces** shows whether it
+is running and the command to start it yourself. Ports: `--port` and `--adk-port` on
+`festive-web`, or `FESTIVE_ADK_WEB_PORT` in `.env`.
+
+To chat with the workflows in the stock ADK UI instead, run `uv run adk web agents` from the repo
+root and pick an app (see [Playing in adk web](#playing-in-adk-web)). That keeps its own
+sessions, so it does not list runs made in the web app; stop it before opening web runs, since it
+holds port 8000. Both surfaces save every image and card to `out/<workflow>/<session>/`.
 
 ## The workflows
 
@@ -161,18 +169,12 @@ check was 3,253 input tokens: $0.0003, about a hundredth of the picture's cost.
 |---|---|
 | ![Santa's list sheet](holiday_workshop/web/static/demos/nice_list/santas-list-7d508e.jpg) | ![Full run](docs/gallery/ui/15-nice-list-full-run-20261204.jpg) |
 
-**Why these questions.** The first Tribunal asked seven questions about a typed confession
-(holiday spirit, reindeer twin, North Pole job...). Many had no right answer in the evidence and
-came back at 30 to 40% confidence. The next version judged one person on one vague "nice?" scale.
-Now every question is a concrete rule the story is written to, every character is graded the same
-way, and both a clearly good and a clearly bad character appear in every run.
-
 The storyteller is configurable on its own: `FESTIVE_STORY_MODEL=gemini-4-neon` writes livelier
-stories but took 29 s and about 5 cents a story in our test (mostly thinking tokens), against
-1.5 s and 0.04 cents for Flash-Lite, so Flash-Lite stays the default. The Decisions API is on the
+stories but takes about 29 s and 5 cents a story (mostly thinking tokens), against 1.5 s and
+0.04 cents for Flash-Lite, the default. The Decisions API is on the
 Gemini Developer API only, so it needs `GEMINI_API_KEY`; with Vertex credentials the text model
 emulates it (uncalibrated) and the trace says so. The REST call lives in
-`holiday_workshop/decisions.py` (google-genai 3.2 adds `client.decisions`; we pin 2.34 for ADK).
+`holiday_workshop/decisions.py` (google-genai is pinned to 2.34 for ADK, which has no `client.decisions` yet).
 
 ## The workshop web app
 
@@ -197,11 +199,8 @@ watch the graph run.
   Booth** button on every result (see [below](#your-photos-and-the-elf-photo-booth)).
 - **Product picker**: the Design Studio, Multiverse and Snow Globe show the real packshot,
   colorway and puma.com link for the shoe you pick (see [The PUMA catalog](#the-puma-catalog)).
-- **Runs & traces**: every run on your computer, replayable with its full trace. Each run is also
-  a real ADK session: **open it in the ADK dev UI** starts `adk web` for you if it is not running
-  (port 8000, next to the workshop on 8080) with the same session and artifact stores, then opens
-  that session with its events, state, graph and artifacts. The page also shows whether the dev
-  UI is up and the command to run it yourself.
+- **Runs & traces**: every run on your computer, replayable with its full trace, and one click
+  from ADK's dev UI (see [Quick start](#quick-start-about-2-minutes)).
 - **Downloads and Gallery**: a download button for every image and GIF, and a gallery of
   everything you have made on this computer.
 - **Card game**: Creatures of the North Pole: packs, binder, Snowball Showdown, the Gauntlet, make your own card and trading (`/cards.html`).
@@ -266,7 +265,7 @@ for the Deviate). **Surprise me** picks any of them.
 | | |
 |---|---|
 | ![Live runs on new products](docs/gallery/catalog/live-runs-20261203.jpg) | ![Product picker](docs/gallery/catalog/ui-product-picker.jpg) |
-| Live runs (2026-12-03): an MB.06 on a gingerbread court, a Desierto boot in the product team's snow globe, a Deviate NITRO Elite 4 from the Design Studio | The product picker shows the packshot, the colorway as sold and a puma.com link |
+| Live runs: an MB.06 on a gingerbread court, a Desierto boot in the product team's snow globe, a Deviate NITRO Elite 4 from the Design Studio | The product picker shows the packshot, the colorway as sold and a puma.com link |
 
 To add a product, append an entry with its `source_url` to
 `holiday_workshop/catalog/products.json` and run `uv run python scripts/fetch_catalog.py`.
@@ -306,10 +305,8 @@ Attach photos with the paperclip. They fill the workflow's photo slots in order 
 `holiday_legends`: star, sidekick, place). To pick slots, name them in the JSON:
 `{"archetype": "spreadsheet elf", "photos": ["star", "place"]}` with two images attached.
 
-Runs started in the web app are ADK sessions too, but a plain `adk web agents` keeps its own
-sessions. To see web runs, press **open it in the ADK dev UI** on any run (the web app starts the
-dev UI with its stores), run `uv run festive-web --with-adk-web`, or copy the command on **Runs &
-traces**. Ports: `--port` / `--adk-port` on `festive-web`, or `FESTIVE_ADK_WEB_PORT` in `.env`.
+This `adk web` keeps its own sessions. To open runs made in the web app, use **open it in the ADK
+dev UI** there or `uv run festive-web --with-adk-web` (see [Quick start](#quick-start-about-2-minutes)).
 
 ![A web-app run opened in the ADK dev UI](docs/gallery/ui/adk-dev-ui.jpg)
 
@@ -335,7 +332,7 @@ uv run pytest                                   # offline, free (includes the we
 uv run pytest -m live tests/live                # every workflow live, nothing faked (about $1.10, 11-15 min)
 uv run python scripts/record_demos.py           # re-record every demo replay, about $0.45
 uv run python scripts/photo_samples.py          # photo edits and compositions, about $0.20
-uv run python scripts/live_demo.py              # the original five live, about $0.25
+uv run python scripts/live_demo.py              # five workflows live, about $0.25
 uv sync --group screenshots                     # Playwright, only for screenshots
 uv run python scripts/screenshots.py            # replays the demos, writes docs/gallery/ui (free)
 uv run python scripts/rebuild_demo_gifs.py      # redraws demo GIFs after changing motion.py (free)
@@ -360,8 +357,7 @@ on placeholder images for a few cents.
 How it all fits together, how to change a workflow and how to add one:
 [docs/developer-guide.md](docs/developer-guide.md).
 
-- `holiday_workshop/` the Python package; all real code lives here (it was called `forever_festive`
-  after the original planning notes, see [the name](docs/developer-guide.md#where-the-name-forever-festive-came-from))
+- `holiday_workshop/` the Python package; all real code lives here
 - `holiday_workshop/workflows/` one graph per workflow, the root router and the web registry (advent presets)
 - `holiday_workshop/web/` the local web app (FastAPI + Server-Sent Events, no build step); `static/demos/` holds the recorded demo runs, `static/help.js` the field tips (add a key when you add a field)
 - `holiday_workshop/cards/` the card game: the set list (`sets.py`), rules (`game.py`), binder economy, bosses, card visuals and the committed base art (`assets/`)
@@ -388,7 +384,7 @@ How it all fits together, how to change a workflow and how to add one:
 - `playground/elf_postcard/workflow.py`: the shape of every workflow in about 100 commented lines.
 - `uv run pytest` before every push; `tests/test_root.py` tells you if a new workflow is not wired up everywhere.
 
-## Assumptions to confirm (Kelby's calls)
+## Content, brand and privacy
 
 - **Product references**: the 18 packshots are puma.com images for internal use by PUMA
   colleagues. Point `FESTIVE_CATALOG_DIR` at another folder of approved images to swap them, or
@@ -402,5 +398,5 @@ How it all fits together, how to change a workflow and how to add one:
   no hosting, SSO, shared gallery or shared ledger.
 - **Photos of people**: Make Your Own Card, Action Figure, Ugly Sweater, Comic and Photo Booth accept
   selfies or colleagues' photos (with their OK). They never leave the person's machine except as
-  the model request. Remove the slots in `PHOTO_SLOTS` if your privacy team prefers.
+  the model request. To turn photos off, remove the slots in `PHOTO_SLOTS`.
 - Everything generated is labelled a fictional AI holiday creation; nothing claims to be for sale.
