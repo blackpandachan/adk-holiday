@@ -53,10 +53,7 @@ FORMS = {
     "multiverse": {"product_id": "rs-x", "universe": "gingerbread", "brief": "hero shot at the cookie castle gates"},
     "photo_booth": {"edit": "", "instruction": "put the dog in a tiny wooden sleigh on the desk, pulled "
                     "by two staplers, and dress the whole office for Christmas"},
-    "nice_list": {"name": "Leo, age 10", "elf_pick": "basketball",
-                  "about": "Runs laps of the frozen park before school every morning. Shovels the "
-                           "snow off his elderly neighbour's path on the way home, and sneaks one cookie "
-                           "from Santa's plate."},
+    "nice_list": {"setting": "ice rink", "cast": "a grumpy yeti, a kid called Maya"},
 }
 # Input photos for workflows that need them (stand-in phone photos, see docs/gallery/photos).
 INPUTS = ROOT / "docs" / "gallery" / "photos" / "inputs"
@@ -64,7 +61,7 @@ PHOTOS = {"photo_booth": [("source", "office.jpg"), ("add_1", "corgi.jpg")],
           "action_figure": [("star", "corgi.jpg")]}
 COVER = {"sneaker_lab": "poster"}  # the showcase image; else the final card
 ART = {"sneaker_lab": "sneaker", "holiday_legends": "portrait", "multiverse": "hero", "ugly_sweater": "sweater",
-       "snow_globe": "globe", "holiday_comic": "comic", "action_figure": "figure", "photo_booth": "edit-1", "nice_list": "story"}  # raw art for the workflow cards
+       "snow_globe": "globe", "holiday_comic": "comic", "action_figure": "figure", "photo_booth": "edit-1", "nice_list": "scene"}  # raw art for the workflow cards
 
 
 def shrink_gif(path: Path, width: int) -> None:

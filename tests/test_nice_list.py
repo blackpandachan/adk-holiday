@@ -1,27 +1,36 @@
-"""Santa's Gift Check: story -> picture -> Decisions API on both. Answers route the graph. No network."""
+"""Santa's Gift Check: a cast story -> picture -> one Decisions API request on both. No network."""
 import json
+import random
 
 from google.genai import types
 
-from holiday_workshop.decisions import FakeDecider
+from holiday_workshop.decisions import FakeDecider, parse_answer
 from holiday_workshop.images import tiny_png
 from holiday_workshop.workflows import nice_list
 from holiday_workshop.workflows.common import default_model_for
 from tests.fakes import Harness, SchemaLlm, final_output, install_services
 
-STORY = {"HolidayStory": {
-    "title": "Maya and the Snow Goal",
-    "story": "Maya practised free kicks against the garage door every snowy morning. In December she "
-             "shared her sled with the new kid down the street, then hid her brother's mittens in "
-             "the freezer. On Christmas Eve she wrote: 'Dear Santa, I want shoes that make the ball "
-             "curl like magic.'",
-    "scene": "Maya kicking a football at a snowy garage door while the new kid rides her sled behind her."}}
-FORM = {"name": "Maya", "about": "Loves football. Shared her sled.", "elf_pick": "football"}
+CAST = [
+    {"name": "Pip", "look": "a small penguin in a red scarf",
+     "deeds": "Pip carried the lost elf's sack of letters all the way back to the post office.",
+     "loves": "racing across the ice", "letter": "Dear Santa, I want to be even faster on the ice."},
+    {"name": "Grizzle", "look": "a yeti in a green bobble hat",
+     "deeds": "Grizzle swapped the cookie plate for rocks and blamed the reindeer.",
+     "loves": "dancing at parties", "letter": "Dear Santa, I was perfectly good all year. Shoes for dancing please."},
+    {"name": "Maya", "look": "a kid in a yellow coat",
+     "deeds": "Maya popped the snowman's carrot nose off, then owned up and gave it back with a scarf.",
+     "loves": "football in the snow", "letter": "Dear Santa, something for scoring goals in the snow."},
+]
+STORY = {"NiceListStory": {"title": "Christmas Eve at the Rink", "opening": "The rink glittered.",
+                           "cast": CAST, "scene": "Pip, Grizzle and Maya on the ice, mid-deed."}}
+NICE = {"c1_kind": 0.95, "c1_mischief": 0.03, "c1_amends": 0.05, "c1_gift": "running",
+        "c2_kind": 0.05, "c2_mischief": 0.97, "c2_amends": 0.04, "c2_gift": "street_style",
+        "c3_kind": 0.3, "c3_mischief": 0.9, "c3_amends": 0.92, "c3_gift": "football"}
 
 
-def _run(overrides, form=FORM):
+def _run(overrides=None, seen=0.95):
     svc = install_services()
-    svc.decider = FakeDecider(overrides={"picture_fits": 0.95, **overrides})
+    svc.decider = FakeDecider(overrides={**{f"c{i}_seen": seen for i in (1, 2, 3)}, **NICE, **(overrides or {})})
     llm = SchemaLlm(calls=[], answers=STORY)
     h = Harness(nice_list.build(model_for=lambda r: llm))
     return svc, llm, h
@@ -32,88 +41,94 @@ def _nodes(events):
             if getattr(e, "node_info", None) and e.node_info.path and e.output is not None]
 
 
-async def test_story_drives_the_picture_and_the_check_reads_both():
-    svc, llm, h = _run({"nice": 0.9, "elf_pick": 0.85, "best_gift": "football"})
-    events = await h.start(json.dumps(FORM))
+def _state(h):
+    return h.sessions.sessions[h.app.name][h.user_id][h.session_id].state["gift_check"]
+
+
+async def test_one_request_checks_every_character_on_the_story_and_the_picture():
+    svc, llm, h = _run()
+    events = await h.start(json.dumps({"setting": "ice rink"}))
     result = final_output(events)
     nodes = _nodes(events)
     assert nodes.index("nice_list_storyteller") < nodes.index("nice_list_illustrator") < nodes.index("nice_list_gift_check")
-    assert "nice_list_swap" not in nodes
-    assert llm.calls == ["HolidayStory"]  # one text call: the story
+    assert llm.calls == ["NiceListStory"]
     prompt = svc.images.calls[0]["prompt"]
-    assert "garage door" in prompt and "free kicks" in prompt  # the story drives the picture
-    [check] = svc.decider.calls  # one Decisions request ...
-    assert check["images"] == 1 and "curl like magic" in check["text"]  # ... with the story AND the picture
-    assert set(check["questions"]) == {"nice", "picture_fits", "elf_pick", "best_gift"}
-    assert "football boots" in check["questions"]["elf_pick"]["instructions"]
-    assert result["artwork"]["filename"] == "certificate.png"
-    assert result["description"].startswith("Maya practised")
+    assert "lost elf's sack" in prompt and "cookie plate" in prompt  # the story drives the picture
+    [check] = svc.decider.calls  # one Decisions request for the whole cast ...
+    assert check["images"] == 1 and "Grizzle" in check["text"] and "perfectly good" in check["text"]
+    assert len(check["questions"]) == 15  # ... 5 questions x 3 characters
+    assert check["questions"]["c2_gift"]["type"] == "choice" and "other" in check["questions"]["c2_gift"]["criteria"]
+    assert "not what their letter says" in check["questions"]["c2_kind"]["instructions"]
+    verdicts = [r["verdict"] for r in _state(h)["results"]]
+    assert verdicts == ["nice", "naughty", "amends"]
+    # the final image is the clean scene: no card, no ratings stamped on it
+    assert result["artwork"]["filename"] == "scene.png" or result["artwork"]["filename"].startswith("scene")
     names = [a["filename"] for a in result["extra_artifacts"]]
-    assert names[:2] == ["nice-o-meter.gif", "verdict-stamp.gif"] and "readout.png" in names
+    assert names[:2] == ["santas-list.gif", "santas-list.png"]
+    assert "Grizzle: Naughty, coal." in result["description"]
 
 
-async def test_a_gift_that_does_not_fit_the_story_is_swapped():
-    svc, _, h = _run({"nice": 0.8, "elf_pick": 0.1, "best_gift": "football"},
-                     form={**FORM, "elf_pick": "basketball"})
-    events = await h.start(json.dumps({**FORM, "elf_pick": "basketball"}))
-    assert "nice_list_swap" in _nodes(events)
-    swap = next(e.output for e in events if getattr(e, "node_info", None)
-                and e.node_info.path and "nice_list_swap" in e.node_info.path and e.output)
-    assert swap["from"] == "basketball shoes" and swap["to"] == "football boots"
-    assert swap["gift"] in ("FUTURE 10 Ultimate", "KING Ultimate", "Palermo")
+async def test_a_picture_missing_the_cast_is_redrawn_once():
+    svc, llm, h = _run(seen=0.1)
+    events = await h.start(json.dumps({}))
     assert final_output(events) is not None
+    assert len(svc.images.calls) == 2 and len(svc.decider.calls) == 2  # one redraw, checked again
+    assert "left characters out" in svc.images.calls[1]["prompt"]
+    assert llm.calls == ["NiceListStory"]  # same story
 
 
-async def test_unkind_deeds_get_coal_and_no_swap():
-    svc, _, h = _run({"nice": 0.2, "elf_pick": 0.1, "best_gift": "running"})
-    events = await h.start(json.dumps(FORM))
-    nodes = _nodes(events)
-    assert "nice_list_swap" not in nodes and final_output(events) is not None
-    assert any("coal for now" in (e.content.parts[0].text or "") for e in events
-               if e.content and e.content.parts)
+async def test_nothing_on_the_shelf_fits_so_the_elves_knit_a_scarf():
+    svc, _, h = _run({"c1_gift": "other"})
+    await h.start(json.dumps({}))
+    pip = _state(h)["results"][0]
+    assert pip["style"] == "scarf" and pip["gift"] is None
 
 
-async def test_a_picture_that_misses_the_story_is_redrawn_once():
-    svc, llm, h = _run({"nice": 0.9, "elf_pick": 0.9, "picture_fits": 0.1})
-    events = await h.start(json.dumps(FORM))
-    assert final_output(events) is not None
-    assert len(svc.images.calls) == 2  # one redraw, never a second
-    assert len(svc.decider.calls) == 2  # checked again on the new picture
-    assert "missed the story's moment" in svc.images.calls[1]["prompt"]
-    assert llm.calls == ["HolidayStory"]  # the redraw reuses the same story
+async def test_the_storyteller_gets_rules_and_one_nice_and_one_naughty_brief():
+    svc, _, h = _run()
+    events = await h.start(json.dumps({"cast": "a grumpy yeti, my dog Biscuit"}))
+    intake = next(e.output for e in events if getattr(e, "node_info", None) and e.node_info.path
+                  and "intake" in e.node_info.path and isinstance(e.output, str))
+    brief = json.loads(intake)
+    assert [c["who"] for c in brief["cast"]][:2] == ["a grumpy yeti", "my dog Biscuit"]
+    kinds = [c["secret_brief"] for c in brief["cast"]]
+    assert nice_list.BRIEFS["nice"] in kinds and nice_list.BRIEFS["naughty"] in kinds
+    assert len(brief["santas_rules"]) == 3
+    assert all(c["loves"] for c in brief["cast"])  # a secret passion each, so the gift pick is checkable
 
 
-async def test_surprise_pick_rolls_a_gift_and_plain_text_is_the_facts():
-    svc, _, h = _run({"nice": 0.9, "elf_pick": 0.9})
-    assert final_output(await h.start("loves hiking and baked cookies for the neighbours")) is not None
-    q = svc.decider.calls[0]["questions"]["elf_pick"]["instructions"]
-    assert any(v[0] in q for v in nice_list.GIFTS.values())
-
-
-async def test_the_star_photo_is_drawn_but_never_judged():
-    svc, _, h = _run({"nice": 0.9, "elf_pick": 0.9})
+async def test_the_star_photo_joins_the_cast_and_is_never_naughty():
+    for seed in range(12):
+        briefs = nice_list.cast_briefs(random.Random(seed), star=True)
+        assert briefs[0] != "naughty" and "nice" in briefs and "naughty" in briefs
+    svc, _, h = _run()
     s = await h.sessions.create_session(app_name=h.app.name, user_id=h.user_id)
     h.session_id = s.id
     msg = types.Content(role="user", parts=[
-        types.Part(text=json.dumps({**FORM, "photos": ["star"]})),
+        types.Part(text=json.dumps({"photos": ["star"]})),
         types.Part.from_bytes(data=tiny_png("me"), mime_type="image/png")])
     assert final_output(await h._run(msg)) is not None
-    assert "STAR from the attached photo" in svc.images.calls[0]["prompt"]
-    assert all(c["images"] == 1 for c in svc.decider.calls)  # only the illustration
+    assert "attached photo" in svc.images.calls[0]["prompt"]
+    assert all(c["images"] == 1 for c in svc.decider.calls)  # only the scene is judged
 
 
-def test_readout_lists_the_four_answers_and_a_redrawn_first_picture():
-    yes = {"type": "noul", "confidence": 0.9, "p_yes": 0.9}
-    d = {"nice": yes, "picture_fits": yes, "elf_pick": {"type": "noul", "confidence": 0.55, "p_yes": 0.45},
-         "best_gift": {"type": "choice", "confidence": 0.7, "choice": "football",
-                       "probabilities": {"football": 0.7, "running": 0.2}}}
-    st = {"decisions": d, "checks": [{"picture_fits": {"type": "noul", "confidence": 0.8, "p_yes": 0.2}}, d],
-          "elf": "Pip", "elf_pick": "running"}
-    rows = nice_list._readout_rows(st)
-    assert [r["section"] for r in rows if "section" in r] == ["First picture (redrawn)", "The story and the picture"]
-    labels = [r["label"] for r in rows if "label" in r]
-    assert labels[3] == "Pip's running shoes fit?" and rows[5]["close"] is True
-    assert rows[-1]["answer"] == "football boots"
+def test_passions_never_repeat_and_at_most_one_is_off_the_shelf():
+    for seed in range(30):
+        styles = nice_list.cast_passions(random.Random(seed))
+        assert len(set(styles)) == 3 and styles.count("other") <= 1
+
+
+def test_santas_rule_is_composed_in_code():
+    assert nice_list.verdict_for(kind=0.9, mischief=0.1, amends=0.1) == "nice"
+    assert nice_list.verdict_for(kind=0.9, mischief=0.8, amends=0.2) == "naughty"  # kindness doesn't cancel it
+    assert nice_list.verdict_for(kind=0.1, mischief=0.8, amends=0.7) == "amends"
+    assert nice_list.verdict_for(kind=0.2, mischief=0.2, amends=0.1) == "unproven"
+
+
+def test_an_unsure_gift_pick_becomes_a_scarf():
+    q = nice_list.check_questions(nice_list.NiceListStory.model_validate(STORY["NiceListStory"]))["c1_gift"]
+    unsure = parse_answer({"type": "choice", "probabilities": {"running": 0.4, "outdoors": 0.35, "other": 0.25}}, q)
+    assert nice_list.gift_for(unsure, random.Random(1)) == ("scarf", None)
 
 
 def test_the_storyteller_has_its_own_model_setting(monkeypatch):

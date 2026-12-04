@@ -68,7 +68,10 @@ def serve(app, port: int) -> uvicorn.Server:
 # The sticky header repeats in full-page shots, and the status bar shows practice mode. Added on
 # every page load (not at shot time) so the layout doesn't shift after we scroll.
 SHOT_CSS = ("document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style');"
-            " s.textContent = '.top{position:static} .status{display:none} html{scroll-behavior:auto!important}'; document.head.append(s); });")
+            " s.textContent = '.top{position:static} .status{display:none} html{scroll-behavior:auto!important}"
+            # no half-faded rows or half-drawn stamps in a still: every animation jumps to its end
+            " *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;"
+            "transition:none!important}'; document.head.append(s); });")
 
 
 def load_lazy_images(page: Page) -> None:
@@ -112,9 +115,17 @@ def open_hash(page: Page, base: str, hash_: str, fast: bool = True) -> None:
     page.reload()
 
 
+def images_loaded(page: Page) -> None:
+    """Every image on the page finished decoding (a still never shows a half-loaded picture)."""
+    page.wait_for_function("[...document.images].every(i => i.complete && (i.naturalWidth > 0 || !i.src))",
+                           timeout=20_000)
+    page.wait_for_timeout(300)
+
+
 def wait_done(page: Page) -> None:
     page.wait_for_selector("body[data-run='done']", timeout=90_000)
     page.wait_for_timeout(1200)  # images and GIFs settle
+    images_loaded(page)
 
 
 def main() -> None:
@@ -166,7 +177,7 @@ def main() -> None:
         # 3. A run in progress (normal replay speed), then the result and Behind the AI.
         open_hash(page, base, "demo/sneaker_lab", fast=False)
         page.wait_for_function("document.querySelectorAll('#graph-svg .gnode.done').length >= 6", timeout=90_000)
-        page.wait_for_timeout(300)
+        images_loaded(page)
         shot(page, "run-in-progress", full=False)
         wait_done(page)
         page.evaluate("document.querySelector('#result').scrollIntoView({block: 'start'})")
@@ -237,8 +248,12 @@ def main() -> None:
         # 7. Presenting: the tour, mid-replay, with the graph lighting up.
         open_hash(page, base, "tour")
         page.wait_for_selector("#tour-bar:not([hidden])")
-        page.wait_for_selector("#graph-svg .gnode.done", timeout=30_000)
-        page.wait_for_timeout(700)
+        # Let the first demo finish, pause the tour, then frame the lit graph and timeline.
+        page.wait_for_selector("#result:not([hidden]) img", timeout=90_000)
+        page.click("#tour-pause")
+        images_loaded(page)
+        page.evaluate("document.querySelector('#graph').scrollIntoView({block: 'start'}); window.scrollBy(0, -150)")
+        page.wait_for_timeout(500)
         shot(page, "presenter-tour", full=False)
 
         # 8. On a phone.

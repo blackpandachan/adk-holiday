@@ -5,7 +5,7 @@ Defaults (all overridable in `.env`, see `.env.example`):
 | Use | Model | Public price (1K image) |
 |---|---|---|
 | Text agents, reviewer | `gemini-3.1-flash-lite` | fractions of a cent per call |
-| Santa's Gift Check judgments (Decisions API) | `gemini-decision-1` | $0.10 per 1M input tokens, 0 output: about $0.0002 per check |
+| Santa's Gift Check judgments (Decisions API) | `gemini-decision-1` | $0.10 per 1M input tokens, 0 output: about $0.0003 per check (15 questions) |
 | Santa's Gift Check storyteller (`FESTIVE_STORY_MODEL`) | the text model; `gemini-4-neon` optional | Flash-Lite 0.04 cents, Neon about 5 cents per story |
 | Every image workflow (Nano Banana 2.1) | `gemini-nano-banana-2.1` | about $0.034 |
 | Cheap testing (`FESTIVE_TEST_ALL_LITE=1`) | `gemini-3.1-flash-lite-image` | about $0.034 |
