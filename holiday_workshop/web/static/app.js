@@ -15,7 +15,7 @@ const h = (tag, attrs = {}, ...kids) => {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FAST = new URLSearchParams(location.search).has("fast"); // ?fast: quick replays (screenshots)
 
-const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮", action_figure: "🦸", holiday_comic: "💬", card_pack: "🎴", snowball_showdown: "☃️", photo_booth: "📸" };
+const EMOJI = { sneaker_lab: "👟", holiday_legends: "🃏", multiverse: "🌀", ugly_sweater: "🧶", snow_globe: "🔮", action_figure: "🦸", holiday_comic: "💬", card_pack: "🎴", snowball_showdown: "☃️", photo_booth: "📸", nice_list: "🎁" };
 const ELVES = { "Workshop desk": "📋", Jingle: "🎨", Stitch: "🖌️", Tinsel: "✍️", Frost: "🧊", Bow: "🎁", You: "🙋", Join: "🔗", Elf: "🧝", Spin: "🌀", Santa: "🎅", "Mrs. Claus": "🤶" };
 let INFO = null;
 let current = null; // { wf, runId, source, replay }
@@ -695,7 +695,7 @@ function tourGo(step) {
 function renderTourBar() {
   $("#tour-pos").textContent = `${TOUR.i + 1} of ${TOUR.ids.length}: ${wfById(TOUR.ids[TOUR.i]).title}`;
   $("#tour-dots").replaceChildren(...TOUR.ids.map((id, i) => h("button", { type: "button", class: i === TOUR.i ? "on" : "", title: wfById(id).title,
-    onclick: () => { TOUR.i = i; TOUR.paused = false; tourPlay(); } }, EMOJI[id])));
+    onclick: () => { TOUR.i = i; TOUR.paused = false; tourPlay(); } }, EMOJI[id] || "🎄")));
   $("#tour-pause").textContent = TOUR.paused ? "Resume" : "Pause";
 }
 
