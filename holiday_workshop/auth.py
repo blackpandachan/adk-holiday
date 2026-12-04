@@ -59,7 +59,8 @@ def configure_auth() -> AuthStatus:
     key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
 
     if wanted in ("auto", "api_key") and key and not _truthy(os.environ.get("GOOGLE_GENAI_USE_VERTEXAI")):
-        os.environ.setdefault("GOOGLE_API_KEY", key)  # ADK's Gemini model reads GOOGLE_API_KEY
+        # google-genai (and so ADK) reads GEMINI_API_KEY or GOOGLE_API_KEY by itself. Setting the
+        # second one too only makes it warn "Both ... are set" on every call.
         return AuthStatus("api_key", "Gemini API key")
 
     if wanted in ("auto", "vertex"):

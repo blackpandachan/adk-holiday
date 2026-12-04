@@ -24,7 +24,6 @@ misbehaves, run it under WSL.
 ```bash
 git clone https://github.com/blackpandachan/adk-holiday
 cd adk-holiday
-git checkout main             # until main is the repo's default branch
 uv sync                       # creates .venv/ with Python 3.13 and the pinned packages
 cp .env.example .env          # your local settings; .env is git-ignored
 ```
@@ -137,4 +136,3 @@ Each run of the app stops itself at `FESTIVE_BUDGET_USD` (default $1) or `FESTIV
 | `adk web` shows no apps or an import error | run it from the repo root as `uv run adk web agents` (not from inside `agents/`). |
 | Port 8080 or 8000 already in use | `uv run festive-web --port 8081`, `uv run adk web --port 8001 agents`. |
 | "hit its spending cap" | raise `FESTIVE_BUDGET_USD` or `FESTIVE_MAX_IMAGES` in `.env` and restart. |
-| Clone has no `holiday_workshop/` folder | you are on an old default branch: `git checkout main`. |
